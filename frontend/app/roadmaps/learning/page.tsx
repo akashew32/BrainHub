@@ -16,6 +16,9 @@ export default function LearningPage() {
         <Link href="/roadmaps/review">Daily review</Link>
         <Link href="/roadmaps/study">Study planner</Link>
         <Link href="/roadmaps/notebook">Mathematics notebook</Link>
+        <Link href="/roadmaps/data" className="inline-flex min-h-11 items-center">
+          Learning data controls
+        </Link>
       </nav>
       <header className="mb-8 max-w-3xl">
         <p className="metric text-[#63e6be]">Your mathematics learning</p>

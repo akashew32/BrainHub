@@ -5,22 +5,18 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
-from app.core.config import get_settings
-from app.db.base import Base, FermiQuestion, Game, User, utc_now
+from app.db.base import Base, FermiQuestion, Game, utc_now
 from app.db.session import SessionLocal, engine
 from app.games.fermi_bank import FERMI_QUESTIONS
 from app.games.registry import GAMES
+from app.services.local_profile import resolve_local_user
 from app.services.stats import record_attempt
 
 
 def seed(include_demo: bool = False) -> None:
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
-        user = db.scalar(select(User).limit(1))
-        if user is None:
-            user = User(name=get_settings().demo_user_name)
-            db.add(user)
-            db.flush()
+        user = resolve_local_user(db)
         for definition in GAMES:
             if db.scalar(select(Game).where(Game.slug == definition.slug)) is None:
                 db.add(

@@ -38,6 +38,14 @@ export default function RoadmapsPage() {
           <Link className="btn ml-0 mt-3 inline-block sm:ml-3 sm:mt-5" href="/roadmaps/library">
             Search topics and bookmarks
           </Link>
+          <p className="mt-3">
+            <Link
+              className="inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
+              href="/roadmaps/data"
+            >
+              Learning data controls
+            </Link>
+          </p>
         </div>
 
         <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-[#202937]">

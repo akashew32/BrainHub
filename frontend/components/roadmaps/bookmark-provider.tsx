@@ -27,10 +27,20 @@ export type BookmarkContextValue = {
   items: TopicBookmark[];
   rows: ReadonlyMap<string, TopicBookmark>;
   pending: ReadonlyMap<string, BookmarkIntent>;
-  refresh: () => Promise<void>;
-  setBookmark: (roadmapSlug: string, topicSlug: string, desired: boolean) => Promise<void>;
+  refresh: () => Promise<BookmarkRefreshResult>;
+  setBookmark: (roadmapSlug: string, topicSlug: string, desired: boolean) => Promise<BookmarkWriteResult>;
   retryBookmark: (roadmapSlug: string, topicSlug: string) => Promise<void>;
   useServerState: (roadmapSlug: string, topicSlug: string) => void;
+};
+export type BookmarkRefreshResult = {
+  ok: boolean;
+  rows: ReadonlyMap<string, TopicBookmark>;
+  pending: ReadonlyMap<string, BookmarkIntent>;
+};
+export type BookmarkWriteResult = {
+  status: "saved" | "unchanged" | "pending" | "unavailable";
+  row: TopicBookmark | null;
+  intent?: BookmarkIntent;
 };
 const BookmarkContext = createContext<BookmarkContextValue | null>(null);
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -115,7 +125,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       .topicBookmarks()
       .then((payload) => {
         const response = validatedRows(payload);
-        if (!mounted.current || generation !== getGeneration.current) return;
+        if (!mounted.current || generation !== getGeneration.current) return false;
         const confirmed = mergeRows(response, startedAtMutation);
         setError(null);
         readyRef.current = true;
@@ -128,9 +138,11 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
             nextPending.delete(key);
         }
         publishPending(nextPending);
+        return true;
       })
       .catch((failure: unknown) => {
         if (mounted.current && generation === getGeneration.current) setError(errorMessage(failure));
+        return false;
       })
       .finally(() => {
         if (mounted.current && generation === getGeneration.current) setLoading(false);
@@ -139,7 +151,8 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    await loadRows();
+    const ok = await loadRows();
+    return { ok, rows: new Map(rowsRef.current), pending: new Map(pendingRef.current) };
   }, [loadRows]);
   useEffect(() => {
     mounted.current = true;
@@ -204,12 +217,19 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
     [mergeRows, publishPending, refresh],
   );
   const setBookmark = useCallback(
-    async (roadmapSlug: string, topicSlug: string, desired: boolean) => {
+    async (roadmapSlug: string, topicSlug: string, desired: boolean): Promise<BookmarkWriteResult> => {
       const key = bookmarkKey(roadmapSlug, topicSlug);
-      if (!readyRef.current || pendingRef.current.has(key)) return;
       const current = rowsRef.current.get(key);
-      if ((current?.bookmarked ?? false) === desired) return;
+      if (!readyRef.current) return { status: "unavailable", row: current ?? null };
+      const existingIntent = pendingRef.current.get(key);
+      if (existingIntent) return { status: "pending", row: current ?? null, intent: existingIntent };
+      if ((current?.bookmarked ?? false) === desired) return { status: "unchanged", row: current ?? null };
       await mutate(roadmapSlug, topicSlug, desired, current?.revision ?? 0);
+      const intent = pendingRef.current.get(key),
+        row = rowsRef.current.get(key) ?? null;
+      if (intent || row?.bookmarked !== desired)
+        return { status: "pending", row, ...(intent ? { intent } : {}) };
+      return { status: "saved", row };
     },
     [mutate],
   );

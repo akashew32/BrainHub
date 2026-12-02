@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
@@ -32,6 +33,15 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120), default="Local Quant")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     attempts: Mapped[list["Attempt"]] = relationship(back_populates="user")
+
+
+class LocalProfile(Base):
+    __tablename__ = "local_profiles"
+    __table_args__ = (CheckConstraint("id = 1", name="ck_local_profile_singleton"),)
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=False, default=1, server_default="1"
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
 
 
 class Game(Base):

@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 
 from app.challenges import runner as challenge_runner
 from app.challenges.catalog import CHALLENGES
-from app.core.config import get_settings
 from app.db.base import (
     Attempt,
     FermiQuestion,
@@ -35,6 +34,7 @@ from app.schemas.api import (
     SessionCreate,
 )
 from app.services.curriculum import PASS_SCORE, lesson_for
+from app.services.local_profile import resolve_local_user
 from app.services.roadmaps import (
     ROADMAP_TOPICS,
     ROADMAP_TOTALS,
@@ -54,13 +54,8 @@ TOPIC_SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def get_local_user(db: Session) -> User:
-    user = db.scalar(select(User).limit(1))
-    if user is None:
-        user = User(name=get_settings().demo_user_name)
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-    return user
+    """Compatibility entry point for the canonical local profile resolver."""
+    return resolve_local_user(db)
 
 
 @router.get("/health")

@@ -29,6 +29,12 @@ export default async function TopicLibraryPage({
         >
           Learning dashboard
         </Link>
+        <Link
+          href="/roadmaps/data"
+          className="inline-flex min-h-11 items-center text-sm text-[#9eacc0] hover:text-white"
+        >
+          Learning data controls
+        </Link>
       </nav>
       <header className="panel p-6 sm:p-9">
         <p className="metric text-[#60a5fa]">Find a topic · Save a study intention</p>

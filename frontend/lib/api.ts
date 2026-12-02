@@ -45,7 +45,30 @@ async function assessmentRequest(path: string, init?: RequestInit) {
       }
     : session;
 }
+async function csvRequest(path: string): Promise<string> {
+  const response = await fetch(`${base}${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+    headers: { Accept: "text/csv" },
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    throw new ApiError(
+      typeof payload?.detail === "string" ? payload.detail : "The answer archive could not be downloaded.",
+      response.status,
+    );
+  }
+  if (!response.headers.get("Content-Type")?.toLowerCase().startsWith("text/csv"))
+    throw new ApiError("The answer archive response was not a CSV file. Please retry.", 502);
+  return response.text();
+}
 export const api = {
+  exportLearningData: () =>
+    request<import("@/lib/portability").LearningDataExport>("/roadmaps/data/export", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    }),
+  exportAnswerCsv: () => csvRequest("/roadmaps/data/answers.csv"),
   curriculumIndex: () =>
     request<import("@/lib/bookmarks").CurriculumIndex>("/roadmaps/curriculum", {
       cache: "no-store",
