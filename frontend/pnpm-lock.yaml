@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  jsdom@25.0.1: b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7
+
 importers:
 
   .:
@@ -59,7 +62,7 @@ importers:
         version: 16.3.5(@typescript-eslint/parser@8.70.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
       jsdom:
         specifier: ^25.0.1
-        version: 25.0.1(supports-color@7.2.0)
+        version: 25.0.1(patch_hash=b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7)(supports-color@7.2.0)
       prettier:
         specifier: ^3.4.2
         version: 3.9.6
@@ -68,7 +71,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.2)(jsdom@25.0.1(supports-color@7.2.0))(lightningcss@1.32.0)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.2)(jsdom@25.0.1(patch_hash=b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7)(supports-color@7.2.0))(lightningcss@1.32.0)(supports-color@7.2.0)
 
 packages:
 
@@ -4896,7 +4899,7 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  jsdom@25.0.1(supports-color@7.2.0):
+  jsdom@25.0.1(patch_hash=b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7)(supports-color@7.2.0):
     dependencies:
       cssstyle: 4.6.0
       data-urls: 5.0.0
@@ -5771,7 +5774,7 @@ snapshots:
       fsevents: 2.3.3
       lightningcss: 1.32.0
 
-  vitest@2.1.9(@types/node@22.20.2)(jsdom@25.0.1(supports-color@7.2.0))(lightningcss@1.32.0)(supports-color@7.2.0):
+  vitest@2.1.9(@types/node@22.20.2)(jsdom@25.0.1(patch_hash=b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7)(supports-color@7.2.0))(lightningcss@1.32.0)(supports-color@7.2.0):
     dependencies:
       '@vitest/expect': 2.1.9
       '@vitest/mocker': 2.1.9(vite@5.4.21(@types/node@22.20.2)(lightningcss@1.32.0))
@@ -5795,7 +5798,7 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.20.2
-      jsdom: 25.0.1(supports-color@7.2.0)
+      jsdom: 25.0.1(patch_hash=b5bb0916ee2a639212769ba5ae5b9d8788c95101df1d67bbef8089283521afc7)(supports-color@7.2.0)
     transitivePeerDependencies:
       - less
       - lightningcss

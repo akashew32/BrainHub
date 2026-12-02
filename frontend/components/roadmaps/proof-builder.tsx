@@ -100,7 +100,14 @@ export function ProofBuilder({
   }
 
   return (
-    <div id={id} tabIndex={-1} role="group" aria-labelledby={id + "-title"} aria-describedby={describedBy}>
+    <div
+      id={id}
+      tabIndex={-1}
+      role="group"
+      aria-labelledby={id + "-title"}
+      aria-describedby={describedBy}
+      className="scroll-mt-24 rounded outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#63e6be]"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold" id={id + "-title"}>
           Build your proof order
@@ -248,7 +255,7 @@ export function ProofBuilder({
               onChange(event.target.value);
             }
           }}
-          aria-describedby={id + "-raw-help"}
+          aria-describedby={(describedBy ? describedBy + " " : "") + id + "-raw-help"}
         />
         <p className="mt-2 text-xs leading-6 text-[#8396ad]" id={id + "-raw-help"}>
           Put the numbered steps in logical order using a JSON array such as [3, 1, 2]. A partial order is

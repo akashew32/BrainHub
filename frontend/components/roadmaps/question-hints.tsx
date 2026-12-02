@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { HintReveal, MathQuestion } from "@/lib/curriculum";
 import { MathText } from "@/components/roadmaps/math-text";
@@ -46,6 +46,11 @@ export function QuestionHints({
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
   const requesting = useRef(false);
+  const pendingFocus = useRef<{
+    origin: HTMLButtonElement;
+    hint: number | null;
+    moved: boolean;
+  } | null>(null);
   const tracked = hintUsage !== null && hintUsage !== undefined;
   const used = tracked ? (hintUsage[question.id] ?? 0) : question.hints.length;
   const count = question.hint_count ?? question.hints.length;
@@ -57,12 +62,37 @@ export function QuestionHints({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      pendingFocus.current = null;
       if (requesting.current) onPendingChange(question.id, false);
     };
   }, [onPendingChange, question.id, sessionId]);
 
-  async function reveal() {
+  useEffect(() => {
+    const respectMovedFocus = (event: FocusEvent) => {
+      const request = pendingFocus.current;
+      if (request && event.target !== request.origin && event.target !== document.body) request.moved = true;
+    };
+    document.addEventListener("focusin", respectMovedFocus);
+    return () => document.removeEventListener("focusin", respectMovedFocus);
+  }, []);
+
+  useEffect(() => {
+    const request = pendingFocus.current;
+    if (pending || !request?.hint) return;
+    pendingFocus.current = null;
+    if (
+      !request.moved &&
+      (document.activeElement === request.origin || document.activeElement === document.body)
+    )
+      document.getElementById(panelId + "-hint-" + request.hint)?.focus();
+  }, [pending, revealed.length, panelId]);
+
+  async function reveal(event: MouseEvent<HTMLButtonElement>) {
     if (disabled || !tracked || requesting.current || (used >= count && !missingRevealedText)) return;
+    const origin = event.currentTarget;
+    const focus =
+      document.activeElement === origin ? { origin, hint: null as number | null, moved: false } : null;
+    pendingFocus.current = focus;
     requesting.current = true;
     setPending(true);
     setError(null);
@@ -73,6 +103,7 @@ export function QuestionHints({
       if (!mounted.current) return;
       if (!validReveal(response, question.id, requestedIndex))
         throw new Error("The hint response could not be verified.");
+      if (focus) focus.hint = response.hints_used;
       onReveal(response);
     } catch (problem) {
       if (mounted.current)
@@ -83,6 +114,7 @@ export function QuestionHints({
         );
     } finally {
       if (mounted.current) {
+        if (focus && !focus.hint && pendingFocus.current === focus) pendingFocus.current = null;
         requesting.current = false;
         setPending(false);
         onPendingChange(question.id, false);
@@ -109,7 +141,12 @@ export function QuestionHints({
       )}
       <ol className="mt-3 space-y-3 text-sm leading-7 text-[#c2b99d]" id={panelId}>
         {revealed.map((hint, index) => (
-          <li key={index}>
+          <li
+            key={index}
+            id={panelId + "-hint-" + (index + 1)}
+            tabIndex={-1}
+            className="scroll-mt-24 rounded outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#f5d67d]"
+          >
             <span className="mr-2 font-mono text-xs text-[#facc15]">Hint {index + 1}.</span>
             <MathText>{hint}</MathText>
           </li>

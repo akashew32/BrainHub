@@ -1,0 +1,13 @@
+diff --git a/lib/jsdom/living/helpers/style-rules.js b/lib/jsdom/living/helpers/style-rules.js
+index 82d2f342821375a6a3a7167dc44af144b3eaad56..5b00f37f173b69c2dc5008d0043bb539f07c9c1b 100644
+--- a/lib/jsdom/living/helpers/style-rules.js
++++ b/lib/jsdom/living/helpers/style-rules.js
+@@ -159,7 +159,7 @@ exports.getDeclarationForElement = elementImpl => {
+     });
+   });
+ 
+-  forEach.call(elementImpl.style, property => {
++  forEach.call(elementImpl.style || [], property => {
+     handleProperty(elementImpl.style, property);
+   });
+ 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { CheckCircle2, CircleAlert, Play, RotateCcw } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { AssessmentResult, AssessmentSession, HintReveal, MathQuestion } from "@/lib/curriculum";
@@ -502,6 +502,13 @@ function AssessmentWorkspace({
   const completedCallback = useRef(onCompleted);
   const phaseCallback = useRef(onSessionPhaseChange);
   const checkpointRef = useRef<(persistOnly?: boolean) => void>(() => {});
+  const assessmentHeading = useRef<HTMLHeadingElement>(null);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const focusRequest = useRef<{
+    origin: HTMLButtonElement;
+    destination: "questions" | "results" | null;
+    moved: boolean;
+  } | null>(null);
   const {
     snapshot: snapshotTime,
     restore: restoreTime,
@@ -534,8 +541,49 @@ function AssessmentWorkspace({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      focusRequest.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const respectMovedFocus = (event: FocusEvent) => {
+      const request = focusRequest.current;
+      if (request && event.target !== request.origin && event.target !== document.body) request.moved = true;
+    };
+    document.addEventListener("focusin", respectMovedFocus);
+    return () => document.removeEventListener("focusin", respectMovedFocus);
+  }, []);
+
+  useEffect(() => {
+    const request = focusRequest.current;
+    if (busy || recovering || !request?.destination) return;
+    focusRequest.current = null;
+    if (
+      request.moved ||
+      (document.activeElement !== request.origin && document.activeElement !== document.body)
+    )
+      return;
+    if (request.destination === "results" && result) resultsHeading.current?.focus();
+    else if (session && !expired && !result) {
+      const next =
+        session.questions.find(
+          (question) => !questionAnswered(question, currentAnswers.current[question.id]),
+        ) ?? session.questions[0];
+      if (next) document.getElementById("question-" + next.id)?.focus();
+    } else assessmentHeading.current?.focus();
+  }, [busy, recovering, session, result, expired]);
+
+  function prepareFocus(event?: MouseEvent<HTMLButtonElement>) {
+    const origin = event?.currentTarget;
+    // A passive recovery never requests focus. Keyboard activation supplies a
+    // focused trigger; a later focus movement cancels the request permanently.
+    const request =
+      origin && document.activeElement === origin
+        ? { origin, destination: null as "questions" | "results" | null, moved: false }
+        : null;
+    focusRequest.current = request;
+    return request;
+  }
 
   const matchesScope = useCallback(
     (candidate: AssessmentSession) =>
@@ -1067,26 +1115,31 @@ function AssessmentWorkspace({
     );
   }
 
-  async function resumeSaved() {
+  async function resumeSaved(event?: MouseEvent<HTMLButtonElement>) {
     const local = cached.current;
     if (!local || submitting.current) return;
+    const focus = prepareFocus(event);
     submitting.current = true;
     setBusy(true);
     setError(null);
     try {
       const latest = await api.resumeAssessment(local.sessionId);
-      if (mounted.current) restore(latest, local);
+      if (mounted.current) {
+        restore(latest, local);
+        if (focus) focus.destination = latest.result ? "results" : "questions";
+      }
     } catch (problem) {
       if (mounted.current) keepUnavailableDraft(local, problem);
     } finally {
       if (mounted.current) {
+        if (focus && !focus.destination && focusRequest.current === focus) focusRequest.current = null;
         submitting.current = false;
         setBusy(false);
       }
     }
   }
 
-  async function start() {
+  async function start(event?: MouseEvent<HTMLButtonElement>) {
     if (submitting.current || selectedSession) return;
     const storedIntent =
       pendingStartRef.current?.scope === intentScope
@@ -1095,6 +1148,7 @@ function AssessmentWorkspace({
     const reusable =
       storedIntent && !confirmedStarts.current.has(storedIntent.request_id) ? storedIntent : null;
     if (!reusable && ((mode === "review" && !reviewAvailable) || (mode === "exam" && !examAvailable))) return;
+    const focus = prepareFocus(event);
     const intent: StartIntent = reusable ?? {
       version: 1,
       scope: intentScope,
@@ -1125,6 +1179,7 @@ function AssessmentWorkspace({
       )
         throw new Error("The assessment could not be opened in this learning track.");
       const savedLocally = restore(next, null);
+      if (focus) focus.destination = next.result ? "results" : "questions";
       confirmedStarts.current.add(intent.request_id);
       pendingStartRef.current = null;
       setPendingStart(null);
@@ -1138,13 +1193,14 @@ function AssessmentWorkspace({
         setError(problem instanceof Error ? problem.message : "Unable to start. Please try again.");
     } finally {
       if (mounted.current) {
+        if (focus && !focus.destination && focusRequest.current === focus) focusRequest.current = null;
         submitting.current = false;
         setBusy(false);
       }
     }
   }
 
-  async function submit() {
+  async function submit(event?: MouseEvent<HTMLButtonElement>) {
     if (!session || expired || submitting.current || pendingHints.current.size > 0) return;
     const missing = session.questions.find((question) => !questionAnswered(question, answers[question.id]));
     if (missing) {
@@ -1156,6 +1212,7 @@ function AssessmentWorkspace({
       document.getElementById("question-" + missing.id)?.focus();
       return;
     }
+    const focus = prepareFocus(event);
     submitting.current = true;
     setBusy(true);
     setError(null);
@@ -1171,7 +1228,10 @@ function AssessmentWorkspace({
         time_spent_seconds: elapsedSeconds(startedAt.current),
         ...(recording === null ? {} : { time_recording: recording }),
       });
-      if (mounted.current) showResult(next, session.id);
+      if (mounted.current) {
+        showResult(next, session.id);
+        if (focus) focus.destination = "results";
+      }
     } catch (problem) {
       if (!mounted.current) return;
       if (problem instanceof ApiError && problem.status === 410) {
@@ -1184,6 +1244,7 @@ function AssessmentWorkspace({
           const latest = await api.resumeAssessment(session.id);
           if (mounted.current && latest.result) {
             showResult(latest.result, session.id);
+            if (focus) focus.destination = "results";
             return;
           }
         } catch {
@@ -1198,6 +1259,7 @@ function AssessmentWorkspace({
       }
     } finally {
       if (mounted.current) {
+        if (focus && !focus.destination && focusRequest.current === focus) focusRequest.current = null;
         if (!finished.current && currentSession.current?.state !== "expired") resumeTime();
         submitting.current = false;
         setBusy(false);
@@ -1220,7 +1282,12 @@ function AssessmentWorkspace({
       aria-busy={busy || recovering}
     >
       <p className="metric text-[#63e6be]">Apply the mathematics</p>
-      <h2 className="mt-2 text-2xl font-semibold" id={"assessment-" + mode}>
+      <h2
+        className="mt-2 scroll-mt-24 text-2xl font-semibold outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#63e6be]"
+        id={"assessment-" + mode}
+        ref={assessmentHeading}
+        tabIndex={-1}
+      >
         {title}
       </h2>
       <p className="mt-3 leading-7 text-[#9ba8b9]">{modeConfig.intro}</p>
@@ -1343,7 +1410,7 @@ function AssessmentWorkspace({
                 <legend className="px-2 text-xs text-[#8ea1bb]">
                   Question {index + 1} · {question.difficulty} · {question.concept}
                 </legend>
-                <p className="mb-4 leading-8">
+                <p className="mb-4 leading-8" id={"prompt-" + question.id}>
                   <MathText>{question.prompt}</MathText>
                 </p>
                 {question.selection_reason ? (
@@ -1364,6 +1431,7 @@ function AssessmentWorkspace({
                           type="radio"
                           name={question.id}
                           id={choiceIndex === 0 ? "question-" + question.id : undefined}
+                          aria-describedby={"prompt-" + question.id}
                           checked={answers[question.id] === choice}
                           onChange={() => updateAnswer(question.id, choice)}
                         />
@@ -1380,7 +1448,7 @@ function AssessmentWorkspace({
                       onChange={(value) => updateAnswer(question.id, value)}
                       disabled={busy}
                       label={"Answer to question " + (index + 1)}
-                      describedBy={"help-" + question.id}
+                      describedBy={"prompt-" + question.id + " help-" + question.id}
                     />
                     <p className="mt-2 text-xs leading-6 text-[#8396ad]" id={"help-" + question.id}>
                       {answerHelp(question)}
@@ -1399,7 +1467,9 @@ function AssessmentWorkspace({
                       maxLength={4000}
                       value={answers[question.id] ?? ""}
                       onChange={(event) => updateAnswer(question.id, event.target.value)}
-                      aria-describedby={"help-" + question.id + " preview-" + question.id}
+                      aria-describedby={
+                        "prompt-" + question.id + " help-" + question.id + " preview-" + question.id
+                      }
                     />
                     <p className="mt-2 text-xs leading-6 text-[#8396ad]" id={"help-" + question.id}>
                       {answerHelp(question)}
@@ -1438,6 +1508,13 @@ function AssessmentWorkspace({
       ) : null}
       {result ? (
         <div className="mt-6">
+          <h3
+            className="mb-4 scroll-mt-24 text-xl font-semibold outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#63e6be]"
+            ref={resultsHeading}
+            tabIndex={-1}
+          >
+            Your assessment results
+          </h3>
           {modeConfig.resultKind === "diagnostic" ? (
             <DiagnosticFeedback result={result} />
           ) : modeConfig.resultKind === "study" ? (
