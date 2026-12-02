@@ -1,14 +1,7 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import catalog from "../../backend/app/roadmaps/catalog.json";
 import { learningRoadmaps } from "@/lib/roadmaps";
 import { slugifyTopic } from "@/lib/roadmap-utils";
-
-// Test-only fixture I/O keeps production type checking independent of the
-// backend directory while still comparing the actual packaged public catalog.
-const catalog: { roadmaps: Record<string, string[]> } = JSON.parse(
-  readFileSync(resolve(process.cwd(), "../backend/app/roadmaps/catalog.json"), "utf8"),
-);
 
 describe("packaged public topic catalog parity", () => {
   it("matches actual TypeScript topic identifiers rather than trusting the generator's parser", () => {
