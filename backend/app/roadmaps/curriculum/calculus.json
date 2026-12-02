@@ -248,7 +248,7 @@
       "sections": [
         {
           "heading": "Polynomial structure controls local and distant behavior",
-          "body": "A real polynomial $p(x)=a_nx^n+\\cdots+a_0$ has domain $\\mathbb R$ and, for large $|x|$, its leading term controls growth. If $(x-r)^m$ is a factor, $r$ is a root of multiplicity $m$. Odd multiplicity changes the sign across $r$; even multiplicity preserves it. The statement concerns sign crossing, not a guarantee that every root has the same flatness."
+          "body": "A real polynomial $p(x)=a_nx^n+\\cdots+a_0$ has domain $\\mathbb R$ and, for large $|x|$, its leading term controls growth. A root $r$ has multiplicity $m$ when $(x-r)^m$ divides $p(x)$ and $(x-r)^{m+1}$ does not. Thus $m$ is the exact number of copies of the factor, not any smaller exponent that also divides the polynomial. Odd multiplicity changes the sign across $r$; even multiplicity preserves it. The statement concerns sign crossing, not a guarantee that every root has the same flatness."
         },
         {
           "heading": "Rational domains survive cancellation",

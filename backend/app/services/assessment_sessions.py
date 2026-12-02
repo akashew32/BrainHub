@@ -14,7 +14,13 @@ from fastapi import HTTPException
 
 from app.db.base import RoadmapAssessmentSession
 from app.services.assessment_hints import assistance, hints_allowed
-from app.services.curriculum import PASS_SCORE, grade, lesson_for, public_question
+from app.services.curriculum import (
+    PASS_SCORE,
+    grade,
+    lesson_for,
+    public_presentation,
+    public_question,
+)
 from app.services.question_forms import family_id
 from app.services.spaced_review import utc_naive
 
@@ -180,7 +186,7 @@ def assessment_payload(
         for question_id in session.question_ids:
             if entries is not None:
                 entry = entries[question_id]
-                question = copy.deepcopy(entry["presentation"])
+                question = public_presentation(entry["presentation"])
                 definition = entry["definition"]
             else:
                 definition = current_bank[question_id]

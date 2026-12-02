@@ -4,14 +4,16 @@
  * Run from any directory with:
  *   node tools/verify_math_curriculum.mjs
  *
- * Structural checks cover all 30 lessons and 300 questions. Independent
- * arithmetic fixtures below additionally check selected answer keys; this is
- * not a symbolic proof checker or a substitute for mathematical editorial review.
+ * Structural checks cover all 30 lessons and 300 questions. Independent models
+ * check every original numeric/vector/matrix key with exact prompt bindings;
+ * selected fixtures below provide additional cross-checks. This is not a
+ * symbolic proof checker or a substitute for mathematical editorial review.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyOriginalNumericAnswers } from "./original_math_answers.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const requireFrontend = createRequire(join(root, "frontend", "package.json"));
@@ -888,6 +890,8 @@ answer(
 answer("real-analysis", "suprema-infima-and-order-06", [-2 * 5, -2 * -2]);
 answer("real-analysis", "suprema-infima-and-order-08", 2 - 3);
 
+const independentNumericAudit = verifyOriginalNumericAnswers(banks, assert);
+
 assert(
   lessonCount === 30,
   "Expected 30 authored lessons, found " + lessonCount,
@@ -939,6 +943,15 @@ if (errors.length) {
     "PASS: " +
       proofCount +
       " private proof graphs and per-step justifications validated.",
+  );
+  console.log(
+    "PASS: all " +
+      independentNumericAudit.count +
+      " original numeric/vector/matrix keys independently checked with exact prompt bindings (" +
+      Object.entries(independentNumericAudit.bySubject)
+        .map(([subject, count]) => subject + ": " + count)
+        .join(", ") +
+      ").",
   );
   console.log(
     "Editorial review is still required for proofs and mathematical exposition.",

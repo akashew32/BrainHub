@@ -24,6 +24,8 @@ The **Coding Challenges** lab at `/challenges` contains 170 free LeetCode-indexe
 
 The **Learning Roadmaps** area at `/roadmaps` maps 300 topics across Probability, Linear Algebra, Calculus, Real Analysis, and Discrete Math. The authored foundation release covers the first six topics of each subject: **30 lessons, 60 concrete solved examples, and 300 original mathematical questions**. Formula rendering includes accessible MathML. Each lesson has an eight-question practice set; two additional questions per lesson are reserved for a balanced twelve-question stage exam. Answers are graded on the API, which accepts decimals, fractions, vectors, matrices, multiple choice, and ordered proof steps without evaluating executable expressions. A 75% practice score completes a lesson. Individual responses and recent correctness feed the mistake review page. The remaining 270 advanced topics are clearly marked curriculum outlines, rather than presented as completed teaching material.
 
+The foundation now includes 120 alternate practice forms, recorded hints and independent mastery, stage readiness, diagnostics, spaced review, a mistake notebook, study planning and four exploration labs. The Topic Library at `/roadmaps/library` searches all 300 topics with URL filters and server-confirmed bookmarks. Learning Data Controls at `/roadmaps/data` downloads owned history as JSON, graded answers as CSV, or bookmarks as compact JSON. Import applies only explicitly reviewed bookmark additions using current server revisions; uploaded grades and time never establish learning credit. Full JSON downloads include readable personal lesson notes from the current browser, while notes offer truthful save status, reviewed replacement and text-download recovery when storage fails.
+
 Challenge code is executed by the public [Judge0 CE](https://ce.judge0.com/) sandbox, so source code entered in the lab is sent to that third-party service. Do not paste secrets or proprietary code into the editor.
 
 ## Architecture
@@ -123,6 +125,10 @@ Copy `.env.example` to `.env`. `DATABASE_URL` selects PostgreSQL, `CORS_ORIGINS`
 - `GET /api/roadmaps/notebook/{roadmap_slug}/{question_id}`
 - `PUT /api/roadmaps/notebook/{roadmap_slug}/{question_id}/note`
 - `GET /api/roadmaps/concept-performance`
+- `GET /api/roadmaps/bookmarks`
+- `PUT /api/roadmaps/bookmarks/{roadmap_slug}/{topic_slug}`
+- `GET /api/roadmaps/data/export`
+- `GET /api/roadmaps/data/answers.csv`
 
 Authored lesson answer keys live only in `backend/app/roadmaps/curriculum/`. Public lesson/session responses exclude correct answers and worked assessment solutions until submission. Proof tasks use structured step construction and counterexample selection; unrestricted prose proofs are not claimed to be automatically graded. Both lesson and exam questions are original BrainHub material. The implementation and twenty-cycle improvement ledger is in `docs/ROADMAP_DELIVERY.md`.
 
@@ -174,9 +180,12 @@ python tools/generate_roadmap_topic_catalog.py
 python tools/verify_challenge_sources.py
 python tools/verify_challenge_runner.py
 node tools/verify_math_curriculum.mjs
+node --test tools/tests/original-math-answers.test.mjs
 ```
 
-GitHub Actions runs these gates on pushes and pull requests.
+GitHub Actions runs lint, formatting, type checks, backend/frontend tests, migrations, catalog drift and mathematics verification on pushes and pull requests. A guarded disposable database matrix exercises actual PostgreSQL 16 and 17 ownership races and read-only exports. Production frontend container builds and page/static-asset smoke checks verify standalone packaging. The challenge/trivia generation and execution commands above are additional maintenance checks.
+
+The mathematics verifier independently recomputes all 179 original numeric/vector/matrix answers, with exact prompt bindings and mutation tests. Proofs, choice reasoning and exposition require editorial review; their delivery evidence is recorded in `docs/ROADMAP_DELIVERY.md`. Public questions use explicit allowed-field projections for both fresh and historical assignments. Completed feedback remains available after grading.
 
 ## Liar's Dice rules and AI
 

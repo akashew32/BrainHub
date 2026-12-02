@@ -20,10 +20,14 @@ jobs:
       - run: pytest
   postgres-integration:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
     defaults: {run: {working-directory: backend}}
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: brainhub
           POSTGRES_PASSWORD: brainhub-ci-only
@@ -39,6 +43,7 @@ jobs:
       DATABASE_URL: postgresql+psycopg://brainhub:brainhub-ci-only@127.0.0.1:5432/brainhub_test
       BRAINHUB_POSTGRES_TEST_URL: postgresql+psycopg://brainhub:brainhub-ci-only@127.0.0.1:5432/brainhub_test
       BRAINHUB_ALLOW_DISPOSABLE_POSTGRES_TESTS: "1"
+      BRAINHUB_POSTGRES_TEST_MAJOR: "${{ matrix.postgres }}"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -60,9 +65,44 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: node ../tools/verify_math_curriculum.mjs
+      - run: node --test ../tools/tests/original-math-answers.test.mjs
       - run: pnpm build
   docker-config:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
+      - name: Build production frontend with managed dependency patches
+        run: docker build --tag brainhub-web-ci ./frontend
+      - name: Verify standalone pages and packaged JavaScript
+        run: |
+          docker run --detach --name brainhub-web-ci --publish 127.0.0.1:3100:3000 brainhub-web-ci
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 --output /tmp/brainhub-roadmaps.html http://127.0.0.1:3100/roadmaps
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.sources = []
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if tag == "script" and values.get("src", "").startswith("/_next/static/"):
+                      self.sources.append(values["src"])
+          for route in ("/roadmaps", "/roadmaps/library", "/roadmaps/data"):
+              with urlopen("http://127.0.0.1:3100" + route, timeout=15) as response:
+                  assert response.status == 200
+                  parser = Scripts()
+                  parser.feed(response.read().decode())
+              assert parser.sources, route
+              for source in parser.sources:
+                  with urlopen("http://127.0.0.1:3100" + source, timeout=15) as response:
+                      assert response.status == 200 and response.read(), source
+          print("Standalone roadmap, library and data pages serve their packaged JavaScript.")
+          PY
+      - name: Show container logs
+        if: failure()
+        run: docker logs brainhub-web-ci || true
+      - name: Stop verification container
+        if: always()
+        run: docker rm --force brainhub-web-ci || true

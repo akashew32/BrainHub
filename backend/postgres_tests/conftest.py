@@ -1,4 +1,4 @@
-"""Opt-in PostgreSQL16 integration fixtures, isolated from tests/conftest.py.
+"""Opt-in PostgreSQL16/17 fixtures, isolated from tests/conftest.py.
 
 No normal app database is accepted. Each test receives a randomly named schema
 inside the explicitly permitted disposable brainhub_test database.
@@ -37,8 +37,16 @@ def assert_disposable(connection) -> None:
     if connection.scalar(text("SELECT current_database()")) != "brainhub_test":
         pytest.fail("PostgreSQL integration tests require current_database() = brainhub_test.")
     version = int(connection.scalar(text("SHOW server_version_num")))
-    if not 160_000 <= version < 170_000:
-        pytest.fail("This integration job must exercise a real PostgreSQL16 server.")
+    expected_major = os.environ.get("BRAINHUB_POSTGRES_TEST_MAJOR")
+    if expected_major not in {"16", "17"}:
+        pytest.fail(
+            "Set BRAINHUB_POSTGRES_TEST_MAJOR to the configured supported major (16 or 17)."
+        )
+    actual_major = version // 10_000
+    if actual_major != int(expected_major):
+        pytest.fail(
+            f"This integration job requires PostgreSQL{expected_major}; connected to major {actual_major}."
+        )
 
 
 @pytest.fixture(scope="session")

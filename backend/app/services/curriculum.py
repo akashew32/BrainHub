@@ -6,6 +6,7 @@ input uses the bounded arithmetic grammar; arbitrary source code is never run.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import random
@@ -21,6 +22,41 @@ from app.services.question_forms import add_practice_forms
 
 ROOT = Path(__file__).resolve().parents[1] / "roadmaps" / "curriculum"
 PASS_SCORE = 75
+PUBLIC_QUESTION_FIELDS = (
+    "id",
+    "family_id",
+    "kind",
+    "prompt",
+    "choices",
+    "concept",
+    "difficulty",
+    "topic_slug",
+    "lesson_title",
+    "math_input_version",
+    "answer_format",
+)
+
+
+def public_presentation(presentation: dict[str, Any]) -> dict[str, Any]:
+    """Project both fresh and historical presentations through one explicit boundary.
+
+    Adding an internal bank or snapshot field must never publish it by default.
+    Hints are intentionally supplied separately from the private definition using
+    the session's revealed count. Frozen choice order is preserved here.
+    """
+    result = {
+        key: copy.deepcopy(presentation[key])
+        for key in PUBLIC_QUESTION_FIELDS
+        if key in presentation
+    }
+    tolerance = presentation.get("numeric_tolerance")
+    if isinstance(tolerance, dict):
+        result["numeric_tolerance"] = {
+            key: copy.deepcopy(tolerance[key])
+            for key in ("absolute", "relative")
+            if key in tolerance
+        }
+    return result
 
 
 @lru_cache(maxsize=1)
@@ -63,20 +99,9 @@ def questions_for(roadmap_slug: str) -> dict[str, dict[str, Any]]:
 def public_question(
     question: dict[str, Any], *, include_hints: bool = True, revealed_hints: int = 0
 ) -> dict[str, Any]:
-    result = {
-        key: value
-        for key, value in question.items()
-        if key
-        not in {
-            "answer",
-            "accepted_orders",
-            "proof_dependencies",
-            "proof_rationales",
-            "solution",
-            "exam",
-            "tolerance",
-        }
-    }
+    result = public_presentation(question)
+    # Fresh input contracts are derived below, never inherited from bank metadata.
+    result.pop("numeric_tolerance", None)
     if question["kind"] == "choice":
         result["choices"] = random.SystemRandom().sample(
             question["choices"], k=len(question["choices"])
