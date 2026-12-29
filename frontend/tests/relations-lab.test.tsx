@@ -250,23 +250,51 @@ describe("finite map assignment interactions", () => {
 });
 
 describe("production boundaries", () => {
-  it("hydrates the deterministic server-rendered lab without warnings", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {}),
-      container = document.createElement("div");
-    container.innerHTML = renderToString(<RelationsLab />);
-    document.body.append(container);
-    let root: Root | undefined;
-    try {
-      await act(async () => {
-        root = hydrateRoot(container, <RelationsLab />);
-      });
-      expect(error).not.toHaveBeenCalled();
-      expect(within(container).getByLabelText("Universe size")).toHaveValue("4");
-    } finally {
-      await act(async () => root?.unmount());
-      container.remove();
-    }
-  });
+  it.each([undefined, "injective-surjective-and-bijective-maps"])(
+    "hydrates and interacts with the %s entry without warnings",
+    async (initialTopic) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {}),
+        container = document.createElement("div");
+      const element = <RelationsLab initialTopic={initialTopic} />;
+      const recoverable = vi.fn();
+      const network = vi.spyOn(globalThis, "fetch");
+      const storage = vi.spyOn(Storage.prototype, "setItem");
+      container.innerHTML = renderToString(element);
+      document.body.append(container);
+      let root: Root | undefined;
+      try {
+        await act(async () => {
+          root = hydrateRoot(container, element, { onRecoverableError: recoverable });
+        });
+        expect(error).not.toHaveBeenCalled();
+        expect(within(container).getAllByRole("heading", { level: 2 })[0]).toHaveTextContent(
+          initialTopic ? "Finite maps and their fibers" : "Build a finite relation",
+        );
+        const map = within(container).getByRole("region", { name: "Finite maps and their fibers" });
+        fireEvent.change(within(map).getByLabelText("Codomain size"), { target: { value: "2" } });
+        fireEvent.change(within(map).getByLabelText("f(2)"), { target: { value: "2" } });
+        fireEvent.change(within(map).getByLabelText("Predict this map (optional)"), {
+          target: { value: "both" },
+        });
+        fireEvent.click(within(map).getByRole("button", { name: "Reveal map and fibers" }));
+        expect(within(map).getByRole("heading", { name: "Map analysis" })).toBeVisible();
+        expect(within(map).getByRole("status")).toHaveTextContent("Your prediction agrees");
+        fireEvent.change(within(map).getByLabelText("f(2)"), { target: { value: "1" } });
+        expect(within(map).queryByRole("heading", { name: "Map analysis" })).not.toBeInTheDocument();
+        expect(within(map).getByLabelText("Predict this map (optional)")).toHaveValue("");
+        fireEvent.click(within(container).getByRole("button", { name: "Reveal properties and witnesses" }));
+        expect(within(container).getByRole("heading", { name: "Relation analysis" })).toBeVisible();
+        expect(within(container).getByLabelText("Relation example")).toHaveValue(initialTopic ? "5" : "0");
+        expect(recoverable).not.toHaveBeenCalled();
+        expect(error).not.toHaveBeenCalled();
+        expect(network).not.toHaveBeenCalled();
+        expect(storage).not.toHaveBeenCalled();
+      } finally {
+        await act(async () => root?.unmount());
+        container.remove();
+      }
+    },
+  );
   it("makes no network, storage, cookie or learning-credit writes during all main actions", () => {
     const network = vi.spyOn(globalThis, "fetch"),
       xhr = vi.spyOn(XMLHttpRequest.prototype, "send"),

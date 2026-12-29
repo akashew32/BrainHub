@@ -7,6 +7,7 @@ import type { AuthoredLesson as Lesson } from "@/lib/curriculum";
 import { explorationForLesson } from "@/lib/roadmap-explorations";
 import { AssessmentPanel } from "@/components/roadmaps/assessment-panel";
 import { LessonNotes } from "@/components/roadmaps/lesson-notes";
+import { WorkedExample } from "@/components/roadmaps/worked-example";
 import { MathText } from "@/components/roadmaps/math-text";
 import { useRoadmapProgress } from "@/components/roadmaps/roadmap-progress-provider";
 import { isCompleted, progressKey } from "@/lib/roadmap-progress";
@@ -223,22 +224,7 @@ export function AuthoredLesson({
         </h2>
         <div className="mt-6 space-y-8">
           {lesson.worked_examples.map((example, index) => (
-            <section key={example.prompt}>
-              <h3 className="font-semibold">Example {index + 1}</h3>
-              <p className="mt-3 rounded-xl bg-[#0b1420] p-4 leading-8">
-                <MathText>{example.prompt}</MathText>
-              </p>
-              <ol className="mt-4 list-decimal space-y-3 pl-6 leading-8 text-[#aebfd3]">
-                {example.steps.map((step) => (
-                  <li key={step}>
-                    <MathText>{step}</MathText>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-4 rounded-xl border border-[#285541] bg-[#102019] p-4 leading-8 text-[#b7e2cd]">
-                <MathText>{example.result}</MathText>
-              </p>
-            </section>
+            <WorkedExample key={example.prompt} example={example} index={index} />
           ))}
         </div>
       </section>

@@ -77,8 +77,8 @@ export default function RoadmapsPage() {
             <h2 className="mt-1 text-2xl font-semibold">Choose a mathematical track</h2>
           </div>
           <p className="max-w-xl text-sm leading-6 text-[#778398]">
-            Each subject starts with six authored lessons and a stage examination. Solve the practice
-            questions, study the worked feedback, and revisit the concepts behind your mistakes.
+            Each released stage has six authored lessons and its own examination. Solve the practice
+            questions, explore the worked examples, and revisit the concepts behind your mistakes.
           </p>
         </div>
         <RoadmapCatalog roadmaps={learningRoadmaps} />
