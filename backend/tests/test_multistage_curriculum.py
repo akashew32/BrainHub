@@ -26,6 +26,13 @@ def published_stage(tmp_path, monkeypatch):
     additional = tmp_path / "stages"
     base.mkdir()
     additional.mkdir()
+    # This fixture publishes synthetic mathematics, so isolate optional forms
+    # from actual later-stage releases while keeping the foundation protocol.
+    fixture_forms = tmp_path / "fixture-forms"
+    fixture_forms.mkdir()
+    for form_path in question_forms.FORMS_ROOT.glob("*.json"):
+        shutil.copy2(form_path, fixture_forms / form_path.name)
+    monkeypatch.setattr(question_forms, "FORMS_ROOT", fixture_forms)
     for path in curriculum_service.ROOT.glob("*.json"):
         shutil.copy2(path, base / path.name)
     data = json.loads((base / f"{SUBJECT}.json").read_text(encoding="utf-8"))

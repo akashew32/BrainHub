@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "releases": [
+    {
+      "roadmap_slug": "probability",
+      "stage_index": 1,
+      "form_count": 24,
+      "numeric_count": 17,
+      "choice_count": 7,
+      "families": [
+        "sample-spaces-and-sigma-algebra-intuition-01",
+        "sample-spaces-and-sigma-algebra-intuition-03",
+        "sample-spaces-and-sigma-algebra-intuition-04",
+        "sample-spaces-and-sigma-algebra-intuition-07",
+        "kolmogorov-axioms-01",
+        "kolmogorov-axioms-04",
+        "kolmogorov-axioms-05",
+        "kolmogorov-axioms-07",
+        "event-algebra-and-continuity-02",
+        "event-algebra-and-continuity-03",
+        "event-algebra-and-continuity-04",
+        "event-algebra-and-continuity-06",
+        "conditional-probability-03",
+        "conditional-probability-04",
+        "conditional-probability-05",
+        "conditional-probability-07",
+        "bayes-theorem-and-odds-02",
+        "bayes-theorem-and-odds-03",
+        "bayes-theorem-and-odds-06",
+        "bayes-theorem-and-odds-07",
+        "independence-and-conditional-independence-03",
+        "independence-and-conditional-independence-06",
+        "independence-and-conditional-independence-07",
+        "independence-and-conditional-independence-08"
+      ]
+    }
+  ]
+}

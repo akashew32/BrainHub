@@ -920,6 +920,13 @@ const additionalAudit = await auditReleasedStages({
   renderMath: renderMathIn,
 });
 lessonCount += additionalAudit.lessons;
+assert(
+  additionalAudit.stageForms.releases === 1 &&
+    additionalAudit.stageForms.forms === 24 &&
+    additionalAudit.stageForms.numeric === 17 &&
+    additionalAudit.stageForms.choices === 7,
+  "Expected exactly the audited probability stage-2 forms release",
+);
 
 for (const warning of warnings) console.warn("WARNING: " + warning);
 if (errors.length) {
@@ -945,6 +952,15 @@ if (errors.length) {
       " alternate forms, " +
       examCount +
       " reserved exam items.",
+  );
+  console.log(
+    "PASS: " +
+      additionalAudit.stageForms.forms +
+      " separately manifested later-stage forms; " +
+      additionalAudit.stageForms.numeric +
+      " independent numeric models and " +
+      additionalAudit.stageForms.choices +
+      " bound choice reviews.",
   );
   console.log(
     "PASS: " +

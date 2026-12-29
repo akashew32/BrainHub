@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { auditStageFormReleases } from "./released_stage_forms.mjs";
 
 const teachingFields = [
   "topic_slug",
@@ -266,20 +267,6 @@ export async function auditReleasedStages({
   if (!Array.isArray(manifest.stages))
     return { stages: 0, lessons: 0, numeric: 0 };
   const directory = join(root, "backend", "app", "roadmaps", "stages");
-  const laterForms = join(
-    root,
-    "backend",
-    "app",
-    "roadmaps",
-    "variants",
-    "stages",
-  );
-  assert(
-    !existsSync(laterForms) ||
-      readdirSync(laterForms).filter((name) => name.endsWith(".json"))
-        .length === 0,
-    "Later-stage alternate forms require a dedicated independent form audit before publication",
-  );
   const actualFiles = existsSync(directory)
     ? readdirSync(directory)
         .filter((name) => name.endsWith(".json"))
@@ -287,6 +274,7 @@ export async function auditReleasedStages({
     : [];
   const expectedFiles = [];
   const entries = new Set();
+  const released = new Map();
   const seen = new Map();
   let stages = 0,
     lessons = 0,
@@ -340,6 +328,7 @@ export async function auditReleasedStages({
         seenIds: seen.get(subject).ids,
         seenPrompts: seen.get(subject).prompts,
       });
+      released.set(key, stage);
       stages++;
       lessons += result.lessons;
       numeric += result.numeric;
@@ -354,5 +343,12 @@ export async function auditReleasedStages({
     actualFiles.join(",") === expectedFiles.sort().join(","),
     "Private stage files and the explicit release manifest differ",
   );
-  return { stages, lessons, numeric };
+  const stageForms = await auditStageFormReleases({
+    root,
+    stages: released,
+    knownQuestions,
+    assert,
+    renderMath,
+  });
+  return { stages, lessons, numeric, stageForms };
 }
