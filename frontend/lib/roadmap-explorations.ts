@@ -5,6 +5,7 @@ import { LOGIC_LESSONS, type LogicMode } from "@/lib/logic-lab-types";
 
 export const LINEAR_ALGEBRA_LAB_URL = "/roadmaps/explore/linear-algebra";
 export const COUNTING_LAB_URL = "/roadmaps/explore/probability";
+export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning";
 export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
 export const LOGIC_LAB_URL = "/roadmaps/explore/logic";
 
@@ -27,6 +28,16 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       href: FUNCTION_LAB_URL,
       label: "Explore functions and sequences",
       topics: Object.values(FUNCTION_LESSONS).map((lesson) => lesson.topic),
+    },
+    {
+      slug: "probability",
+      href: CONDITIONING_LAB_URL,
+      label: "Explore conditioning and independence",
+      topics: [
+        "conditional-probability",
+        "bayes-theorem-and-odds",
+        "independence-and-conditional-independence",
+      ],
     },
     ...(["real-analysis", "discrete-math"] as const).map((subject) => ({
       slug: subject,
@@ -67,12 +78,13 @@ export function logicExperimentForTopic(topic: unknown, subject?: unknown): Logi
   );
 }
 
+export function explorationsForRoadmap(roadmapSlug: string): Array<{ href: string; label: string }> {
+  return EXPLORATIONS.filter((item) => item.slug === roadmapSlug).map((exploration) => ({
+    href: exploration.subject ? `${exploration.href}?subject=${exploration.subject}` : exploration.href,
+    label: exploration.label,
+  }));
+}
+
 export function explorationForRoadmap(roadmapSlug: string): { href: string; label: string } | null {
-  const exploration = EXPLORATIONS.find((item) => item.slug === roadmapSlug);
-  return exploration
-    ? {
-        href: exploration.subject ? `${exploration.href}?subject=${exploration.subject}` : exploration.href,
-        label: exploration.label,
-      }
-    : null;
+  return explorationsForRoadmap(roadmapSlug)[0] ?? null;
 }

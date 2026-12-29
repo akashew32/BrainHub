@@ -1,8 +1,12 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import ProgrammingPage from "@/app/programming/page";
 import { ProgrammingTrivia } from "@/components/programming/programming-trivia";
 import { programmingMap, programmingTracks, selectProgrammingQuestions } from "@/lib/programming";
+
+afterEach(async () => {
+  await act(async () => cleanup());
+});
 
 describe("programming training", () => {
   it("registers six balanced 200-question tracks", () => {

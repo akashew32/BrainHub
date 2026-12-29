@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Layers3, Network } from "lucide-react";
 import { RoadmapProgressSummary } from "@/components/roadmaps/roadmap-progress-summary";
 import { RoadmapStageList } from "@/components/roadmaps/roadmap-stage-list";
 import { learningRoadmaps, roadmapMap } from "@/lib/roadmaps";
-import { explorationForRoadmap } from "@/lib/roadmap-explorations";
+import { explorationsForRoadmap } from "@/lib/roadmap-explorations";
 
 export function generateStaticParams() {
   return learningRoadmaps.map((roadmap) => ({ slug: roadmap.slug }));
@@ -30,7 +30,7 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
   const roadmapIndex = learningRoadmaps.findIndex((item) => item.slug === roadmap.slug);
   const previous = learningRoadmaps[(roadmapIndex - 1 + learningRoadmaps.length) % learningRoadmaps.length]!;
   const next = learningRoadmaps[(roadmapIndex + 1) % learningRoadmaps.length]!;
-  const exploration = explorationForRoadmap(slug);
+  const explorations = explorationsForRoadmap(slug);
 
   return (
     <div>
@@ -59,11 +59,11 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
             <Link className="btn mt-5 inline-block" href={`/roadmaps/${slug}/diagnostic`}>
               Try the 12-question foundation diagnostic
             </Link>
-            {exploration ? (
-              <Link className="btn mt-3 inline-block sm:ml-3" href={exploration.href}>
+            {explorations.map((exploration) => (
+              <Link className="btn mt-3 inline-block sm:ml-3" href={exploration.href} key={exploration.href}>
                 {exploration.label}
               </Link>
-            ) : null}
+            ))}
             <Link
               className="mt-4 flex min-h-11 items-center text-sm text-[#a8cffa] underline underline-offset-4"
               href={`/roadmaps/library?subject=${encodeURIComponent(slug)}`}
