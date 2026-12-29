@@ -351,4 +351,144 @@ describe("mathematics notebook", () => {
     ).toBeInTheDocument();
     await readyEditor("Reflection for Probability identity");
   });
+
+  it("preserves deliberate comparison selections and a raw reflection across list filters, paging and older-history loading", async () => {
+    const value = entry({ archived: true, practice_url: null });
+    const initial = detail(value);
+    initial.history.items.push({
+      ...initial.history.items[0]!,
+      attempt_id: 10,
+      correct: true,
+      assistance: "independent",
+      hints_used: 0,
+      solution: "Frozen second attempt explanation.",
+    });
+    initial.history.next_cursor = "older-attempt-page";
+    const older = detail(value, note("A server note must not replace an in-progress editor", 8));
+    older.history.items = [
+      {
+        ...initial.history.items[0]!,
+        solution: "A duplicated snapshot must not replace the selected feedback.",
+      },
+      { ...initial.history.items[0]!, attempt_id: 9, solution: "Manually selected older explanation." },
+    ];
+    older.history.next_cursor = null;
+    let finishList!: (value: ReturnType<typeof response>) => void;
+    let finishOlder!: (value: ReturnType<typeof response>) => void;
+    const mock = mockNotebook({
+      entries: [value],
+      list: (params) =>
+        params.get("cursor")
+          ? new Promise((resolve) => {
+              finishList = resolve;
+            })
+          : Promise.resolve(
+              response(page(params.get("state") === "unresolved" ? [] : [value], "next-notebook-page")),
+            ),
+      getDetail: async (_slug, _id, cursor) =>
+        cursor
+          ? new Promise((resolve) => {
+              finishOlder = resolve;
+            })
+          : response(initial),
+    });
+    render(<MistakeNotebook />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open Vector coefficients notebook entry" }));
+    fireEvent.change(await readyEditor("Reflection for Vector coefficients"), {
+      target: { value: " Keep this raw comparison reflection\n" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Snapshot A" }), { target: { value: "11" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Snapshot B" }), { target: { value: "10" } });
+    expect(screen.getByRole("article", { name: "Snapshot A, attempt 11" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Open lesson practice" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next notebook page" }));
+    expect(screen.getByRole("combobox", { name: "Snapshot A" })).toHaveValue("11");
+    expect(screen.getByRole("textbox", { name: "Reflection for Vector coefficients" })).toHaveValue(
+      " Keep this raw comparison reflection\n",
+    );
+    await act(async () => finishList(response(page([]))));
+    expect(screen.getByRole("article", { name: "Snapshot B, attempt 10" })).toBeVisible();
+    fireEvent.change(screen.getByRole("combobox", { name: "Notebook status" }), {
+      target: { value: "unresolved" },
+    });
+    await screen.findByText(/No notebook entries match these filters/);
+    expect(screen.getByRole("combobox", { name: "Snapshot B" })).toHaveValue("10");
+    fireEvent.click(screen.getByRole("button", { name: "Load older attempts" }));
+    expect(screen.getByRole("button", { name: "Loading older attempts…" })).toBeDisabled();
+    expect(screen.getByRole("article", { name: "Snapshot A, attempt 11" })).toBeVisible();
+    await act(async () => finishOlder(response(older)));
+    await screen.findByText(/^Attempt 9/);
+    expect(screen.getByRole("combobox", { name: "Snapshot A" })).toHaveValue("11");
+    expect(screen.getByRole("combobox", { name: "Snapshot B" })).toHaveValue("10");
+    expect(
+      screen.queryByText("A duplicated snapshot must not replace the selected feedback."),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Reflection for Vector coefficients" })).toHaveValue(
+      " Keep this raw comparison reflection\n",
+    );
+    fireEvent.change(screen.getByRole("combobox", { name: "Snapshot B" }), { target: { value: "9" } });
+    expect(
+      within(screen.getByRole("article", { name: "Snapshot B, attempt 9" })).getByText(
+        "Manually selected older explanation.",
+      ),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Clear comparison" }));
+    expect(screen.getByRole("textbox", { name: "Reflection for Vector coefficients" })).toHaveValue(
+      " Keep this raw comparison reflection\n",
+    );
+    expect(mock.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+  });
+
+  it("does not carry a comparison or an older-history response into another subject with the same question ID", async () => {
+    const first = entry({ question_id: "shared-comparison-id" });
+    const second = entry({
+      question_id: "shared-comparison-id",
+      roadmap_slug: "probability",
+      concept: "Other scoped question",
+    });
+    const firstDetail = detail(first);
+    firstDetail.history.items.push({ ...firstDetail.history.items[0]!, attempt_id: 10 });
+    firstDetail.history.next_cursor = "pending-old-question";
+    const secondDetail = detail(second, note("Second scoped reflection", 2));
+    secondDetail.history.items = [
+      {
+        ...secondDetail.history.items[0]!,
+        prompt: "The second scoped frozen prompt.",
+        solution: "Second scoped explanation.",
+      },
+      {
+        ...secondDetail.history.items[0]!,
+        attempt_id: 10,
+        prompt: "The second scoped frozen prompt.",
+        solution: "Second scoped explanation.",
+      },
+    ];
+    let finishOld!: (value: ReturnType<typeof response>) => void;
+    mockNotebook({
+      entries: [first, second],
+      getDetail: async (slug, _id, cursor) =>
+        cursor
+          ? new Promise((resolve) => {
+              finishOld = resolve;
+            })
+          : response(slug === first.roadmap_slug ? firstDetail : secondDetail),
+    });
+    render(<MistakeNotebook />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open Vector coefficients notebook entry" }));
+    await readyEditor("Reflection for Vector coefficients");
+    fireEvent.change(screen.getByRole("combobox", { name: "Snapshot A" }), { target: { value: "11" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Snapshot B" }), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Load older attempts" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Other scoped question notebook entry" }));
+    await readyEditor("Reflection for Other scoped question", "Second scoped reflection");
+    expect(screen.getByRole("combobox", { name: "Snapshot A" })).toHaveValue("");
+    const stale = detail(first);
+    stale.history.items[0]!.solution = "Stale old-question feedback must not appear.";
+    await act(async () => finishOld(response(stale)));
+    expect(screen.queryByText("Stale old-question feedback must not appear.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Snapshot A/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Reflection for Other scoped question" })).toHaveValue(
+      "Second scoped reflection",
+    );
+  });
 });

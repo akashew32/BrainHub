@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { NotebookAttempt, NotebookDetail, NotebookEntry, NotebookPage } from "@/lib/curriculum";
 import { learningRoadmaps, roadmapMap } from "@/lib/roadmaps";
 import { MathText } from "@/components/roadmaps/math-text";
 import { QuestionReflection } from "@/components/roadmaps/question-reflection";
 import { ConceptPerformancePanel } from "@/components/roadmaps/concept-performance";
+import { NotebookAttemptComparison } from "@/components/roadmaps/notebook-attempt-comparison";
 
 function utcDate(value: string) {
   const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value + "Z");
@@ -89,6 +90,7 @@ function AttemptSnapshot({ attempt }: { attempt: NotebookAttempt }) {
 }
 
 function NotebookQuestion({ entry }: { entry: NotebookEntry }) {
+  const historyId = useId();
   const [detail, setDetail] = useState<NotebookDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -197,7 +199,14 @@ function NotebookQuestion({ entry }: { entry: NotebookEntry }) {
             initialNote={detail.note}
             onSaved={(note) => setDetail((previous) => (previous ? { ...previous, note } : previous))}
           />
-          <section aria-label="Completed attempt snapshots">
+          <NotebookAttemptComparison
+            roadmapSlug={entry.roadmap_slug}
+            questionId={entry.question_id}
+            attempts={detail.history.items}
+            hasOlder={Boolean(detail.history.next_cursor)}
+            historyAnchorId={historyId}
+          />
+          <section id={historyId} aria-label="Completed attempt snapshots">
             <h3 className="text-lg font-semibold">Your completed attempts</h3>
             <p className="my-3 text-sm leading-7 text-[#91a4bb]">
               Only your saved feedback snapshots appear here. A later curriculum change does not replace an
