@@ -1,9 +1,11 @@
+import { ROW_REDUCTION_TOPICS } from "@/lib/row-reduction-lab";
 import { LAB_LESSONS, LAB_MODES, type LabMode } from "@/lib/linear-algebra-lab-types";
 import { COUNTING_LESSONS, COUNTING_MODES, type CountingMode } from "@/lib/counting-lab-types";
 import { FUNCTION_LESSONS, FUNCTION_MODES, type FunctionMode } from "@/lib/function-lab-types";
 import { LOGIC_LESSONS, type LogicMode } from "@/lib/logic-lab-types";
 
 export const LINEAR_ALGEBRA_LAB_URL = "/roadmaps/explore/linear-algebra";
+export const LINEAR_SYSTEMS_LAB_URL = "/roadmaps/explore/linear-algebra/systems";
 export const COUNTING_LAB_URL = "/roadmaps/explore/probability";
 export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning";
 export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
@@ -16,6 +18,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       href: LINEAR_ALGEBRA_LAB_URL,
       label: "Explore vectors and transformations",
       topics: Object.values(LAB_LESSONS).map((lesson) => lesson.topic),
+    },
+    {
+      slug: "linear-algebra",
+      href: LINEAR_SYSTEMS_LAB_URL,
+      label: "Explore row reduction and solution families",
+      topics: [...ROW_REDUCTION_TOPICS],
     },
     {
       slug: "probability",
