@@ -410,7 +410,9 @@ describe("authored stages and preserved learning scopes", () => {
     const input = await screen.findByLabelText("Answer to question 1");
     fireEvent.change(input, { target: { value: "1/2" } });
     expect(input).toHaveValue("1/2");
-    expect(screen.getByText("Across authored stages in this subject.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Assigned review scope: Across authored stages in this subject"),
+    ).toBeInTheDocument();
     expect(api.startAssessment).toHaveBeenCalledWith(
       subject,
       expect.objectContaining({ mode: "review", stage_index: 0 }),

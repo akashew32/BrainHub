@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import type { ReviewItem, ReviewPlan } from "@/lib/curriculum";
+import type { ReviewFilters, ReviewItem, ReviewPlan } from "@/lib/curriculum";
 import { roadmapMap } from "@/lib/roadmaps";
 import { AssessmentPanel } from "@/components/roadmaps/assessment-panel";
+import { ReviewScopeControls, matchesReviewFilters } from "@/components/roadmaps/review-scope-controls";
 import { MathText } from "@/components/roadmaps/math-text";
 
 function utcDate(value: string) {
@@ -82,6 +83,7 @@ export function MistakeReview() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
+  const [reviewFilters, setReviewFilters] = useState<ReviewFilters>({});
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => {
     setLoading(true);
@@ -216,7 +218,10 @@ export function MistakeReview() {
                   className="btn mt-4"
                   type="button"
                   aria-pressed={activeSubject === subject.slug}
-                  onClick={() => setActiveSubject(subject.slug)}
+                  onClick={() => {
+                    if (activeSubject !== subject.slug) setReviewFilters({});
+                    setActiveSubject(subject.slug);
+                  }}
                 >
                   Open {title} review
                 </button>
@@ -228,11 +233,28 @@ export function MistakeReview() {
       {activeSubject ? (
         <div className="space-y-3">
           <p className="text-sm text-[#a6b6cb]">Current review: {roadmapMap[activeSubject]?.title}</p>
+          <ReviewScopeControls
+            items={plan.items.filter(
+              (item) => item.roadmap_slug === activeSubject && item.practice_eligible !== false,
+            )}
+            filters={reviewFilters}
+            onChange={setReviewFilters}
+          />
           <AssessmentPanel
             key={activeSubject}
             roadmapSlug={activeSubject}
             mode="review"
-            reviewAvailable={(selectedSubject?.due ?? 0) > 0}
+            reviewAvailable={
+              Object.keys(reviewFilters).length
+                ? plan.items.some(
+                    (item) =>
+                      item.roadmap_slug === activeSubject &&
+                      item.practice_eligible !== false &&
+                      matchesReviewFilters(item, reviewFilters),
+                  )
+                : (selectedSubject?.due ?? 0) > 0
+            }
+            reviewFilters={reviewFilters}
             onCompleted={refresh}
           />
         </div>

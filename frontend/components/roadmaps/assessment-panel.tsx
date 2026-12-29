@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { CheckCircle2, CircleAlert, Play, RotateCcw } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import type { AssessmentResult, AssessmentSession, HintReveal, MathQuestion } from "@/lib/curriculum";
+import type {
+  AssessmentResult,
+  AssessmentSession,
+  HintReveal,
+  MathQuestion,
+  ReviewFilters,
+} from "@/lib/curriculum";
 import { MathText } from "@/components/roadmaps/math-text";
 import { MathAnswerPreview } from "@/components/roadmaps/math-answer-preview";
 import { DiagnosticFeedback } from "@/components/roadmaps/diagnostic-feedback";
@@ -35,6 +41,13 @@ import {
   type StartIntent,
 } from "@/lib/assessment-recovery";
 
+import {
+  readReviewStartIntent,
+  reviewFilterKey,
+  reviewFilterLabel,
+  validReviewSelection,
+} from "@/lib/review-selection";
+
 type Mode = AssessmentMode;
 export type AssessmentPhase = "recovering" | "idle" | "active" | "closed" | "completed";
 type AnswerMap = Record<string, string>;
@@ -45,6 +58,7 @@ type AssessmentProps = {
   mode?: Mode;
   onCompleted?: (result: AssessmentResult) => void;
   reviewAvailable?: boolean;
+  reviewFilters?: ReviewFilters;
   examAvailable?: boolean;
   selectedSession?: AssessmentSession;
   selectedReceivedAt?: number;
@@ -133,6 +147,9 @@ export function publicSession(value: unknown): value is AssessmentSession {
         Number.isFinite(value.expires_in_seconds) &&
         value.expires_in_seconds >= 0)) &&
     (value.questions_available === undefined || typeof value.questions_available === "boolean") &&
+    (value.review_selection === undefined ||
+      (value.mode === "review" &&
+        validReviewSelection(value.review_selection, value.questions.length || result?.total))) &&
     (value.mode !== "study" ||
       (validStudyPlan(value.study_plan, value.questions.length || undefined) &&
         value.questions.length <= 20 &&
@@ -234,6 +251,18 @@ function readDraft(key: string): SavedDraft | null {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
+    // Older snapshots dropped scope while retaining the explicit null stage.
+    // That combination is unambiguous only for roadmap-wide review/study.
+    const savedSession =
+      isRecord(value) &&
+      isRecord(value.session) &&
+      value.session.scope === undefined &&
+      value.session.stage_index === null &&
+      (value.session.mode === "review" || value.session.mode === "study")
+        ? { ...value.session, scope: "roadmap" }
+        : isRecord(value)
+          ? value.session
+          : undefined;
     if (
       !isRecord(value) ||
       value.version !== 2 ||
@@ -248,14 +277,15 @@ function readDraft(key: string): SavedDraft | null {
       !Number.isInteger(value.revision) ||
       value.revision < 0 ||
       value.revision > MAX_REVISION ||
-      !publicSession(value.session) ||
-      value.session.id !== value.sessionId
+      !publicSession(savedSession) ||
+      savedSession.id !== value.sessionId
     ) {
       return null;
     }
     return {
       ...value,
-      answers: safeAnswers(value.answers, value.session),
+      session: savedSession,
+      answers: safeAnswers(value.answers, savedSession),
       time_recording: normalizeRecording(value.time_recording),
     } as SavedDraft;
   } catch {
@@ -269,6 +299,7 @@ function sessionSnapshot(current: AssessmentSession): AssessmentSession {
     mode: current.mode,
     roadmap_slug: current.roadmap_slug,
     topic_slug: current.topic_slug,
+    scope: current.scope,
     stage_index: current.stage_index,
     expires_at: current.expires_at,
     pass_score: current.pass_score,
@@ -279,6 +310,7 @@ function sessionSnapshot(current: AssessmentSession): AssessmentSession {
     expires_in_seconds: current.expires_in_seconds,
     questions_available: current.questions_available,
     study_plan: current.study_plan,
+    review_selection: current.review_selection,
     ...(current.result ? { result: current.result } : {}),
     questions: current.questions.map((question) => ({
       id: question.id,
@@ -403,6 +435,7 @@ export function AssessmentPanel({
   mode = "practice",
   onCompleted,
   reviewAvailable = true,
+  reviewFilters,
   examAvailable = false,
   selectedSession,
   selectedReceivedAt,
@@ -424,6 +457,7 @@ export function AssessmentPanel({
       mode={mode}
       onCompleted={onCompleted}
       reviewAvailable={reviewAvailable}
+      reviewFilters={reviewFilters}
       examAvailable={examAvailable}
       selectedSession={selectedSession}
       selectedReceivedAt={selectedReceivedAt}
@@ -443,6 +477,7 @@ function AssessmentWorkspace({
   draftKey,
   onCompleted,
   reviewAvailable,
+  reviewFilters,
   examAvailable,
   selectedSession,
   selectedReceivedAt,
@@ -455,6 +490,7 @@ function AssessmentWorkspace({
   draftKey: string;
   onCompleted?: (result: AssessmentResult) => void;
   reviewAvailable: boolean;
+  reviewFilters?: ReviewFilters;
   examAvailable: boolean;
   selectedSession?: AssessmentSession;
   selectedReceivedAt?: number;
@@ -933,7 +969,10 @@ function AssessmentWorkspace({
         if (active) setRecovering(false);
         return;
       }
-      const intent = readStartIntent(intentKey, intentScope);
+      const intent =
+        mode === "review"
+          ? readReviewStartIntent(intentKey, intentScope)
+          : readStartIntent(intentKey, intentScope);
       pendingStartRef.current = intent;
       setPendingStart(intent);
       let local = readDraft(draftKey);
@@ -1140,16 +1179,24 @@ function AssessmentWorkspace({
   async function start(event?: MouseEvent<HTMLButtonElement>) {
     if (submitting.current || selectedSession) return;
     const storedIntent =
-      pendingStartRef.current?.scope === intentScope
-        ? pendingStartRef.current
-        : readStartIntent(intentKey, intentScope);
+      mode === "review"
+        ? (pendingStartRef.current ?? readReviewStartIntent(intentKey, intentScope))
+        : pendingStartRef.current?.scope === intentScope
+          ? pendingStartRef.current
+          : readStartIntent(intentKey, intentScope);
     const reusable =
       storedIntent && !confirmedStarts.current.has(storedIntent.request_id) ? storedIntent : null;
     if (!reusable && ((mode === "review" && !reviewAvailable) || (mode === "exam" && !examAvailable))) return;
     const focus = prepareFocus(event);
     const intent: StartIntent = reusable ?? {
       version: 1,
-      scope: intentScope,
+      scope:
+        mode === "review" && Object.keys(reviewFilters ?? {}).length
+          ? intentScope + ":review-" + reviewFilterKey(reviewFilters)
+          : intentScope,
+      ...(mode === "review" && Object.keys(reviewFilters ?? {}).length
+        ? { review_filters: { ...reviewFilters } }
+        : {}),
       request_id: crypto.randomUUID(),
     };
     pendingStartRef.current = intent;
@@ -1165,11 +1212,14 @@ function AssessmentWorkspace({
         stage_index: stageIndex,
         request_id: intent.request_id,
         budget_minutes: mode === "study" ? budgetMinutes : undefined,
+        review_filters: mode === "review" ? intent.review_filters : undefined,
       });
       if (!mounted.current) return;
       if (
         !publicSession(next) ||
         !matchesScope(next) ||
+        (mode === "review" &&
+          reviewFilterKey(next.review_selection?.filters) !== reviewFilterKey(intent.review_filters)) ||
         (mode === "study" &&
           budgetMinutes !== undefined &&
           next.study_plan?.budget_minutes !== budgetMinutes) ||
@@ -1293,7 +1343,27 @@ function AssessmentWorkspace({
           ? `Answer a balanced sample of 12 practice questions from the six authored lessons in stage ${stageIndex + 1}. No hints are available. This sample suggests study priorities and does not complete lessons or unlock exams.`
           : modeConfig.intro}
       </p>
-      {mode === "review" || mode === "study" ? (
+      {mode === "review" ? (
+        <div className="mt-2 space-y-2 text-xs leading-6 text-[#91a4bb]">
+          <p>
+            {session
+              ? "Assigned review scope: " +
+                (session.review_selection?.label ?? "Across authored stages in this subject")
+              : "Next review scope: " + reviewFilterLabel(pendingStart?.review_filters ?? reviewFilters)}
+          </p>
+          <p>
+            Retrieval practice does not complete a full lesson or unlock an exam. Changing filters prepares
+            the next set and preserves this assignment and its results.
+          </p>
+          {session ? (
+            <p>
+              Next set: {reviewFilterLabel(pendingStart?.review_filters ?? reviewFilters)}. Start another
+              session explicitly when ready.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {mode === "study" ? (
         <p className="mt-2 text-xs leading-6 text-[#91a4bb]">Across authored stages in this subject.</p>
       ) : null}
       {recovering ? (
@@ -1326,7 +1396,9 @@ function AssessmentWorkspace({
       ) : null}
       {!selectedSession && mode === "review" && !reviewAvailable ? (
         <p className="mt-4 text-sm leading-7 text-[#9ba8b9]" role="status">
-          No more questions are due for this subject. Your current answers and feedback remain available.
+          {Object.keys(reviewFilters ?? {}).length
+            ? "No questions are due in the selected next-review scope. Your current answers and feedback remain available."
+            : "No more questions are due for this subject. Your current answers and feedback remain available."}
         </p>
       ) : null}
       {!selectedSession && mode === "exam" && !examAvailable ? (

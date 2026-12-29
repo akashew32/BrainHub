@@ -161,6 +161,8 @@ def build_review_plan(
                 "question_id": question_id,
                 "roadmap_slug": roadmap_slug,
                 "topic_slug": question["topic_slug"],
+                "stage_index": question.get("stage_index", 0),
+                "practice_eligible": question.get("exam") is False,
                 "lesson_title": question["lesson_title"],
                 "concept": question["concept"],
                 "last_correct": state.last_correct,

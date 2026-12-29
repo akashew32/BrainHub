@@ -238,6 +238,12 @@ def assessment_payload(
         )
     if "time_recording" in draft:
         payload["draft"]["time_recording"] = copy.deepcopy(draft["time_recording"])
+    if session.mode == "review":
+        from app.services.targeted_review import public_review_selection
+
+        metadata = public_review_selection(session)
+        if metadata is not None:
+            payload["review_selection"] = metadata
     if session.mode == "study":
         metadata = (session.question_snapshot or {}).get("study_plan")
         if not isinstance(metadata, dict):

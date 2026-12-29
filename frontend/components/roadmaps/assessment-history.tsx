@@ -247,7 +247,10 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                       : session.mode === "study"
                         ? "Personal study set · Across authored stages"
                         : session.mode === "review"
-                          ? "Retrieval practice · Across authored stages"
+                          ? "Retrieval practice · " +
+                            (session.review_selection_unavailable
+                              ? "Saved review scope unavailable"
+                              : (session.review_selection?.label ?? "Across authored stages"))
                           : `Stage ${(session.stage_index ?? 0) + 1} ${session.mode}`}
                 </h3>
                 <p className="mt-2 text-sm text-[#a6b6cb]">

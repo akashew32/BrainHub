@@ -49,6 +49,15 @@ export type TimeRecording = {
   truncated?: boolean;
 };
 
+export type ReviewFilters = { stage_index?: number; topic_slug?: string; concept?: string };
+export type ReviewSelection = {
+  version: 1;
+  filters: ReviewFilters;
+  label: string;
+  question_count: number;
+  notice: string;
+};
+
 export type AssessmentSession = {
   id: string;
   mode: AssessmentMode;
@@ -67,6 +76,7 @@ export type AssessmentSession = {
   server_now?: string;
   expires_in_seconds?: number;
   questions_available?: boolean;
+  review_selection?: ReviewSelection;
   study_plan?: StudyAssignmentPlan;
 };
 
@@ -223,6 +233,8 @@ export type MistakeQueue = {
 };
 
 export type ReviewItem = MistakeQueue["items"][number] & {
+  stage_index?: number;
+  practice_eligible?: boolean;
   status: "mistake" | "assisted" | "untracked" | "recall";
   independent_streak: number;
   interval_days: number;
@@ -392,6 +404,8 @@ export type ExamReadiness = {
 };
 
 export type AssessmentHistoryItem = {
+  review_selection?: ReviewSelection;
+  review_selection_unavailable?: boolean;
   id: string;
   roadmap_slug: string;
   topic_slug: string | null;

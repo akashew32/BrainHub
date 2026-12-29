@@ -95,8 +95,8 @@ function SelectedSession({ sessionId }: { sessionId: string }) {
         {session ? (
           <p className="mt-3 text-sm leading-7 text-[#9fb1c7]">
             {session.roadmap_slug.replaceAll("-", " ")} · {session.mode} ·{" "}
-            {assessmentScopeLabel(session.mode, session.stage_index)}. This page opens this specific attempt.
-            Your other saved attempts stay separate.
+            {session.review_selection?.label ?? assessmentScopeLabel(session.mode, session.stage_index)}. This
+            page opens this specific attempt. Your other saved attempts stay separate.
           </p>
         ) : null}
         {opened && !opened.fresh ? (

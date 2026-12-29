@@ -198,6 +198,7 @@ export const api = {
       stage_index?: number;
       request_id?: string;
       budget_minutes?: number;
+      review_filters?: import("@/lib/curriculum").ReviewFilters;
     },
   ) =>
     assessmentRequest(`/roadmaps/${roadmapSlug}/assessments`, {

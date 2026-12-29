@@ -218,6 +218,9 @@ def _assessment(session: RoadmapAssessmentSession, now: datetime) -> dict[str, A
         recorded_intervals=_recording(session.recorded_intervals),
         result=_completed_result(session),
     )
+    from app.services.targeted_review import review_context_projection
+
+    result.update(review_context_projection(session))
     usage = session.hint_usage
     result["hint_usage"] = (
         {

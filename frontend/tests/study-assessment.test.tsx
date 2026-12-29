@@ -143,6 +143,31 @@ afterEach(() => {
 });
 
 describe("personal guided study sessions", () => {
+  it.each([false, true])(
+    "recovers a generated roadmap-wide study cache (missing old scope: %s)",
+    async (legacy) => {
+      const request = mockApi({ opened: { ...session(), scope: "roadmap", stage_index: null } });
+      const view = render(page());
+      fireEvent.click(await screen.findByRole("button", { name: "Start study" }));
+      const input = await screen.findByRole("textbox", { name: "Answer to question 1" });
+      fireEvent.change(input, { target: { value: "1/" } });
+      const saved = JSON.parse(localStorage.getItem(key)!);
+      expect(saved.session.scope).toBe("roadmap");
+      expect(publicSession(saved.session)).toBe(true);
+      if (legacy) {
+        delete saved.session.scope;
+        localStorage.setItem(key, JSON.stringify(saved));
+      }
+      view.unmount();
+      render(page());
+      expect(await screen.findByRole("textbox", { name: "Answer to question 1" })).toHaveValue("1/");
+      expect(
+        request.mock.calls.filter(
+          ([url, init]) => String(url).endsWith("/assessments") && init?.method === "POST",
+        ),
+      ).toHaveLength(1);
+    },
+  );
   it("starts a variable-sized personal set, supports recorded hints, and reports neutral study feedback", async () => {
     const request = mockApi();
     render(page());

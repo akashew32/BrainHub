@@ -230,7 +230,12 @@ function validProofDetails(value: unknown) {
   );
 }
 
-export type StartIntent = { version: 1; request_id: string; scope: string };
+export type StartIntent = {
+  version: 1;
+  request_id: string;
+  scope: string;
+  review_filters?: import("@/lib/curriculum").ReviewFilters;
+};
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function readStartIntent(key: string, scope: string): StartIntent | null {

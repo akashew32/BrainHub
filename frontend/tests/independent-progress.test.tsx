@@ -131,7 +131,9 @@ describe("independent practice evidence", () => {
     );
     expect(screen.getByLabelText("Independent score")).toHaveTextContent("untracked");
     expect(screen.getByLabelText("Best practice score")).toHaveTextContent("100");
-    expect(JSON.parse(localStorage.getItem(CACHE)!)[0].independent_score).toBeNull();
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem(CACHE) ?? "[]")[0]?.independent_score).toBeNull(),
+    );
   });
 
   it("never derives independent evidence from a perfect legacy API quiz score", async () => {
@@ -144,9 +146,11 @@ describe("independent practice evidence", () => {
     await waitFor(() => expect(screen.getByLabelText("Progress readiness")).toHaveTextContent("ready"));
     expect(screen.getByLabelText("Best practice score")).toHaveTextContent("100");
     expect(screen.getByLabelText("Independent score")).toHaveTextContent("untracked");
-    const saved = JSON.parse(localStorage.getItem(CACHE)!)[0];
-    expect(saved.quiz_score).toBe(100);
-    expect(saved.independent_score == null).toBe(true);
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem(CACHE) ?? "[]")[0];
+      expect(saved?.quiz_score).toBe(100);
+      expect(saved?.independent_score == null).toBe(true);
+    });
   });
 
   it("labels a successful legacy result without assistance metadata as untracked", async () => {

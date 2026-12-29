@@ -50,8 +50,17 @@ from app.services.roadmaps import serialize_progress
 from app.services.spaced_review import SESSION_LIMIT, review_plan_for_user
 from app.services.study import NOTICE as STUDY_NOTICE
 from app.services.study import study_assignment
+from app.services.targeted_review import canonical_filters, public_review_selection, select_targeted
 
 router = APIRouter(prefix="/api/roadmaps", tags=["Mathematics learning"])
+
+
+class ReviewFilters(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    stage_index: int | None = Field(default=None, ge=0, le=9, strict=True)
+    topic_slug: str | None = Field(default=None, min_length=1, max_length=160, strict=True)
+    concept: str | None = Field(default=None, min_length=1, max_length=200, strict=True)
 
 
 class StartAssessment(BaseModel):
@@ -62,6 +71,7 @@ class StartAssessment(BaseModel):
     stage_index: int = Field(default=0, ge=0, le=9, strict=True)
     request_id: UUID | None = None
     budget_minutes: int | None = Field(default=None, ge=5, le=60, strict=True)
+    review_filters: ReviewFilters | None = None
 
 
 class Answer(BaseModel):
@@ -544,6 +554,13 @@ def start_assessment(
     roadmap_slug: str, payload: StartAssessment, db: Database, response: Response
 ) -> dict[str, Any]:
     now = utc_now()
+    if payload.mode != "review" and payload.review_filters is not None:
+        raise HTTPException(422, "Review filters apply only to review mode.")
+    review_filters = (
+        payload.review_filters.model_dump(exclude_none=True)
+        if payload.review_filters is not None
+        else {}
+    )
     if payload.mode != "study" and payload.budget_minutes is not None:
         raise HTTPException(422, "A session budget applies only to study mode.")
     if payload.mode in {"review", "study"} and payload.stage_index != 0:
@@ -569,6 +586,7 @@ def start_assessment(
             or existing.mode != payload.mode
             or existing.stage_index != payload.stage_index
             or existing.topic_slug != topic_slug
+            or (public_review_selection(existing) or {}).get("filters", {}) != review_filters
             or (
                 existing.mode == "study"
                 and options is not None
@@ -617,6 +635,7 @@ def start_assessment(
         if existing is not None:
             return replay(existing)
     study_metadata = None
+    review_metadata = None
     bank = questions_for(roadmap_slug)
     if payload.mode == "practice":
         lesson = lesson_for(roadmap_slug, payload.topic_slug or "")
@@ -655,6 +674,9 @@ def start_assessment(
         selected, study_metadata = study_assignment(
             db, user.id, roadmap_slug, budget_minutes=payload.budget_minutes, now=now
         )
+    elif review_filters:
+        filters = canonical_filters(roadmap_slug, review_filters)
+        selected, review_metadata = select_targeted(db, user.id, roadmap_slug, filters, now=now)
     else:
         plan = review_plan_for_user(db, user.id, now=now)
         selected = unique_families(
@@ -668,6 +690,8 @@ def start_assessment(
     if payload.mode not in {"review", "study"}:
         random.SystemRandom().shuffle(selected)
     snapshot = freeze_questions([bank[qid] for qid in selected], mode=payload.mode)
+    if review_metadata is not None:
+        snapshot["review_selection"] = review_metadata
     if study_metadata is not None:
         snapshot["study_plan"] = study_metadata
     session = RoadmapAssessmentSession(
