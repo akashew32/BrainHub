@@ -1,8 +1,8 @@
-# Mathematics learning improvements, cycles 21–40
+# Mathematics learning improvements, cycles 21â€“40
 
 User request: repeat the completed twenty-cycle improvement process. Each additional cycle must identify useful additions or needed updates, implement them, review and improve the result, verify the relevant behavior and required checks, and push a substantive source change to GitHub. A plan or documentation-only commit is not a completed cycle.
 
-Starting release: `57b81712c0c787b847c01350c2f7d906f9782015`, with a clean worktree and matching `origin/main`. The previous baseline and cycles 1–20 remain recorded in [ROADMAP_DELIVERY.md](ROADMAP_DELIVERY.md) and [ROADMAP_RELEASE_AUDIT.md](ROADMAP_RELEASE_AUDIT.md).
+Starting release: `57b81712c0c787b847c01350c2f7d906f9782015`, with a clean worktree and matching `origin/main`. The previous baseline and cycles 1â€“20 remain recorded in [ROADMAP_DELIVERY.md](ROADMAP_DELIVERY.md) and [ROADMAP_RELEASE_AUDIT.md](ROADMAP_RELEASE_AUDIT.md).
 
 The next releases prioritize deeper teaching beyond the first authored stage. Existing user records, question identities, frozen assignments, private answers, independent mastery and truthful outline labels remain invariants. Planned batches below may adapt to actual findings, but all twenty cycles still require implementation, review, verification and a push.
 
@@ -29,7 +29,7 @@ The next releases prioritize deeper teaching beyond the first authored stage. Ex
 | 39 | Accessibility, responsive behavior and performance review | Pending | |
 | 40 | Independent content audit and full release integration | Pending | |
 
-## Cycle 21 — stage-aware teaching and probability conditioning
+## Cycle 21 â€” stage-aware teaching and probability conditioning
 
 Initial audit found single-stage assumptions throughout the content loader, practice/exam allocation, readiness, diagnostic selection, alternate-form coverage, topic rendering, lesson caches and dashboard. Merely appending lessons would either make the existing subject unavailable or attribute later-stage work to stage one.
 
@@ -45,4 +45,4 @@ Verification: 832 backend tests, Ruff check/format (100 files), mypy (54 app fil
 
 Live browser verification used a disposable copy of the real database. An incomplete vector and raw expression survived reload, an eight-answer practice set graded 100% independently, focus moved to results, stage two readiness advanced to 1/6 and stage one stayed 0/6. A 390px viewport had no horizontal overflow. The production build passes and generates 550 pages; stage exam/diagnostic routes render dynamically for their query parameters. Windows required elevated symlink permission to finish standalone packaging after compilation; the successful rerun used the same source. All fourteen actual database tables matched the pre-cycle backup exactly, schema 0010, before restoring the API to the real database.
 
-Source push and remote CI evidence remain pending. No new cycle is complete yet.
+The feature source was pushed as `33daa9085120711de284d50419373d798adf61ab`. Its first CI run caught a SQLAlchemy 2.1 typing change in an existing mastery UPDATE expression; the local environment had SQLAlchemy 2.0. The expression now uses an explicit SQL true value for a passing result, retaining the existing verified-score predicate for other results. This is a cycle-21 release correction, not an additional improvement cycle. Remote evidence for the corrected source remains pending. No new cycle is complete yet.

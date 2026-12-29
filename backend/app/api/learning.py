@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import and_, case, func, or_, select, update
+from sqlalchemy import and_, case, func, select, true, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError, OperationalError
 
@@ -178,9 +178,8 @@ def _persist_practice_progress(
     # These expressions inspect the current row at UPDATE time, rather than
     # replacing it with a stale ORM snapshot from another session's completion.
     verified = RoadmapTopicProgress.mastery_version == 1
-    established = or_(
-        passed,
-        and_(verified, RoadmapTopicProgress.quiz_score >= PASS_SCORE),
+    established = (
+        true() if passed else and_(verified, RoadmapTopicProgress.quiz_score >= PASS_SCORE)
     )
     independent_value = (
         case(
