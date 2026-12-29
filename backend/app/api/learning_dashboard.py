@@ -18,6 +18,7 @@ def assessment_sessions(
     state: Literal["all", "active", "completed", "expired"] = "all",
     roadmap_slug: str | None = Query(default=None, min_length=1, max_length=80),
     mode: Literal["practice", "exam", "review", "diagnostic", "study"] | None = None,
+    stage_index: int | None = Query(default=None, ge=0, le=9),
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, min_length=1, max_length=1024),
 ) -> dict:
@@ -29,6 +30,7 @@ def assessment_sessions(
         user.id,
         roadmap_slug=roadmap_slug,
         mode=mode,
+        stage_index=stage_index,
         state=state,
         limit=limit,
         cursor=cursor,

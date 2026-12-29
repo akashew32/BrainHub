@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { api } from "@/lib/api";
 import type { AssessmentHistoryPage } from "@/lib/curriculum";
 import { learningRoadmaps, roadmapMap } from "@/lib/roadmaps";
@@ -26,6 +26,8 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
   const [subject, setSubject] = useState("all");
   const [state, setState] = useState<"all" | "active" | "completed" | "expired">("all");
   const [mode, setMode] = useState<"all" | AssessmentMode>("all");
+  const [stage, setStage] = useState<"all" | number>("all");
+  const stageHelpId = useId();
   const [cursors, setCursors] = useState<Array<string | undefined>>([undefined]);
   const [pageIndex, setPageIndex] = useState(0);
   const [page, setPage] = useState<{ scope: string; data: AssessmentHistoryPage } | null>(null);
@@ -34,7 +36,17 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
   const [revision, setRevision] = useState(0);
   const cursor = cursors[pageIndex];
   const limit = compact ? 6 : 20;
-  const scope = JSON.stringify([subject, state, mode, cursor]);
+  const scope = JSON.stringify([subject, state, mode, stage, cursor, limit]);
+  const stageOptions =
+    subject === "all"
+      ? Array.from(
+          { length: Math.max(...learningRoadmaps.map((roadmap) => roadmap.stages.length)) },
+          (_, index) => ({ index, label: `Stage ${index + 1} across subjects` }),
+        )
+      : (roadmapMap[subject]?.stages ?? []).map((item, index) => ({
+          index,
+          label: `Stage ${index + 1}: ${item.title}`,
+        }));
   useEffect(() => {
     let active = true;
     api
@@ -42,6 +54,7 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
         roadmap_slug: subject === "all" ? undefined : subject,
         state,
         mode: mode === "all" ? undefined : mode,
+        stage_index: stage === "all" ? undefined : stage,
         limit,
         cursor,
       })
@@ -64,7 +77,7 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
     return () => {
       active = false;
     };
-  }, [subject, state, mode, cursor, scope, revision, limit]);
+  }, [subject, state, mode, stage, cursor, scope, revision, limit]);
   const visiblePage = page?.scope === scope ? page.data : null;
   const currentError = error?.scope === scope ? error.message : null;
   function resetPage() {
@@ -133,12 +146,36 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
             value={mode}
             onChange={(event) => {
               setMode(event.target.value as typeof mode);
+              if (event.target.value === "review" || event.target.value === "study") setStage("all");
               resetPage();
             }}
           >
             {["all", ...ASSESSMENT_MODES].map((value) => (
               <option key={value} value={value}>
                 {value === "all" ? "All modes" : value[0]!.toUpperCase() + value.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          Session stage
+          <select
+            className="input mt-2 block min-h-11"
+            value={stage}
+            aria-describedby={stageHelpId}
+            disabled={mode === "review" || mode === "study"}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "all") setStage("all");
+              else if (stageOptions.some((item) => String(item.index) === value)) setStage(Number(value));
+              else return;
+              resetPage();
+            }}
+          >
+            <option value="all">All stages, including roadmap-wide sessions</option>
+            {stageOptions.map((item) => (
+              <option key={item.index} value={item.index}>
+                {item.label}
               </option>
             ))}
           </select>
@@ -155,6 +192,10 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
           Refresh session history
         </button>
       </div>
+      <p id={stageHelpId} className="mb-5 text-xs leading-6 text-[#91a4bb]">
+        Stage filters include saved practice, exam and diagnostic sessions, including earlier publications.
+        Review and personal study sets span the roadmap and appear under All stages.
+      </p>
       {loading ? (
         <p className="my-4 text-sm text-[#91a4bb]" role="status">
           Loading assessment sessions…
@@ -188,6 +229,15 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                 <p className="metric text-[#b5a1ee]">
                   {session.state} · {session.mode} ·{" "}
                   {roadmapMap[session.roadmap_slug]?.title ?? session.roadmap_slug}
+                </p>
+                <p className="mt-2 text-xs leading-6 text-[#a8cffa]">
+                  {session.mode === "review" || session.mode === "study"
+                    ? "Across authored stages · Roadmap-wide session"
+                    : Number.isInteger(session.stage_index) &&
+                        session.stage_index !== null &&
+                        session.stage_index >= 0
+                      ? `Stage ${session.stage_index + 1} · Saved ${session.mode} session`
+                      : "Saved stage unavailable"}
                 </p>
                 <h3 className="mt-2 font-semibold">
                   {session.topic_slug
@@ -260,6 +310,12 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                 ) : session.state === "completed" ? (
                   <p className="mt-3 text-sm text-[#91a4bb]">
                     A result summary is unavailable for this older attempt.
+                  </p>
+                ) : null}
+                {session.mode === "practice" && session.result_summary ? (
+                  <p className="mt-3 text-xs leading-6 text-[#91a4bb]">
+                    This lesson&apos;s practice result belongs to the saved stage. Reserved exam readiness
+                    checks that stage&apos;s full independent lesson practice separately.
                   </p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-4 text-sm">

@@ -7,11 +7,13 @@ from datetime import datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from app.api import learning, learning_dashboard
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, RoadmapTopicProgress, User
 from app.db.session import SessionLocal
+from app.services import learning_dashboard as history_service
 from app.services.assessment_sessions import freeze_questions
 from app.services.curriculum import curriculum, questions_for
 
@@ -37,8 +39,13 @@ def seed(
     completed=False,
     frozen=True,
     draft=None,
+    stage_index=0,
 ):
-    question = next(iter(questions_for("calculus").values()))
+    question = next(
+        question
+        for question in questions_for("calculus").values()
+        if question["stage_index"] == stage_index
+    )
     identifier = identifier or str(uuid4())
     result = (
         {
@@ -73,7 +80,7 @@ def seed(
         user_id=owner,
         roadmap_slug=slug,
         topic_slug=question["topic_slug"] if mode == "practice" else None,
-        stage_index=0,
+        stage_index=stage_index,
         mode=mode,
         question_ids=[question["id"]],
         question_snapshot=freeze_questions([question], mode=mode) if frozen else None,
@@ -411,3 +418,144 @@ def test_summary_whitelist_counts_saved_entries_without_leaking_or_mutating_any_
         assert db.scalar(select(func.count()).select_from(RoadmapQuestionAttempt)) == 0
         progress = db.scalar(select(RoadmapTopicProgress))
         assert progress.mastery_version == 0 and progress.quiz_attempts == 0
+
+
+@pytest.mark.parametrize("stage_index", [-1, 10, "1.5", "true", ""])
+def test_invalid_history_stage_filter_is_422(client, monkeypatch, stage_index):
+    initialize(client, monkeypatch)
+    assert client.get(BASE, params={"stage_index": stage_index}).status_code == 422
+
+
+def test_stage_filter_uses_saved_stage_and_excludes_roadmap_wide_sentinels(client, monkeypatch):
+    initialize(client, monkeypatch)
+    with SessionLocal() as db:
+        stage_zero = [seed(db, mode=mode) for mode in ("practice", "exam", "diagnostic")]
+        stage_one = [
+            seed(db, mode=mode, stage_index=1) for mode in ("practice", "exam", "diagnostic")
+        ]
+        roadmap_wide = [seed(db, mode=mode) for mode in ("review", "study")]
+        expected_zero = {row.id for row in stage_zero}
+        expected_one = {row.id for row in stage_one}
+        expected_wide = {row.id for row in roadmap_wide}
+        db.commit()
+    assert {row["id"] for row in page(client, stage_index=0)["items"]} == expected_zero
+    assert {row["id"] for row in page(client, stage_index=1)["items"]} == expected_one
+    assert {
+        row["id"] for row in page(client)["items"]
+    } == expected_zero | expected_one | expected_wide
+    for mode in ("review", "study"):
+        assert page(client, mode=mode, stage_index=0)["items"] == []
+        assert all(
+            row["stage_index"] is None and row["scope"] == "roadmap"
+            for row in page(client, mode=mode)["items"]
+        )
+    assert page(client, stage_index=9)["items"] == []
+
+
+def test_stage_filter_preserves_owner_and_keyset_boundaries_with_tied_start_times(
+    client, monkeypatch
+):
+    initialize(client, monkeypatch)
+    expected = [f"00000000-0000-4000-8000-{index:012d}" for index in (1, 3, 5, 7)]
+    with SessionLocal() as db:
+        other = User(name="Another learner")
+        db.add(other)
+        db.flush()
+        for identifier in expected:
+            seed(db, identifier=identifier, stage_index=1)
+        seed(db, identifier="00000000-0000-4000-8000-000000000008", owner=other.id, stage_index=1)
+        seed(db, identifier="00000000-0000-4000-8000-000000000006")
+        seed(db, identifier="00000000-0000-4000-8000-000000000004", mode="review")
+        db.commit()
+    found = []
+    cursor = None
+    while True:
+        current = page(client, stage_index=1, limit=1, **({"cursor": cursor} if cursor else {}))
+        found.extend(row["id"] for row in current["items"])
+        cursor = current["next_cursor"]
+        if not cursor:
+            break
+    assert found == expected[::-1] and len(set(found)) == len(expected)
+
+
+def test_stage_cursors_bind_the_filter_and_preserve_legacy_unfiltered_v1_scope(client, monkeypatch):
+    initialize(client, monkeypatch)
+    with SessionLocal() as db:
+        for _ in range(3):
+            seed(db, stage_index=1)
+        seed(db)
+        db.commit()
+    unfiltered = page(client, limit=1)["next_cursor"]
+    assert decode(unfiltered)["scope"] == {"roadmap_slug": None, "mode": None, "state": "all"}
+    assert client.get(BASE, params={"cursor": unfiltered}).status_code == 200
+    assert client.get(BASE, params={"cursor": unfiltered, "stage_index": 1}).status_code == 422
+    filtered = page(client, stage_index=1, limit=1)["next_cursor"]
+    assert decode(filtered)["scope"]["stage_index"] == 1
+    for changes in (
+        {},
+        {"stage_index": 0},
+        {"stage_index": 1, "mode": "practice"},
+        {"stage_index": 1, "roadmap_slug": "calculus"},
+        {"stage_index": 1, "state": "active"},
+    ):
+        assert client.get(BASE, params={"cursor": filtered, **changes}).status_code == 422
+    assert client.get(BASE, params={"cursor": filtered, "stage_index": 1}).status_code == 200
+    boolean_stage = decode(filtered)
+    boolean_stage["scope"]["stage_index"] = True
+    assert (
+        client.get(BASE, params={"cursor": encode(boolean_stage), "stage_index": 1}).status_code
+        == 422
+    )
+
+
+def test_filtered_frozen_history_survives_current_publication_failure_without_mutating_owned_data(
+    client, monkeypatch
+):
+    initialize(client, monkeypatch)
+    with SessionLocal() as db:
+        active = seed(
+            db,
+            stage_index=1,
+            draft={"revision": 4, "answers": [], "private_note": "PRIVATE-STAGE-DRAFT"},
+        )
+        completed = seed(db, stage_index=1, completed=True)
+        active.hint_usage = {active.question_ids[0]: 1}
+        before = {
+            row.id: (
+                copy.deepcopy(row.question_snapshot),
+                copy.deepcopy(row.result),
+                copy.deepcopy(row.draft),
+                copy.deepcopy(row.hint_usage),
+            )
+            for row in (active, completed)
+        }
+        db.commit()
+
+    def unavailable():
+        raise HTTPException(503, "Temporarily unavailable")
+
+    monkeypatch.setattr(history_service, "curriculum", unavailable)
+    result = page(client, stage_index=1)
+    assert {row["id"] for row in result["items"]} == set(before)
+    assert all(
+        row["stage_index"] == 1 and row["scope"] == "stage" and row["open_url"]
+        for row in result["items"]
+    )
+    assert all(row["study_url"] is None for row in result["items"])
+    serialized = json.dumps(result)
+    assert all(
+        key not in serialized
+        for key in (
+            "question_snapshot",
+            "expected_answer",
+            "proof_dependencies",
+            "hint_usage",
+            "PRIVATE-STAGE-DRAFT",
+        )
+    )
+    with SessionLocal() as db:
+        for identifier, snapshot in before.items():
+            row = db.get(RoadmapAssessmentSession, identifier)
+            assert (row.question_snapshot, row.result, row.draft, row.hint_usage) == snapshot
+        assert db.scalar(select(func.count()).select_from(RoadmapQuestionAttempt)) == 0
+        assert db.scalar(select(func.count()).select_from(RoadmapTopicProgress)) == 0

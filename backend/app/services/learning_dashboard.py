@@ -72,7 +72,9 @@ def _decode_cursor(
             or data["v"] != 1
             or type(data["user"]) is not int
             or data["user"] != user_id
+            or not isinstance(data["scope"], dict)
             or data["scope"] != scope
+            or any(type(data["scope"][key]) is not type(value) for key, value in scope.items())
             or not isinstance(data["last_id"], str)
             or str(UUID(data["last_id"])) != data["last_id"]
         ):
@@ -236,9 +238,14 @@ def list_assessment_sessions(
     limit: int,
     cursor: str | None,
     now: datetime,
+    stage_index: int | None = None,
 ) -> dict[str, Any]:
     reference = utc_naive(now)
-    scope = {"roadmap_slug": roadmap_slug, "mode": mode, "state": state}
+    scope: dict[str, Any] = {"roadmap_slug": roadmap_slug, "mode": mode, "state": state}
+    # Retain the exact legacy scope for unfiltered v1 cursors. A selected stage
+    # is an additional binding, so neither filter can reuse the other's cursor.
+    if stage_index is not None:
+        scope["stage_index"] = stage_index
     as_of, boundary = _decode_cursor(cursor, user_id=user_id, scope=scope, now=reference)
     statement = select(RoadmapAssessmentSession).where(
         RoadmapAssessmentSession.user_id == user_id, RoadmapAssessmentSession.started_at <= as_of
@@ -247,6 +254,13 @@ def list_assessment_sessions(
         statement = statement.where(RoadmapAssessmentSession.roadmap_slug == roadmap_slug)
     if mode is not None:
         statement = statement.where(RoadmapAssessmentSession.mode == mode)
+    if stage_index is not None:
+        # Review and study retain a stored zero sentinel but span the roadmap.
+        # Their public scope is not stage zero, regardless of persisted value.
+        statement = statement.where(
+            RoadmapAssessmentSession.stage_index == stage_index,
+            RoadmapAssessmentSession.mode.in_(("practice", "exam", "diagnostic")),
+        )
     # Casting distinguishes SQL NULL and persisted JSON null on both SQLite and
     # PostgreSQL JSON (which lacks the JSONB equality operator).
     completed = and_(

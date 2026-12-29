@@ -196,7 +196,7 @@ describe("learning roadmaps", () => {
     expect(screen.getByText("Graduate")).toBeInTheDocument();
   });
 
-  it("renders the full probability sequence with stage gates", async () => {
+  it("renders the full probability sequence with authored status and exam readiness links", async () => {
     const page = await RoadmapDetailPage({ params: Promise.resolve({ slug: "probability" }) });
     renderWithProgress(page);
     expect(screen.getByRole("heading", { name: "Probability", level: 1 })).toBeInTheDocument();

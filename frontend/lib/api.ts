@@ -116,6 +116,7 @@ export const api = {
       state?: "all" | "active" | "completed" | "expired";
       roadmap_slug?: string;
       mode?: AssessmentMode;
+      stage_index?: number;
       limit?: number;
       cursor?: string;
     } = {},
