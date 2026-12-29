@@ -231,3 +231,5 @@ No dashboard rewrite or global-navigation edit is required.
 - Accessibility testing with additional assistive-technology combinations
 
 The current rating is intentionally transparent: an 800-point baseline plus capped contributions from average scores and training volume. It can evolve without changing persisted attempts.
+
+Vector and matrix answers offer an optional structured grid with learner-selected dimensions. Apply preserves original scalar expressions in the raw draft; unapplied grid cells remain local, and grading still uses the explicit raw answer.

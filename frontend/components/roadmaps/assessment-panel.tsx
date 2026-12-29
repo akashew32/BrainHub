@@ -12,6 +12,7 @@ import type {
 } from "@/lib/curriculum";
 import { MathText } from "@/components/roadmaps/math-text";
 import { MathAnswerPreview } from "@/components/roadmaps/math-answer-preview";
+import { StructuredMathAnswerEditor } from "@/components/roadmaps/structured-math-answer-editor";
 import { DiagnosticFeedback } from "@/components/roadmaps/diagnostic-feedback";
 import { StudyFeedback } from "@/components/roadmaps/study-feedback";
 import {
@@ -1556,6 +1557,32 @@ function AssessmentWorkspace({
                       value={answers[question.id] ?? ""}
                       id={"preview-" + question.id}
                     />
+                    {(question.kind === "vector" || question.kind === "matrix") &&
+                    (question.math_input_version === undefined || question.math_input_version === 1) ? (
+                      <StructuredMathAnswerEditor
+                        identity={session.id + ":" + question.id}
+                        kind={question.kind}
+                        label={"Question " + (index + 1)}
+                        value={answers[question.id] ?? ""}
+                        rawAnswerId={"question-" + question.id}
+                        disabled={busy || recovering || expired}
+                        onApply={(next, expectedRaw) => {
+                          if (
+                            submitting.current ||
+                            busy ||
+                            recovering ||
+                            expired ||
+                            currentSession.current?.state === "expired" ||
+                            currentSession.current?.state === "completed" ||
+                            currentSession.current?.id !== session.id ||
+                            (currentAnswers.current[question.id] ?? "") !== expectedRaw
+                          )
+                            return false;
+                          updateAnswer(question.id, next);
+                          return true;
+                        }}
+                      />
+                    ) : null}
                   </>
                 )}
                 {modeConfig.supportsHints ? (
