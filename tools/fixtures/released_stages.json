@@ -16,6 +16,10 @@
     {
       "roadmap_slug": "real-analysis",
       "stage_index": 1
+    },
+    {
+      "roadmap_slug": "discrete-math",
+      "stage_index": 1
     }
   ]
 }

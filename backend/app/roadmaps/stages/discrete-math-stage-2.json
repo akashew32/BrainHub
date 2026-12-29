@@ -1,0 +1,1718 @@
+{
+  "version": 1,
+  "roadmap_slug": "discrete-math",
+  "stage_index": 1,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare: Mathematics for Computer Science, sets, mappings and partial orders",
+      "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/"
+    },
+    {
+      "title": "Cornell CS 2800: equivalence classes and quotient sets",
+      "url": "https://www.cs.cornell.edu/courses/cs2800/2017fa/lectures/lec19-equivalence.html"
+    },
+    {
+      "title": "Cornell CS 280: relation matrices, closures and path reachability",
+      "url": "https://www.cs.cornell.edu/courses/cs280/2001sp/handouts/h27.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "set-operations-and-identities",
+      "title": "Set operations and identities",
+      "summary": "Translate set expressions into membership conditions, prove identities element by element, and distinguish complements, differences and symmetric differences on a fixed universe.",
+      "objectives": [
+        "Compute nested finite set expressions without losing the ambient universe.",
+        "Prove a set identity by an arbitrary-element equivalence chain.",
+        "Distinguish membership from inclusion, especially around the empty set.",
+        "Use disjoint regions to justify cardinality calculations."
+      ],
+      "sections": [
+        {
+          "heading": "Membership is the meaning of an operation",
+          "body": "A set records which elements belong, without an order or repeated entries. For an arbitrary element $x$, membership in $A\\cup B$ means $x\\in A$ or $x\\in B$; membership in $A\\cap B$ requires both conditions. To prove two sets equal, show that the same arbitrary $x$ belongs to one exactly when it belongs to the other. A diagram suggests the regions, but the membership argument supplies the proof."
+        },
+        {
+          "heading": "Complements need a universe",
+          "body": "Fix a universe $U$ containing the sets under discussion. Then $A^c=U\\setminus A$, whereas $A\\setminus B$ contains the elements in $A$ that are absent from $B$. The identities $A\\setminus B=A\\cap B^c$ and $(A\\cup B)^c=A^c\\cap B^c$ use this same universe. Changing $U$ changes a complement, but not a difference between already specified sets. Parentheses matter in a nested expression."
+        },
+        {
+          "heading": "Disjoint regions and exact counting",
+          "body": "The regions $A\\setminus B$, $A\\cap B$, and $B\\setminus A$ are pairwise disjoint. Consequently $|A\\cup B|=|A|+|B|-|A\\cap B|$ for finite sets: the overlap was counted twice before the subtraction. The symmetric difference $A\\triangle B=(A\\setminus B)\\cup(B\\setminus A)$ keeps exactly one membership, giving $|A\\triangle B|=|A|+|B|-2|A\\cap B|$. These are counts of elements, not statements about adding sets numerically."
+        },
+        {
+          "heading": "Inclusion, membership and empty sets",
+          "body": "The assertion $x\\in A$ compares an object with a set, while $C\\subseteq A$ says every element of the set $C$ lies in $A$. The empty set is a subset of every set because there is no counterexample element. It need not be an element of that set. In particular, $\\varnothing$ and $\\{\\varnothing\\}$ have different sizes: zero and one. Set identities remain valid for empty sets because their membership conditions remain valid."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "In $U=\\{1,2,3,4,5,6\\}$, take $A=\\{1,2,4\\}$ and $B=\\{2,3,4\\}$. Find $(A\\cup B)^c$ and $A\\triangle B$.",
+          "steps": [
+            "The union is $\\{1,2,3,4\\}$; complementation removes these elements from the specified universe.",
+            "The intersection is $\\{2,4\\}$, while the two exclusive regions are $\\{1\\}$ and $\\{3\\}$.",
+            "The complement is therefore $\\{5,6\\}$, and joining the exclusive regions gives the symmetric difference $\\{1,3\\}$."
+          ],
+          "result": "$(A\\cup B)^c=\\{5,6\\}$ and $A\\triangle B=\\{1,3\\}$. Each has size $2$, for different membership reasons."
+        },
+        {
+          "prompt": "Prove $A\\cap(B\\setminus C)=(A\\cap B)\\setminus C$.",
+          "steps": [
+            "Choose an arbitrary object $x$ and unpack the left side: $x\\in A\\cap(B\\setminus C)$ exactly when $x\\in A$, $x\\in B$, and $x\\notin C$.",
+            "Combine the first two conditions into $x\\in A\\cap B$, keeping the condition $x\\notin C$.",
+            "Those two conditions are precisely membership in $(A\\cap B)\\setminus C$. Since each equivalence works in both directions for every $x$, both inclusions follow."
+          ],
+          "result": "The sets are equal. No finiteness or nonemptiness assumption is needed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "set-operations-and-identities-01",
+          "kind": "vector",
+          "prompt": "Let $U=\\{1,2,3,4,5,6\\}$, $A=\\{1,2,4,6\\}$ and $B=\\{2,3,6\\}$. Return the $0$–$1$ membership vector of $A\\setminus B$ in the order $1,2,3,4,5,6$.",
+          "answer": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "hints": [
+            "An element must be in A and absent from B.",
+            "Check each universe element in the stated order."
+          ],
+          "solution": "Removing $2$ and $6$ from $A$ leaves $\\{1,4\\}$. Only the first and fourth coordinates are therefore $1$; every other universe element has coordinate $0$.",
+          "concept": "Set difference as membership",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-02",
+          "kind": "number",
+          "prompt": "For finite sets, $|A|=13$, $|B|=10$, and $|A\\cap B|=4$. Find $|A\\cup B|$.",
+          "answer": 19,
+          "hints": [
+            "Adding the two sizes counts the overlap twice.",
+            "Subtract the intersection size once."
+          ],
+          "solution": "The union contains the disjoint exclusive regions and the overlap once. Thus $|A\\cup B|=13+10-4=19$, rather than $23$.",
+          "concept": "Correcting double counting",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-03",
+          "kind": "choice",
+          "prompt": "Which expression always equals $(A\\cup B)^c$ when all complements use one fixed universe?",
+          "answer": "$A^c\\cap B^c$",
+          "hints": [
+            "Not being in a union excludes both memberships.",
+            "Translate the outside negation before choosing an operation."
+          ],
+          "solution": "An element outside $A\\cup B$ lies in neither set, so it belongs to both complements. This is $A^c\\cap B^c$; the union of complements would require only one failed membership.",
+          "concept": "De Morgan membership law",
+          "choices": [
+            "$A^c\\cap B^c$",
+            "$A^c\\cup B^c$",
+            "$A\\cap B$",
+            "$A\\setminus B$"
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-04",
+          "kind": "vector",
+          "prompt": "Let $A=\\{1,2,4,7\\}$ and $B=\\{2,3,7,8,9\\}$. Return $[|A\\triangle B|,|A\\setminus B|,|B\\setminus A|]$.",
+          "answer": [
+            5,
+            2,
+            3
+          ],
+          "hints": [
+            "List the two differences first.",
+            "Their disjoint union is the symmetric difference."
+          ],
+          "solution": "The exclusive regions are $A\\setminus B=\\{1,4\\}$ and $B\\setminus A=\\{3,8,9\\}$. Their sizes are $2$ and $3$, and their disjoint union has size $5$. The requested order is $[5,2,3]$.",
+          "concept": "Exclusive set regions",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-05",
+          "kind": "choice",
+          "prompt": "Which statement about $E=\\{\\varnothing\\}$ is true?",
+          "answer": "$\\varnothing\\in E$ and $\\varnothing\\subseteq E$.",
+          "hints": [
+            "E contains one object: the empty set.",
+            "The empty set is a subset of every set."
+          ],
+          "solution": "The displayed braces put $\\varnothing$ into $E$ as its sole element. Separately, inclusion of $\\varnothing$ is vacuous. Hence both membership and inclusion hold, while $|E|=1$.",
+          "concept": "An empty element is still an element",
+          "choices": [
+            "$\\varnothing\\in E$ and $\\varnothing\\subseteq E$.",
+            "$E=\\varnothing$.",
+            "$|E|=0$.",
+            "$\\varnothing\\not\\subseteq E$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-06",
+          "kind": "matrix",
+          "prompt": "Rows correspond to membership pairs $(1_A(x),1_B(x))=(0,0),(0,1),(1,0),(1,1)$ in that order. Return the $4\\times2$ matrix whose columns are $1_{A\\setminus B}(x)$ and $1_{A\\triangle B}(x)$.",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "hints": [
+            "Difference needs A but not B.",
+            "Symmetric difference is true when exactly one input is true."
+          ],
+          "solution": "Neither operation includes the $(0,0)$ row. The $(0,1)$ row belongs only to the symmetric difference; $(1,0)$ belongs to both operations; $(1,1)$ belongs to neither. This gives the four displayed row vectors.",
+          "concept": "Truth conditions for set operations",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-07",
+          "kind": "proof",
+          "prompt": "Order the membership proof of $A\\setminus(B\\cup C)=(A\\setminus B)\\cap(A\\setminus C)$.",
+          "answer": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "hints": [
+            "Begin with an arbitrary element and the left-side membership.",
+            "Unpack the union exclusion before recognizing the two differences."
+          ],
+          "solution": "Begin with the membership test (3), unpack difference (1), apply the two exclusions (4), and identify the intersection of differences (2). Every transformation is reversible, so it proves both inclusions.",
+          "concept": "Elementwise identity proof",
+          "choices": [
+            "Unpack the difference: $x\\in A$ and $x\\notin B\\cup C$.",
+            "Recognize membership in $(A\\setminus B)\\cap(A\\setminus C)$; reversibility gives equality.",
+            "Fix arbitrary $x$ and test $x\\in A\\setminus(B\\cup C)$.",
+            "Use De Morgan and repeat the A condition: $(x\\in A\\land x\\notin B)\\land(x\\in A\\land x\\notin C)$."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The definition of set difference converts the original membership into an inclusion and an exclusion.",
+            "2": "Only after both difference memberships are available can their conjunction be recognized as an intersection.",
+            "3": "An arbitrary element is needed so that the final membership equivalence establishes equality for all elements.",
+            "4": "Excluding a union means excluding each member set; duplicating the A condition preserves the truth value."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-08",
+          "kind": "choice",
+          "prompt": "For $x\\in U$ and an arbitrary family $(A_i)_{i\\in I}$ of subsets of $U$, which condition describes $x\\in(\\bigcup_{i\\in I}A_i)^c$?",
+          "answer": "For every $i\\in I$, $x\\notin A_i$.",
+          "hints": [
+            "Union membership is an existential statement.",
+            "Negating an existential statement gives a universal exclusion."
+          ],
+          "solution": "Membership in the union means at least one index includes $x$. Its negation excludes $x$ for every index. This also handles an empty index set: the union is empty and the universal exclusion is vacuously true for each $x\\in U$.",
+          "concept": "Indexed De Morgan law",
+          "choices": [
+            "For every $i\\in I$, $x\\notin A_i$.",
+            "For some $i\\in I$, $x\\notin A_i$.",
+            "For every $i\\in I$, $x\\in A_i$.",
+            "For some $i\\in I$, $x\\in A_i$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "set-operations-and-identities-09",
+          "kind": "vector",
+          "prompt": "In $U=\\{1,2,\\ldots,10\\}$, let $A$ be the even elements and $B$ the multiples of $3$. Return $[|(A\\cup B)^c|,|A\\triangle B|]$.",
+          "answer": [
+            3,
+            6
+          ],
+          "hints": [
+            "List A, B and their intersection within the finite universe.",
+            "Complement removes the union; symmetric difference removes its overlap."
+          ],
+          "solution": "Here $|A|=5$, $|B|=3$, and $A\\cap B=\\{6\\}$. The union has size $7$, leaving complement size $3$. The symmetric difference has size $5+3-2=6$, so return $[3,6]$.",
+          "concept": "Complement and overlap transfer",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "set-operations-and-identities-10",
+          "kind": "choice",
+          "prompt": "Which identity holds for every three sets $A,B,C$?",
+          "answer": "$A\\cap(B\\setminus C)=(A\\cap B)\\setminus C$.",
+          "hints": [
+            "Translate each candidate into membership conditions.",
+            "The correct identity requires A, B, and absence from C on both sides."
+          ],
+          "solution": "Both sides of the first identity contain exactly the elements in $A$ and $B$ but outside $C$. The other expressions discard needed conditions or ignore overlap; for example, symmetric difference equals a union only when the two sets are disjoint.",
+          "concept": "Checking a nested identity",
+          "choices": [
+            "$A\\cap(B\\setminus C)=(A\\cap B)\\setminus C$.",
+            "$A\\setminus(B\\setminus C)=(A\\setminus B)\\setminus C$.",
+            "$A\\cup(B\\cap C)=(A\\cup B)\\cap C$.",
+            "$A\\triangle B=A\\cup B$."
+          ],
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "cartesian-products-and-power-sets",
+      "title": "Cartesian products and power sets",
+      "summary": "Build ordered pairs and sets of subsets carefully, use characteristic functions to encode subsets, and count finite constructions without confusing products with power sets.",
+      "objectives": [
+        "Distinguish an ordered pair, an element set, and a subset of a product.",
+        "Use membership choices to derive finite power-set sizes.",
+        "Encode subsets as bit vectors and relations as subsets of products.",
+        "Identify which power-set identities survive intersections and unions."
+      ],
+      "sections": [
+        {
+          "heading": "A product records two separate coordinates",
+          "body": "The product $A\\times B$ consists of ordered pairs $(a,b)$ with $a\\in A$ and $b\\in B$. Equality of pairs requires equality in each matching coordinate; swapping coordinates generally changes the pair. If $A$ and $B$ are finite, each first coordinate admits $|B|$ second-coordinate choices, so $|A\\times B|=|A||B|$. An empty factor leaves no pair, even though the power set of that empty product is not empty."
+        },
+        {
+          "heading": "A power set has subsets as its elements",
+          "body": "The power set $\\mathcal P(A)$ contains every subset of $A$, including $\\varnothing$ and $A$ itself. If $A$ has $n$ elements, a subset chooses inclusion or exclusion independently for each element, giving $2^n$ subsets. Thus $\\mathcal P(\\varnothing)=\\{\\varnothing\\}$ has one element. In $\\mathcal P(A\\times B)$ the membership decisions concern ordered pairs; it is a different object from $\\mathcal P(A)\\times\\mathcal P(B)$."
+        },
+        {
+          "heading": "Characteristic vectors make a bijection explicit",
+          "body": "After fixing an order $a_1,\\ldots,a_n$ for a finite set $A$, assign to each subset $S$ the vector $(1_S(a_1),\\ldots,1_S(a_n))$. Different subsets differ at a coordinate, and every binary vector selects a subset, so this is a bijection with $\\{0,1\\}^n$. The order is part of the encoding; a vector alone cannot identify a subset if its coordinate labels are forgotten. This encoding also represents a relation by a Boolean incidence matrix."
+        },
+        {
+          "heading": "Products and power sets interact with different operations",
+          "body": "A subset is contained in $A\\cap B$ exactly when it is contained in both $A$ and $B$, so $\\mathcal P(A\\cap B)=\\mathcal P(A)\\cap\\mathcal P(B)$. By contrast, a subset of $A\\cup B$ may use elements from each side and belong to neither separate power set. A binary relation from $A$ to $B$ is any subset of $A\\times B$, not necessarily a function; a function imposes one output for each domain element."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Take $A=\\{u,v\\}$ and $B=\\{0,1\\}$. Compare $|A\\times B|$, $|\\mathcal P(A\\times B)|$, and $|\\mathcal P(A)\\times\\mathcal P(B)|$.",
+          "steps": [
+            "The product has four ordered pairs: each of the two first coordinates combines with either second coordinate.",
+            "A subset of that four-element product makes four binary membership choices, so its power set has $2^4=16$ elements.",
+            "Each factor power set has $2^2=4$ elements, so their product contains $4\\cdot4=16$ ordered pairs of subsets. The equal counts in this example do not make the two constructions identical."
+          ],
+          "result": "The three sizes are $4,16,16$. A subset of pairs and a pair of subsets remain different kinds of objects."
+        },
+        {
+          "prompt": "On $A=\\{p,q,r\\}$, encode every subset containing $q$ but excluding $r$ as a characteristic vector in the order $p,q,r$.",
+          "steps": [
+            "The second coordinate is forced to $1$ because $q$ must belong to the subset. The third is forced to $0$.",
+            "Only the coordinate for $p$ remains free, with choices $0$ or $1$.",
+            "The vectors are $(0,1,0)$ and $(1,1,0)$, encoding $\\{q\\}$ and $\\{p,q\\}$ respectively."
+          ],
+          "result": "Exactly two subsets meet the restrictions; fixed coordinates remove independent membership choices."
+        }
+      ],
+      "questions": [
+        {
+          "id": "cartesian-products-and-power-sets-01",
+          "kind": "number",
+          "prompt": "Let $A=\\{\\mathrm{red},\\mathrm{blue}\\}$ and $B=\\{0,1,2,3\\}$. How many ordered pairs belong to $A\\times B$?",
+          "answer": 8,
+          "hints": [
+            "Choose a first coordinate and then a second coordinate.",
+            "Every first-coordinate choice admits all four second coordinates."
+          ],
+          "solution": "There are $2$ choices from $A$ and $4$ from $B$. All combinations are permitted, so the product contains $2\\cdot4=8$ ordered pairs.",
+          "concept": "Finite product size",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-02",
+          "kind": "vector",
+          "prompt": "For any set $A$, return $[|A\\times\\varnothing|,|\\mathcal P(\\varnothing)|,|\\mathcal P(\\{\\varnothing\\})|]$.",
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "hints": [
+            "An ordered pair needs a second coordinate.",
+            "A set of size n has exactly 2^n subsets, including the empty subset."
+          ],
+          "solution": "The empty second factor makes the product empty. The empty set has its own empty subset, giving one power-set element. The singleton $\\{\\varnothing\\}$ has two subsets, namely $\\varnothing$ and $\\{\\varnothing\\}$.",
+          "concept": "Empty product versus empty power set",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-03",
+          "kind": "choice",
+          "prompt": "If $a\\ne b$, which statement about ordered pairs is correct?",
+          "answer": "$(a,b)\\ne(b,a)$ because matching coordinates differ.",
+          "hints": [
+            "Pairs are ordered objects, even when their coordinates come from sets.",
+            "Compare first coordinates with first coordinates."
+          ],
+          "solution": "Equality of $(a,b)$ and $(b,a)$ would force $a=b$ from their first coordinates. This contradicts the hypothesis. Products may share pairs in special cases, but coordinate swapping is not a general equality rule.",
+          "concept": "Coordinate-sensitive equality",
+          "choices": [
+            "$(a,b)\\ne(b,a)$ because matching coordinates differ.",
+            "$(a,b)=(b,a)$ because sets ignore order.",
+            "$(a,b)=\\{a,b\\}$ by the definition of a product.",
+            "Every pair in $A\\times B$ must also lie in $B\\times A$."
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-04",
+          "kind": "number",
+          "prompt": "If $|A|=3$ and $|B|=2$, how many elements belong to $\\mathcal P(A\\times B)$?",
+          "answer": 64,
+          "hints": [
+            "First find the number of pairs in the product.",
+            "Each pair is independently included or excluded from a subset."
+          ],
+          "solution": "The product has $3\\cdot2=6$ elements. A subset makes six binary choices, so the power set has $2^6=64$ elements.",
+          "concept": "A power set of ordered pairs",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-05",
+          "kind": "choice",
+          "prompt": "Which power-set identity holds for every two sets?",
+          "answer": "$\\mathcal P(A\\cap B)=\\mathcal P(A)\\cap\\mathcal P(B)$.",
+          "hints": [
+            "Test whether an arbitrary subset S is contained in an intersection.",
+            "The empty subset is a useful check on the difference candidate."
+          ],
+          "solution": "A set $S$ lies in the left power set exactly when every element of $S$ belongs to both $A$ and $B$. That is equivalent to $S\\subseteq A$ and $S\\subseteq B$, which is membership in the intersection of the two power sets.",
+          "concept": "Subset conditions under intersection",
+          "choices": [
+            "$\\mathcal P(A\\cap B)=\\mathcal P(A)\\cap\\mathcal P(B)$.",
+            "$\\mathcal P(A\\cup B)=\\mathcal P(A)\\cup\\mathcal P(B)$.",
+            "$\\mathcal P(A\\setminus B)=\\mathcal P(A)\\setminus\\mathcal P(B)$.",
+            "$\\mathcal P(\\varnothing)=\\varnothing$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-06",
+          "kind": "matrix",
+          "prompt": "Order the subsets of $\\{a,b\\}$ as $\\varnothing,\\{a\\},\\{b\\},\\{a,b\\}$. Return their $4\\times2$ characteristic matrix with columns labelled $a,b$.",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "hints": [
+            "Each row lists membership in that row's subset.",
+            "Use the stated subset order rather than a different binary convention."
+          ],
+          "solution": "The empty subset includes neither coordinate, the two singleton subsets include their own coordinate only, and the full set includes both. Thus the four rows are $(0,0),(1,0),(0,1),(1,1)$.",
+          "concept": "Subset incidence encoding",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-07",
+          "kind": "number",
+          "prompt": "Let $|A|=3$ and $|B|=2$, and fix one particular pair $p\\in A\\times B$. How many binary relations $R\\subseteq A\\times B$ contain $p$?",
+          "answer": 32,
+          "hints": [
+            "There are six possible pairs in total.",
+            "The fixed pair must be included; the other membership choices remain free."
+          ],
+          "solution": "The product contains six pairs. Including $p$ fixes one membership bit and leaves five arbitrary bits, so the number of admissible relations is $2^5=32$. No function condition is imposed.",
+          "concept": "Relations as selectable pair sets",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-08",
+          "kind": "proof",
+          "prompt": "Order the proof that subsets of $A=\\{a_1,\\ldots,a_n\\}$ are in bijection with binary vectors of length $n$.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "hints": [
+            "Define the map before checking its two properties.",
+            "The injectivity and surjectivity checks may occur in either order."
+          ],
+          "solution": "Define the membership encoding (2), check injectivity (4) and surjectivity (1) in either order, then conclude bijectivity (3). The dependencies permit either order for the two independent checks.",
+          "concept": "Constructing a characteristic bijection",
+          "choices": [
+            "Every binary vector determines the subset containing exactly its coordinates marked $1$, so the encoding is surjective.",
+            "Encode $S\\subseteq A$ by $(1_S(a_1),\\ldots,1_S(a_n))$.",
+            "Conclude that the encoding is a bijection, since it is injective and surjective.",
+            "If two encoded vectors agree, the subsets contain exactly the same labelled elements, so the encoding is injective."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "1": "A prescribed binary vector supplies a subset preimage, establishing that no target vector is missed.",
+            "2": "The ordered labels and membership rule must be defined before discussing this particular map's properties.",
+            "3": "Bijection follows only after both the absence of collisions and coverage of the target have been established.",
+            "4": "Equal vectors match membership at every coordinate, which forces the source subsets to be equal."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "cartesian-products-and-power-sets-09",
+          "kind": "number",
+          "prompt": "Let $A=\\{0,1\\}$ and $B=\\{x,y,z\\}$. How many subsets $S\\subseteq A\\times B$ contain exactly one pair with first coordinate $0$ and exactly two pairs with first coordinate $1$?",
+          "answer": 9,
+          "hints": [
+            "Separate the three pairs in each first-coordinate row.",
+            "Choose the single included pair in row zero and the single excluded pair in row one."
+          ],
+          "solution": "There are $3$ choices for the sole pair in the $0$ row. Choosing two of the three pairs in the $1$ row is equivalent to choosing its sole excluded pair, again in $3$ ways. Independent row choices give $3\\cdot3=9$ subsets.",
+          "concept": "Constrained subsets of a product",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "cartesian-products-and-power-sets-10",
+          "kind": "choice",
+          "prompt": "For finite sets of sizes $|A|=m$ and $|B|=n$, which formula always gives $|\\mathcal P(A)\\times\\mathcal P(B)|$?",
+          "answer": "$2^{m+n}$",
+          "hints": [
+            "Find each factor power-set size first.",
+            "The product counts ordered choices of one subset from each factor."
+          ],
+          "solution": "The factor sizes are $2^m$ and $2^n$. Their Cartesian product therefore has size $2^m2^n=2^{m+n}$. The expression $2^{mn}$ counts subsets of $A\\times B$ instead.",
+          "concept": "Two independently chosen subsets",
+          "choices": [
+            "$2^{m+n}$",
+            "$2^{mn}$",
+            "$2^m+2^n$",
+            "$mn$"
+          ],
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "injective-surjective-and-bijective-maps",
+      "title": "Injective, surjective, and bijective maps",
+      "summary": "Treat domain and codomain as part of a function, analyze fibers and inverses, and use composition and preimages to make precise claims about one-to-one and onto maps.",
+      "objectives": [
+        "Distinguish an image from a declared codomain and inspect fibers.",
+        "Prove or refute injectivity and surjectivity on specified sets.",
+        "Construct the inverse of a finite bijection with coordinate labels intact.",
+        "Use composition and inverse-image identities without assuming an inverse function exists."
+      ],
+      "sections": [
+        {
+          "heading": "A function includes its source and target",
+          "body": "A function $f:A\\to B$ assigns exactly one element of $B$ to each element of $A$. Its image $f(A)$ is the subset of target values that actually occur. The fiber over $b$ is $f^{-1}(\\{b\\})=\\{a\\in A:f(a)=b\\}$. A fiber can be empty or have several elements. Changing the declared codomain can change whether the same formula is surjective; for example, $n\\mapsto2n$ covers the even integers but not all integers."
+        },
+        {
+          "heading": "No collisions and no missed targets",
+          "body": "Injectivity means $f(x)=f(y)$ implies $x=y$ for all domain elements; equivalently, every fiber has at most one element. Surjectivity means every $b\\in B$ has a preimage; equivalently, no target fiber is empty. Bijectivity requires both. A finite injection from an $n$-element set into another $n$-element set uses $n$ distinct targets and therefore covers the target. This finite counting implication does not extend to arbitrary infinite sets."
+        },
+        {
+          "heading": "Inverse functions and inverse images differ",
+          "body": "A bijection has an inverse function $f^{-1}:B\\to A$ selecting its unique preimage. For a general function, the inverse image $f^{-1}(C)=\\{a:f(a)\\in C\\}$ is still defined for every subset $C\\subseteq B$. Inverse images preserve unions, intersections and complements relative to the specified domain and codomain. Direct images preserve unions, but can merge distinct source elements, so equality for intersections can fail without an injectivity assumption."
+        },
+        {
+          "heading": "Composition exposes which property is inherited",
+          "body": "For $f:A\\to B$ and $g:B\\to C$, the composite $g\\circ f$ first applies $f$, then $g$. If both maps are injective, the composite is injective; if both are surjective, it is surjective. Conversely, injectivity of the composite forces $f$ injective but need not force $g$ injective away from $f(A)$. Surjectivity of the composite forces $g$ surjective, while $f$ may miss intermediate elements that are unnecessary to cover $C$."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $f:\\{1,2,3,4\\}\\to\\{a,b,c\\}$ have values $a,b,a,c$ in domain order. Find its image and its fibers, and classify the map.",
+          "steps": [
+            "The values that occur are $a,b,c$, so the image equals the entire declared codomain.",
+            "The fibers are $f^{-1}(\\{a\\})=\\{1,3\\}$, $f^{-1}(\\{b\\})=\\{2\\}$, and $f^{-1}(\\{c\\})=\\{4\\}$.",
+            "No fiber is empty, proving surjectivity. The fiber over $a$ contains two elements, giving the collision $f(1)=f(3)$ and disproving injectivity."
+          ],
+          "result": "The map is surjective and not injective, so it has no inverse function on the whole codomain."
+        },
+        {
+          "prompt": "Suppose $f:A\\to B$ and $g:B\\to C$, and $g\\circ f$ is injective. Prove $f$ is injective.",
+          "steps": [
+            "Take arbitrary $x,y\\in A$ with $f(x)=f(y)$. These are the hypotheses needed to test injectivity of $f$.",
+            "Apply the function $g$ to the equality to get $g(f(x))=g(f(y))$. Both composite values are defined because $f$ lands in $B$.",
+            "Injectivity of $g\\circ f$ now gives $x=y$. This proves the required implication for every pair of source elements."
+          ],
+          "result": "The first map must be injective. Nothing here asserts injectivity of g on unused intermediate values."
+        }
+      ],
+      "questions": [
+        {
+          "id": "injective-surjective-and-bijective-maps-01",
+          "kind": "vector",
+          "prompt": "Let $f:\\{0,1,2\\}\\to\\{a,b,c\\}$ satisfy $f(0)=b$, $f(1)=a$, $f(2)=b$. Return $[|f(A)|,|B\\setminus f(A)|,\\max_{y\\in B}|f^{-1}(\\{y\\})|]$, where $A$ and $B$ are the displayed domain and codomain.",
+          "answer": [
+            2,
+            1,
+            2
+          ],
+          "hints": [
+            "List the distinct outputs rather than counting all input evaluations.",
+            "The largest fiber collects the repeated output."
+          ],
+          "solution": "The image is $\\{a,b\\}$, leaving only $c$ unused. The fibers have sizes $1,2,0$ over $a,b,c$ respectively. Thus the requested values are $[2,1,2]$.",
+          "concept": "Image and fiber sizes",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-02",
+          "kind": "choice",
+          "prompt": "Classify $f:\\mathbb Z\\to\\mathbb Z$ defined by $f(n)=3n+1$.",
+          "answer": "Injective but not surjective.",
+          "hints": [
+            "Equal outputs force equal integer inputs.",
+            "Check whether zero is an output of an integer input."
+          ],
+          "solution": "If $3m+1=3n+1$, then $m=n$, so the function is injective. The equation $3n+1=0$ would require $n=-1/3$, outside the domain, so the target integer $0$ is missed and the function is not surjective.",
+          "concept": "Domain-aware affine map",
+          "choices": [
+            "Injective but not surjective.",
+            "Surjective but not injective.",
+            "Bijective.",
+            "Neither injective nor surjective."
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-03",
+          "kind": "vector",
+          "prompt": "A bijection of $\\{1,2,3,4\\}$ has values $[f(1),f(2),f(3),f(4)]=[3,1,4,2]$. Return $[f^{-1}(1),f^{-1}(2),f^{-1}(3),f^{-1}(4)]$.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "hints": [
+            "For each target value, find its source position.",
+            "Do not simply reverse the displayed list."
+          ],
+          "solution": "Target $1$ comes from input $2$, target $2$ from input $4$, target $3$ from input $1$, and target $4$ from input $3$. Those preimages give the inverse values $[2,4,1,3]$.",
+          "concept": "Reversing a labelled permutation",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-04",
+          "kind": "number",
+          "prompt": "How many injective functions map a labelled three-element domain to a labelled five-element codomain?",
+          "answer": 60,
+          "hints": [
+            "Assign outputs to the domain elements in a fixed order.",
+            "Previously used targets are unavailable for later inputs."
+          ],
+          "solution": "The successive inputs have $5$, $4$, and $3$ target choices because injectivity forbids collisions. Multiplying the choices gives $5\\cdot4\\cdot3=60$ functions.",
+          "concept": "Counting collision-free assignments",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-05",
+          "kind": "choice",
+          "prompt": "For arbitrary functions $f:A\\to B$ and $g:B\\to C$, which conclusion follows from injectivity of $g\\circ f$?",
+          "answer": "$f$ is injective.",
+          "hints": [
+            "A collision in f remains a collision after applying g.",
+            "The composite tests g only on the subset reached by f."
+          ],
+          "solution": "If $f(x)=f(y)$, applying $g$ gives equal composite outputs. Injectivity of the composite forces $x=y$. It imposes no collision restriction on intermediate values outside the image of $f$, and no onto condition follows.",
+          "concept": "A necessary composition property",
+          "choices": [
+            "$f$ is injective.",
+            "$g$ is injective on all of $B$.",
+            "$f$ is surjective onto $B$.",
+            "$g$ is surjective onto $C$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-06",
+          "kind": "vector",
+          "prompt": "A function on $\\{1,2,3,4,5\\}$ has output list $[a,b,a,c,b]$. Return the elements of $f^{-1}(\\{a,c\\})$ as a vector in increasing order.",
+          "answer": [
+            1,
+            3,
+            4
+          ],
+          "hints": [
+            "Select inputs whose outputs lie in the requested target subset.",
+            "Repeated outputs do not prevent an inverse image from being defined."
+          ],
+          "solution": "Inputs $1$ and $3$ map to $a$, and input $4$ maps to $c$. Inputs $2$ and $5$ map to $b$ and are excluded. Therefore the increasing preimage vector is $[1,3,4]$.",
+          "concept": "Inverse images without an inverse function",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-07",
+          "kind": "proof",
+          "prompt": "Let $f:A\\to B$ be injective, where $|A|=|B|=n<\\infty$. Order a proof that $f$ is bijective.",
+          "answer": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "hints": [
+            "First count the image using the absence of collisions.",
+            "Finiteness is needed when equal subset size implies equality."
+          ],
+          "solution": "Distinct outputs give image size n (2), finite subset equality gives the entire codomain (1), interpret this as surjectivity (4), and combine the two function properties (3).",
+          "concept": "Finite equal-size injection theorem",
+          "choices": [
+            "Since $f(A)\\subseteq B$ and both finite sets have size $n$, conclude $f(A)=B$.",
+            "Injectivity assigns distinct outputs to the $n$ domain elements, so $|f(A)|=n$.",
+            "Combine surjectivity with the given injectivity to conclude that $f$ is bijective.",
+            "The equality $f(A)=B$ means that every target has a preimage, so $f$ is surjective."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "1": "A proper subset of a finite n-element set has fewer than n elements, so equal finite sizes force equality here.",
+            "2": "The injectivity hypothesis prevents two domain elements from contributing the same image element.",
+            "3": "Bijectivity requires both properties; the conclusion uses the original injection and the newly proved surjection.",
+            "4": "Covering every element of the declared codomain is precisely the definition of a surjective function."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-08",
+          "kind": "choice",
+          "prompt": "For any function $f:A\\to B$ and subsets $C,D\\subseteq B$, which equality always holds without injectivity or surjectivity?",
+          "answer": "$f^{-1}(C\\cap D)=f^{-1}(C)\\cap f^{-1}(D)$.",
+          "hints": [
+            "Test whether the single output f(x) lies in both target subsets.",
+            "The other candidates can fail through missing targets or collisions."
+          ],
+          "solution": "An input $x$ belongs to the left side exactly when $f(x)$ lies in both $C$ and $D$. That is membership in both inverse images. Missing targets can invalidate the second candidate, and nontrivial fibers can invalidate the last two.",
+          "concept": "Preimages preserve intersections",
+          "choices": [
+            "$f^{-1}(C\\cap D)=f^{-1}(C)\\cap f^{-1}(D)$.",
+            "$f(f^{-1}(C))=C$.",
+            "$f^{-1}(f(S))=S$ for every $S\\subseteq A$.",
+            "$f(S\\cap T)=f(S)\\cap f(T)$ for every $S,T\\subseteq A$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-09",
+          "kind": "matrix",
+          "prompt": "Let $f:\\{a,b,c,d\\}\\to\\{1,2,3\\}$ have values $[2,1,2,3]$ in the displayed domain order. Return its $4\\times3$ incidence matrix, with entry $1$ exactly when the row element maps to the column label.",
+          "answer": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "hints": [
+            "Each domain row has exactly one output, so each row has one 1.",
+            "A repeated target is represented by different rows using the same column."
+          ],
+          "solution": "Rows $a$ and $c$ select column $2$, row $b$ selects column $1$, and row $d$ selects column $3$. Every column is used, but the repeated second column witnesses a collision.",
+          "concept": "A function as an incidence relation",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "injective-surjective-and-bijective-maps-10",
+          "kind": "proof",
+          "prompt": "Assume $g\\circ f:A\\to C$ is surjective for $f:A\\to B$ and $g:B\\to C$. Order a proof that $g$ is surjective.",
+          "answer": [
+            2,
+            3,
+            1,
+            4
+          ],
+          "hints": [
+            "Begin with an arbitrary element of C.",
+            "Use the composite's witness to construct an intermediate preimage for g."
+          ],
+          "solution": "Choose c (2), obtain a from composite surjectivity (3), use b=f(a) as g's preimage (1), and conclude the onto property for every target (4).",
+          "concept": "A necessary onto composition property",
+          "choices": [
+            "Set $b=f(a)\\in B$; then $g(b)=c$.",
+            "Choose an arbitrary target $c\\in C$.",
+            "Since the composite is surjective, choose $a\\in A$ with $g(f(a))=c$.",
+            "Every arbitrary $c\\in C$ has a preimage in $B$, so $g$ is surjective."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The chosen source element determines an intermediate value in the declared domain of g, producing the required preimage.",
+            "2": "Surjectivity must cover every target, so the proof begins with an arbitrary element of the final codomain.",
+            "3": "The composite's onto hypothesis supplies the source witness only after a particular final target has been selected.",
+            "4": "A preimage in B for each arbitrary target is exactly the property claimed for g."
+          },
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "equivalence-relations-and-partitions",
+      "title": "Equivalence relations and partitions",
+      "summary": "Recognize when a relation models sameness, pass between equivalence classes and disjoint partitions, and make quotient constructions independent of a chosen representative.",
+      "objectives": [
+        "Check reflexivity, symmetry and transitivity with their different quantifiers.",
+        "Compute finite equivalence classes and the quotient set.",
+        "Recover an equivalence relation from a partition and count its pairs.",
+        "Explain why a function on classes must be constant on each class."
+      ],
+      "sections": [
+        {
+          "heading": "Three conditions for a sameness relation",
+          "body": "A relation $R\\subseteq A\\times A$ is reflexive when every $aRa$ holds, symmetric when $aRb$ implies $bRa$, and transitive when $aRb$ and $bRc$ imply $aRc$. An equivalence relation satisfies all three. These tests ask different questions: self-pairs, reversed pairs and composable chains. A single missing required pair refutes the relevant property. Symmetry alone does not turn a graph of similarities into a consistent notion of sameness."
+        },
+        {
+          "heading": "Classes are whole blocks, not just representatives",
+          "body": "For an equivalence relation, define $[a]=\\{x\\in A:aRx\\}$. Reflexivity places $a$ in its class. Symmetry and transitivity show that if $[a]$ and $[b]$ share an element, then $aRb$ and the two classes are equal. Thus the distinct classes are nonempty, disjoint and cover $A$: they form a partition. The quotient $A/R$ is the set of these blocks; several representatives can name the same quotient element."
+        },
+        {
+          "heading": "A partition determines all related pairs",
+          "body": "Conversely, a partition assigns each element to exactly one nonempty block. Declare $xRy$ when $x$ and $y$ belong to the same block. Being in one's own block proves reflexivity; sharing a block is symmetric; and a shared middle element forces two candidate blocks to coincide, proving transitivity. A finite block of size $s$ contributes all $s^2$ ordered pairs, including the diagonal. Summing these square counts over disjoint blocks counts the relation."
+        },
+        {
+          "heading": "Quotient maps and well-defined rules",
+          "body": "The quotient projection sends $a$ to its whole class $[a]$. A proposed rule $[a]\\mapsto h(a)$ gives a function on classes only if equivalent representatives have the same h-value. Otherwise one quotient input would acquire two outputs. Fibers of any function form a partition: the relation $xRy$ defined by $h(x)=h(y)$ is an equivalence relation. To generate an equivalence relation from given pairs, every linked element must join the same block, including links obtained by symmetry and transitivity."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Partition $\\{1,2,3,4,5,6\\}$ into $\\{1,4\\}$, $\\{2,3,6\\}$ and $\\{5\\}$. Describe the corresponding equivalence relation and its size.",
+          "steps": [
+            "Elements are related exactly when they lie in the same displayed block. For example, $1R4$ and $4R1$, but not $1R2$.",
+            "The blocks have sizes $2,3,1$. Every ordered pair inside one block belongs, so the contributions are $2^2$, $3^2$ and $1^2$.",
+            "The blocks are disjoint, so their pair sets do not overlap. Adding gives $4+9+1=14$ related ordered pairs."
+          ],
+          "result": "The quotient has three elements (the three blocks), and the equivalence relation has $14$ pairs."
+        },
+        {
+          "prompt": "On integers, let $xRy$ mean $|x|=|y|$. Decide whether $[x]\\mapsto x$ and $[x]\\mapsto x^2$ are well-defined quotient rules.",
+          "steps": [
+            "The class of a nonzero integer $x$ contains $x$ and $-x$, while the class of zero is $\\{0\\}$.",
+            "The first proposed rule assigns opposite outputs to the same nonzero class when its representative changes, so it is not well-defined.",
+            "The second rule is constant on each class because equal absolute values have equal squares. Choosing a different representative therefore leaves its output unchanged."
+          ],
+          "result": "The square rule is well-defined; the representative itself cannot serve as an unambiguous quotient output."
+        }
+      ],
+      "questions": [
+        {
+          "id": "equivalence-relations-and-partitions-01",
+          "kind": "number",
+          "prompt": "An equivalence relation has exactly three classes, of sizes $3$, $3$ and $2$. How many ordered pairs belong to the relation?",
+          "answer": 22,
+          "hints": [
+            "Each element relates to every element of its own class, including itself.",
+            "A class of size s contributes s squared ordered pairs."
+          ],
+          "solution": "The three disjoint class squares contribute $3^2+3^2+2^2=9+9+4=22$. Each block contributes every ordered pair of its members, including the diagonal; pairs between different blocks are absent.",
+          "concept": "Pair count inside equivalence blocks",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-02",
+          "kind": "vector",
+          "prompt": "On $A=\\{0,1,\\ldots,8\\}$, define $xRy$ when $\\lfloor x/3\\rfloor=\\lfloor y/3\\rfloor$. Return the elements of $[4]$ in increasing order.",
+          "answer": [
+            3,
+            4,
+            5
+          ],
+          "hints": [
+            "Compute the common output associated with 4.",
+            "Find every domain element with that same floor value."
+          ],
+          "solution": "The floor value at $4$ is $1$. Exactly $3$, $4$ and $5$ have floor quotient $1$ within the given domain. Thus the class vector is $[3,4,5]$.",
+          "concept": "Equivalence classes as fibers",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-03",
+          "kind": "choice",
+          "prompt": "On $\\{0,1,2\\}$ let $xRy$ mean $|x-y|\\le1$. Which axiom fails?",
+          "answer": "Transitivity: 0R1 and 1R2 hold, but 0R2 fails.",
+          "hints": [
+            "Every self-distance is zero and distances are symmetric.",
+            "Try composing the two length-one neighbor relations."
+          ],
+          "solution": "Every element is within distance zero of itself, and reversing a pair preserves distance. However, $|0-1|=|1-2|=1$ while $|0-2|=2$. Hence the displayed chain violates transitivity.",
+          "concept": "A similarity relation need not be transitive",
+          "choices": [
+            "Transitivity: 0R1 and 1R2 hold, but 0R2 fails.",
+            "Reflexivity: 1R1 fails.",
+            "Symmetry: 0R1 holds but 1R0 fails.",
+            "None; this is an equivalence relation."
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-04",
+          "kind": "vector",
+          "prompt": "On $A=\\{-3,-2,-1,0,1,2,3\\}$ let $xRy$ mean $|x|=|y|$. Return $[|[-2]|,|A/R|]$.",
+          "answer": [
+            2,
+            4
+          ],
+          "hints": [
+            "The class of minus two contains both signs of that absolute value.",
+            "The quotient has one block for each absolute value that occurs."
+          ],
+          "solution": "The class $[-2]$ is $\\{-2,2\\}$, of size $2$. The possible absolute values are $0,1,2,3$, so the quotient contains four distinct classes. The two counts refer to different sets.",
+          "concept": "Class size versus quotient size",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-05",
+          "kind": "choice",
+          "prompt": "If $R$ is an equivalence relation and $[a]\\cap[b]\\ne\\varnothing$, what must follow?",
+          "answer": "$[a]=[b]$.",
+          "hints": [
+            "Use a shared class member to relate a and b.",
+            "Equivalent representatives determine the same whole class."
+          ],
+          "solution": "A common element connects $a$ to $b$ through symmetry and transitivity. Every element related to $a$ is then related to $b$, and conversely, so the classes are equal. Their representatives need not be the same element.",
+          "concept": "Equivalence classes cannot partly overlap",
+          "choices": [
+            "$[a]=[b]$.",
+            "$a=b$.",
+            "$[a]\\cap[b]=\\{a\\}$.",
+            "The relation is not transitive."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-06",
+          "kind": "matrix",
+          "prompt": "The partition of $\\{1,2,3,4\\}$ is $\\{1,3\\},\\{2,4\\}$. Return the $4\\times4$ matrix of its equivalence relation in row and column order $1,2,3,4$.",
+          "answer": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "hints": [
+            "Put a 1 exactly when the two labels lie in the same block.",
+            "All diagonal entries must be 1."
+          ],
+          "solution": "Rows $1$ and $3$ relate to columns $1$ and $3$ only. Rows $2$ and $4$ relate to columns $2$ and $4$ only. The resulting symmetric block pattern includes every self-pair.",
+          "concept": "Relation matrix from a partition",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-07",
+          "kind": "proof",
+          "prompt": "For a function $h:A\\to B$, order the proof that $xRy$ defined by $h(x)=h(y)$ is an equivalence relation. The three axiom checks may be done in any order.",
+          "answer": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "hints": [
+            "Each axiom follows from the corresponding property of equality.",
+            "The conclusion must follow all three checks; their relative order is unrestricted."
+          ],
+          "solution": "Check reflexivity, symmetry and transitivity using equality of h-values, in any order, then conclude equivalence. The dependency graph permits all six orders of the three independent checks.",
+          "concept": "Kernel of a function",
+          "choices": [
+            "If $h(x)=h(y)$, then $h(y)=h(x)$, so $R$ is symmetric.",
+            "The three established properties make $R$ an equivalence relation.",
+            "For every $x\\in A$, $h(x)=h(x)$, so $R$ is reflexive.",
+            "If $h(x)=h(y)$ and $h(y)=h(z)$, equality gives $h(x)=h(z)$, so $R$ is transitive."
+          ],
+          "proof_dependencies": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "Reversing an equality gives the reversed relation pair, which is precisely the symmetry implication.",
+            "2": "The definition of an equivalence relation requires all three independent axiom checks before this conclusion.",
+            "3": "Equality holds for each output with itself, supplying every diagonal pair required for reflexivity.",
+            "4": "Chaining the two equalities gives the required relation between the endpoints of any composable pair."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-08",
+          "kind": "choice",
+          "prompt": "A proposed function on the quotient is defined by $F([x])=h(x)$. What condition makes this rule well-defined?",
+          "answer": "$xRy$ implies $h(x)=h(y)$.",
+          "hints": [
+            "One quotient input must have a single output.",
+            "Compare outputs obtained from two representatives of the same class."
+          ],
+          "solution": "Representatives of the same quotient element are related. Their h-values must agree so that the output does not depend on the selected representative. Neither injectivity nor singleton classes are required; a constant-on-classes map is sufficient.",
+          "concept": "Representative-independent quotient rules",
+          "choices": [
+            "$xRy$ implies $h(x)=h(y)$.",
+            "$h$ must be injective on the original set.",
+            "Every equivalence class must be a singleton.",
+            "$h(x)$ must equal the representative $x$."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "equivalence-relations-and-partitions-09",
+          "kind": "number",
+          "prompt": "On $A=\\{1,2,3,4,5\\}$, start with $R=\\{(1,2),(3,4),(4,5)\\}$. How many new ordered pairs must be added to obtain the smallest equivalence relation containing $R$?",
+          "answer": 10,
+          "hints": [
+            "Each given link forces its endpoints into the same equivalence class.",
+            "Form the complete ordered-pair blocks and subtract the three existing pairs."
+          ],
+          "solution": "The forced classes are $\\{1,2\\}$ and $\\{3,4,5\\}$. Their complete relation has $2^2+3^2=13$ pairs, including all self-pairs. The original three pairs are already among them, so $13-3=10$ new pairs are needed.",
+          "concept": "Equivalence closure through connected blocks",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "equivalence-relations-and-partitions-10",
+          "kind": "choice",
+          "prompt": "For equivalence relations $R$ and $S$ on the same set, which claim is always true?",
+          "answer": "$R\\cap S$ is an equivalence relation.",
+          "hints": [
+            "Both relations contain every diagonal and obey reversal and chaining.",
+            "In a union, a two-edge chain can mix one edge from each relation."
+          ],
+          "solution": "Reflexive pairs belong to both relations. A reversed or chained pair belongs to both whenever its premises do, so the intersection preserves all three axioms. A union need not preserve transitivity when its chain uses edges from different constituent relations.",
+          "concept": "Intersecting sameness requirements",
+          "choices": [
+            "$R\\cap S$ is an equivalence relation.",
+            "$R\\cup S$ is an equivalence relation.",
+            "$R\\setminus S$ is an equivalence relation.",
+            "The equivalence classes of R and S must have identical sizes."
+          ],
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "partial-orders-and-hasse-diagrams",
+      "title": "Partial orders and Hasse diagrams",
+      "summary": "Read order relations without assuming every pair is comparable, separate minimal from least elements, and recover a finite poset from its cover relations.",
+      "objectives": [
+        "Check reflexivity, antisymmetry and transitivity for a weak partial order.",
+        "Distinguish comparable pairs, covers and arbitrary strict comparisons.",
+        "Identify minimal, maximal, least and greatest elements with correct quantifiers.",
+        "Interpret upper bounds and least upper bounds in the ambient poset."
+      ],
+      "sections": [
+        {
+          "heading": "Antisymmetry leaves room for incomparability",
+          "body": "A weak partial order $\\preceq$ is reflexive, transitive and antisymmetric: if $x\\preceq y$ and $y\\preceq x$, then $x=y$. This allows self-comparison and forbids two-way comparisons between distinct elements. It does not require one of $x\\preceq y$ or $y\\preceq x$ for every pair. A total order adds that comparability requirement. Subset inclusion and divisibility on positive integers illustrate partial orders with many incomparable pairs."
+        },
+        {
+          "heading": "Covers remove comparisons already explained by a middle element",
+          "body": "Write $x\\prec y$ when $x\\preceq y$ and $x\\ne y$. In a finite poset, $y$ covers $x$ if $x\\prec y$ and no element $z$ satisfies $x\\prec z\\prec y$. A Hasse diagram draws only covers, with larger elements above smaller ones; reflexive loops and comparisons implied by upward paths are omitted. The original weak order is recovered by adding equality and every upward reachability pair. Height alone in an arbitrary drawing does not compare nodes without a path."
+        },
+        {
+          "heading": "Minimal and least use different quantifiers",
+          "body": "An element $m$ is minimal if no distinct element is below it. It is least if $m\\preceq x$ for every element $x$ in the poset. A least element is unique and minimal, but several incomparable minimal elements may exist with no least element. Maximal and greatest reverse the comparisons. Every finite nonempty poset has a minimal element: repeatedly moving strictly downward cannot visit infinitely many distinct elements of a finite set."
+        },
+        {
+          "heading": "Bounds belong to the ambient poset",
+          "body": "For a subset $S$ of a poset $P$, an upper bound is an element $u\\in P$ above every member of $S$. A least upper bound is an upper bound below every other upper bound, so it is unique if it exists. It need not belong to $S$. A greatest element of $S$ must belong to $S$ itself. These distinctions prevent mistaking a top endpoint in a diagram for a maximum of every selected subfamily."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Order $P=\\{2,3,6,12\\}$ by divisibility. Find its minimal elements, maximal elements, least element and greatest element.",
+          "steps": [
+            "The two elements $2$ and $3$ have no smaller divisors in this displayed set, and neither divides the other. They are both minimal.",
+            "Both divide $6$, which divides $12$. Hence $12$ is above every element and is the unique maximal and greatest element.",
+            "No displayed element divides both $2$ and $3$, so there is no least element. The integer $1$ would do so, but it is not in the ambient set."
+          ],
+          "result": "Minimal elements: $2,3$. Maximal and greatest element: $12$. No least element exists in this poset."
+        },
+        {
+          "prompt": "In $\\mathcal P(\\{a,b\\})$ under inclusion, construct the Hasse diagram and recover all comparisons.",
+          "steps": [
+            "The four nodes are $\\varnothing$, $\\{a\\}$, $\\{b\\}$ and $\\{a,b\\}$. Each singleton covers the empty set, and the full set covers each singleton.",
+            "There is no cover from the empty set directly to the full set because a singleton lies strictly between them. The two singletons are incomparable.",
+            "Add all self-comparisons and upward paths to the four cover edges. In particular, the length-two paths recover $\\varnothing\\subseteq\\{a,b\\}$."
+          ],
+          "result": "The diamond has four cover edges, a unique least node and a unique greatest node; its middle nodes remain incomparable."
+        }
+      ],
+      "questions": [
+        {
+          "id": "partial-orders-and-hasse-diagrams-01",
+          "kind": "number",
+          "prompt": "Let $P=\\{1,2,3,6,9,18\\}$ be ordered by divisibility. How many cover edges appear in its Hasse diagram?",
+          "answer": 7,
+          "hints": [
+            "Keep x below y only if x divides y.",
+            "Remove a comparison when another displayed divisor lies strictly between them."
+          ],
+          "solution": "The covers are $(1,2),(1,3),(2,6),(3,6),(3,9),(6,18),(9,18)$. Every other strict divisibility comparison factors through a displayed middle element, so the diagram has $7$ edges.",
+          "concept": "Cover relations in a divisor poset",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-02",
+          "kind": "vector",
+          "prompt": "For $\\mathcal P(\\{a,b\\})$ ordered by inclusion, return $[\\text{number of minimal elements},\\text{number of maximal elements},\\text{number of cover edges}]$.",
+          "answer": [
+            1,
+            1,
+            4
+          ],
+          "hints": [
+            "The empty set is below every subset; the full set is above every subset.",
+            "A cover adds one of the two available elements."
+          ],
+          "solution": "Only $\\varnothing$ is minimal, and only $\\{a,b\\}$ is maximal. Two covers leave the empty set and two enter the full set, for a total of four. Return $[1,1,4]$.",
+          "concept": "Reading the Boolean diamond",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-03",
+          "kind": "choice",
+          "prompt": "A poset has exactly three elements $a,b,c$, with $a\\prec c$, $b\\prec c$, and $a,b$ incomparable. Which description is correct?",
+          "answer": "a and b are minimal; there is no least element; c is greatest.",
+          "hints": [
+            "A minimal element need not lie below an incomparable element.",
+            "The greatest element must be above all three nodes."
+          ],
+          "solution": "Neither a nor b has a strictly smaller element, but neither is below the other, so no element is least. The two given comparisons and reflexivity place c above every element, making c greatest.",
+          "concept": "Minimal does not imply least",
+          "choices": [
+            "a and b are minimal; there is no least element; c is greatest.",
+            "a is least because it is drawn on the left.",
+            "c is minimal and neither a nor b is minimal.",
+            "The poset cannot exist because every pair must be comparable."
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-04",
+          "kind": "vector",
+          "prompt": "In the divisibility poset $P=\\{2,3,4,6,8,12\\}$, return $[\\text{number of minimal elements},\\text{number of maximal elements},\\text{least exists},\\text{greatest exists}]$, encoding each existence answer by $1$ for yes and $0$ for no.",
+          "answer": [
+            2,
+            2,
+            0,
+            0
+          ],
+          "hints": [
+            "Work only inside the stated ambient set.",
+            "A least element would have to divide both 2 and 3."
+          ],
+          "solution": "The elements $2$ and $3$ are minimal. Both $8$ and $12$ are maximal, and neither divides the other. No displayed element divides both $2$ and $3$, so no least element exists; no displayed element is a multiple of both $8$ and $12$, so no greatest element exists. Return $[2,2,0,0]$.",
+          "concept": "Extremal elements versus global bounds",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-05",
+          "kind": "choice",
+          "prompt": "Which statement is the antisymmetry axiom for a weak partial order?",
+          "answer": "If $x\\preceq y$ and $y\\preceq x$, then $x=y$.",
+          "hints": [
+            "The axiom restricts two-way comparison between distinct elements.",
+            "Self-comparisons remain permitted and required by reflexivity."
+          ],
+          "solution": "Antisymmetry says that two-way comparison forces equality. The second option is symmetry, the third would prohibit all distinct comparable elements, and the fourth is the additional comparability condition for a total order.",
+          "concept": "Antisymmetry versus other order properties",
+          "choices": [
+            "If $x\\preceq y$ and $y\\preceq x$, then $x=y$.",
+            "If $x\\preceq y$, then $y\\preceq x$.",
+            "For distinct $x,y$, neither direction is allowed.",
+            "For every $x,y$, at least one comparison direction holds."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-06",
+          "kind": "matrix",
+          "prompt": "Order the points $p=(0,1)$, $q=(1,0)$, $r=(1,1)$ coordinatewise: $(u_1,u_2)\\preceq(v_1,v_2)$ iff both coordinates are at most their counterparts. Return the $3\\times3$ weak-order matrix in row and column order $p,q,r$.",
+          "answer": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "hints": [
+            "Check both coordinates for every directed row-to-column comparison.",
+            "Include the diagonal, and do not compare p and q in either direction."
+          ],
+          "solution": "Every point compares to itself. Both p and q are below r, but p and q each exceed the other in one coordinate, so they are incomparable. The row-to-column matrix therefore has only those two strict comparisons in addition to its diagonal.",
+          "concept": "Product partial order",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-07",
+          "kind": "proof",
+          "prompt": "Let $P$ be a nonempty finite poset with $n$ elements, and let $\\prec$ be its strict order. Order a proof that $P$ has a minimal element.",
+          "answer": [
+            3,
+            4,
+            1,
+            5,
+            2
+          ],
+          "hints": [
+            "Negate the existence of a minimal element first.",
+            "A long enough descending chain must repeat a value in a finite set."
+          ],
+          "solution": "Assume every element has a predecessor (3), construct n strict descents (4), force a repeated value (1), use strict transitivity to contradict irreflexivity (5), and discharge the assumption (2).",
+          "concept": "A finite descent argument",
+          "choices": [
+            "Among these $n+1$ elements, some value repeats because $P$ has only $n$ elements.",
+            "The contradiction disproves the assumption, so some element of $P$ is minimal.",
+            "Assume instead that every element of $P$ has a strictly smaller element.",
+            "Start at $x_0\\in P$ and repeatedly choose $x_{i+1}\\prec x_i$ for $i=0,\\ldots,n-1$.",
+            "Strict transitivity along the repeated segment would give $x_i\\prec x_i$, contradicting irreflexivity."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "A list of n+1 selected elements from an n-element set cannot consist entirely of distinct elements.",
+            "2": "Once the assumption that every element has a predecessor fails, at least one element has no strict predecessor.",
+            "3": "The negation of having a minimal element supplies a strictly smaller choice below every current element.",
+            "4": "Nonemptiness gives a starting point and the assumed predecessor property extends the chain the required finite number of times.",
+            "5": "A repeated value closes a strict descending chain into a forbidden strict self-comparison, using transitivity."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-08",
+          "kind": "choice",
+          "prompt": "In the divisibility poset of positive divisors of $12$, take $S=\\{3,4\\}$. Which statement is correct?",
+          "answer": "The least upper bound is 12, although S has no greatest element.",
+          "hints": [
+            "An upper bound must be divisible by both 3 and 4 and belong to the ambient set.",
+            "A greatest element of S would have to be one of its two members."
+          ],
+          "solution": "Only 12 among the ambient divisors is above both 3 and 4, so it is the least upper bound. The two selected elements are incomparable under divisibility, so neither is greatest in S; numerical magnitude is not the ordering rule.",
+          "concept": "Least upper bound in the ambient order",
+          "choices": [
+            "The least upper bound is 12, although S has no greatest element.",
+            "The least upper bound is 1 because it divides both elements.",
+            "4 is greatest in S because its ordinary numerical value is larger.",
+            "No upper bound exists because 3 and 4 are incomparable."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-09",
+          "kind": "number",
+          "prompt": "In $\\mathcal P(\\{a,b,c\\})$ ordered by inclusion, how many unordered pairs of distinct subsets are incomparable? Count each pair only once.",
+          "answer": 9,
+          "hints": [
+            "There are eight subsets and 28 unordered pairs of distinct subsets.",
+            "Count strict inclusion pairs or list incomparable pairs by subset sizes."
+          ],
+          "solution": "There are three incomparable pairs among singletons and three among two-element subsets. A singleton is incomparable with the two-element subset omitting it, giving three more. Empty and full sets compare with everything, so the total is $3+3+3=9$.",
+          "concept": "Incomparable pair enumeration",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "partial-orders-and-hasse-diagrams-10",
+          "kind": "choice",
+          "prompt": "A finite poset is specified by $a\\prec c$, $b\\prec c$, $b\\prec d$ and their transitive consequences. Which listed order of all four elements is a linear extension, with smaller elements first?",
+          "answer": "$b,a,d,c$",
+          "hints": [
+            "Every required predecessor must occur before its successor.",
+            "Unrelated elements may appear in either relative order."
+          ],
+          "solution": "In b,a,d,c, a and b both precede c, and b precedes d, so all stated comparisons are respected. The other lists put at least one required successor before its predecessor. A linear extension may choose an order for incomparable elements without changing the original partial order.",
+          "concept": "A compatible total listing",
+          "choices": [
+            "$b,a,d,c$",
+            "$a,c,d,b$",
+            "$d,b,a,c$",
+            "$c,a,b,d$"
+          ],
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "closures-and-transitive-reduction",
+      "title": "Closures and transitive reduction",
+      "summary": "Add exactly the pairs forced by relation properties, distinguish positive from zero-length reachability, and remove redundant DAG edges while preserving its reachability relation.",
+      "objectives": [
+        "Compute reflexive, symmetric and transitive closures with explicit conventions.",
+        "Interpret transitive closure as positive-length directed reachability.",
+        "Distinguish transitive closure from reflexive-transitive closure in acyclic and cyclic cases.",
+        "Identify redundant DAG edges and explain why cyclic reductions require separate care."
+      ],
+      "sections": [
+        {
+          "heading": "A closure adds the least forced information",
+          "body": "For a property such as reflexivity, a closure of $R$ is the smallest relation containing $R$ with that property. The reflexive closure adds the missing pairs $(a,a)$ for every element in the specified ground set. The symmetric closure is $R\\cup R^{-1}$, adding every reversed edge. These operations do not delete original pairs. They also do not automatically impose unrelated properties: a symmetric closure of a path can still fail transitivity."
+        },
+        {
+          "heading": "Two reachability conventions must stay separate",
+          "body": "Here $R^+$ denotes positive-length transitive closure: $(x,y)$ belongs when at least one edge is traversed along a directed path from $x$ to $y$. Let $R^*=I\\cup R^+$ be reflexive-transitive closure, allowing zero-length paths through the identity relation $I$. A positive directed cycle already forces diagonal pairs into $R^+$ on its cycle vertices. An acyclic graph has no such positive self-reachability, although $R^*$ still contains every diagonal pair."
+        },
+        {
+          "heading": "Why reachability is the smallest transitive superrelation",
+          "body": "Each original edge is a length-one path, so $R\\subseteq R^+$. Concatenating two positive-length paths proves that $R^+$ is transitive. Conversely, every transitive relation containing $R$ must contain the endpoints of every finite R-path: use induction on path length, appending one edge at a time. Therefore it contains $R^+$. This proves minimality, rather than merely exhibiting some transitive relation that happens to contain the original edges."
+        },
+        {
+          "heading": "Reduction preserves paths while removing shortcuts",
+          "body": "For a finite directed acyclic graph, remove an edge when another directed path of length at least two already connects the same endpoints. The resulting transitive reduction is unique and preserves positive reachability; in a poset these surviving edges are its covers. For general cyclic digraphs, different edge sets may preserve the same reachability: in the graph containing all six directed edges between distinct vertices of a three-element set, either orientation of a three-cycle is a minimal subgraph preserving that same mutual reachability. Closure adds consequences, whereas reduction removes an unnecessary representation of consequences."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "On $\\{1,2,3,4\\}$ take $R=\\{(1,2),(2,3),(2,4)\\}$. Find $R^+$ and $R^*$.",
+          "steps": [
+            "The three original edges are positive paths of length one. From 1, the two length-two paths additionally reach 3 and 4.",
+            "No edge leaves 3 or 4, so there are no further positive paths or directed cycles. Thus no diagonal is in $R^+$.",
+            "Add the four diagonal pairs to allow zero-length paths and obtain $R^*$. These additions are disjoint from the five positive-reachability pairs."
+          ],
+          "result": "$R^+$ has $5$ pairs and $R^*$ has $9$ pairs; the distinction is exactly the ground-set diagonal here."
+        },
+        {
+          "prompt": "A DAG has edges $(u,v),(v,w),(u,w),(w,z),(u,z)$. Find its transitive reduction.",
+          "steps": [
+            "The edge $(u,w)$ is a shortcut for $u\\to v\\to w$. Removing it leaves that reachability intact.",
+            "The edge $(u,z)$ is also a shortcut, since $u\\to v\\to w\\to z$ remains. Neither shortcut is needed to support the other removal.",
+            "The remaining edges $(u,v),(v,w),(w,z)$ each have no alternate path between their endpoints, so removing any one would lose a required reachable pair."
+          ],
+          "result": "The unique reduction is the three-edge chain $u\\to v\\to w\\to z$. Its transitive closure recovers every original reachability pair."
+        }
+      ],
+      "questions": [
+        {
+          "id": "closures-and-transitive-reduction-01",
+          "kind": "matrix",
+          "prompt": "On ordered vertices $1,2,3$, let $R=\\{(1,2),(2,3)\\}$. Return the $3\\times3$ matrix of the positive-length transitive closure $R^+$, using row-to-column reachability.",
+          "answer": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "hints": [
+            "Keep each original edge.",
+            "A path from 1 through 2 also reaches 3; do not add zero-length paths."
+          ],
+          "solution": "The only new positive reachable pair is $(1,3)$. The graph is acyclic, so no positive path returns to its starting vertex. The diagonal therefore remains zero in $R^+$.",
+          "concept": "Adding a forced two-edge consequence",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-02",
+          "kind": "number",
+          "prompt": "On $A=\\{1,2,3\\}$ let $R=\\{(1,1),(1,2),(3,2)\\}$. How many pairs are added by taking the reflexive closure?",
+          "answer": 2,
+          "hints": [
+            "Reflexivity needs one self-pair for each of the three vertices.",
+            "One self-pair is already present."
+          ],
+          "solution": "The required diagonal is $(1,1),(2,2),(3,3)$. The first pair already belongs to R, leaving exactly the other two pairs to add. Non-diagonal edges do not change this count.",
+          "concept": "Ground-set diagonal completion",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-03",
+          "kind": "choice",
+          "prompt": "Which statement about closure operations is correct?",
+          "answer": "The symmetric closure adds reversed edges but can still fail transitivity.",
+          "hints": [
+            "A closure must retain the original relation.",
+            "Symmetrizing a three-vertex path still leaves a missing endpoint comparison."
+          ],
+          "solution": "Symmetric closure guarantees reversal, not arbitrary path consequences. For a path between three distinct vertices, the reversed edges still need not include the endpoint pair required by transitivity. Positive-length closure also omits diagonal pairs when no positive cycle exists.",
+          "concept": "A closure imposes its stated property",
+          "choices": [
+            "The symmetric closure adds reversed edges but can still fail transitivity.",
+            "The reflexive closure removes all non-diagonal edges.",
+            "The transitive closure always adds every diagonal pair.",
+            "Any transitive superrelation is automatically the smallest one."
+          ],
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-04",
+          "kind": "vector",
+          "prompt": "On $A=\\{1,2,3,4\\}$ let $R=\\{(1,2),(2,3),(2,4)\\}$. Return $[|R^+|,|R^*|]$, where $R^+$ uses positive-length paths and $R^*$ also permits zero-length paths.",
+          "answer": [
+            5,
+            9
+          ],
+          "hints": [
+            "Find all extra endpoint pairs created by the two-edge paths.",
+            "Then add the four ground-set diagonal pairs for the reflexive-transitive closure."
+          ],
+          "solution": "The positive closure contains the three edges plus $(1,3)$ and $(1,4)$, for $5$ pairs. No directed cycle supplies a diagonal pair. Adding the four zero-length self-pairs gives $9$ in the reflexive-transitive closure.",
+          "concept": "Positive and reflexive reachability counts",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-05",
+          "kind": "vector",
+          "prompt": "A DAG on $1,2,3,4,5$ has edges $(1,2),(1,3),(2,4),(3,4),(1,4),(4,5),(2,5),(3,5),(1,5)$. Return $[\\text{edges retained in its transitive reduction},\\text{edges removed}]$.",
+          "answer": [
+            5,
+            4
+          ],
+          "hints": [
+            "Keep the two routes from 1 through 2 or 3 to 4, then the edge from 4 to 5.",
+            "A direct edge is redundant if a longer path already gives the same endpoints."
+          ],
+          "solution": "The indispensable edges are $(1,2),(1,3),(2,4),(3,4),(4,5)$, totaling $5$. The other four edges are shortcuts through these edges, so all $9-5=4$ can be removed while preserving reachability.",
+          "concept": "Removing DAG shortcuts",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-06",
+          "kind": "choice",
+          "prompt": "Which uniqueness claim about transitive reduction is valid?",
+          "answer": "Every finite DAG has a unique transitive reduction preserving reachability.",
+          "hints": [
+            "A finite DAG cannot use cycles to provide competing representations within a strongly connected region.",
+            "Reduction removes shortcuts; closure adds reachable consequences."
+          ],
+          "solution": "For a finite DAG the cover edges are uniquely determined by reachability. In graphs with cycles, different edge choices can generate the same mutual reachability, so the broader uniqueness statement is false. Retaining every direct edge would defeat the purpose of deleting redundant shortcuts.",
+          "concept": "Why acyclicity matters",
+          "choices": [
+            "Every finite DAG has a unique transitive reduction preserving reachability.",
+            "Every directed graph has a unique reachability-preserving reduction.",
+            "A reduction must retain every original direct edge.",
+            "Taking the transitive closure and the transitive reduction are the same operation."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-07",
+          "kind": "proof",
+          "prompt": "Let $R^+$ be the endpoint relation of positive-length finite R-paths. Order the proof that it is the smallest transitive relation containing R.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "hints": [
+            "Prove containment, transitivity and minimality before the conclusion.",
+            "The three separate checks may appear in any order."
+          ],
+          "solution": "Original edges are positive paths (2), path concatenation gives transitivity (4), and induction forces those endpoints into every competing superrelation (1). These three checks, in any order, justify the minimality conclusion (3).",
+          "concept": "A minimality proof, not just a closure example",
+          "choices": [
+            "For any transitive $T\\supseteq R$, induction on path length puts every R-path's endpoint pair in T.",
+            "A length-one R-path is an original edge, so $R\\subseteq R^+$.",
+            "Conclude that $R^+$ is a transitive superrelation of R contained in every transitive superrelation of R.",
+            "Concatenating two positive R-paths gives a positive R-path, so $R^+$ is transitive."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The minimality assertion requires showing that every possible transitive superrelation must contain all path consequences.",
+            "2": "Length-one paths establish containment of the original relation, one of the two defining superrelation requirements.",
+            "3": "The conclusion combines containment, transitivity and universal minimality; each preceding claim is independently needed.",
+            "4": "A concatenated path witnesses exactly the endpoint pair required for the transitivity implication."
+          },
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-08",
+          "kind": "matrix",
+          "prompt": "On ordered vertices $1,2,3$, take $R=\\{(1,2),(2,3)\\}$. Return the $3\\times3$ matrix of the symmetric closure $R\\cup R^{-1}$ only.",
+          "answer": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "hints": [
+            "Add the reverse of each original edge.",
+            "Do not add transitive shortcuts or reflexive loops unless already required by reversal."
+          ],
+          "solution": "The reversed edges are $(2,1)$ and $(3,2)$. Together with the two original edges they produce the stated undirected path matrix. Symmetry alone adds neither $(1,3)$ nor any self-loop.",
+          "concept": "Symmetric closure without other completions",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "closures-and-transitive-reduction-09",
+          "kind": "matrix",
+          "prompt": "On ordered vertices $1,2,3$, let $R=\\{(1,2),(2,1),(2,3)\\}$. Return the matrix of its positive-length transitive closure $R^+$.",
+          "answer": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "hints": [
+            "Vertices 1 and 2 reach each other and can traverse a positive cycle.",
+            "Both can then reach 3, but no edge leaves 3."
+          ],
+          "solution": "Each of vertices $1$ and $2$ reaches both cycle vertices, including itself, and also reaches $3$. Vertex $3$ cannot begin any positive path. Hence the first two rows are all ones and the last row is all zeros; reflexivity has not been imposed on vertex 3.",
+          "concept": "Cycles force some, not all, self-reachability",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "closures-and-transitive-reduction-10",
+          "kind": "choice",
+          "prompt": "For an arbitrary relation R on a set A, which procedure always gives the smallest equivalence relation containing R?",
+          "answer": "Add every reversed edge, then take reflexive-transitive closure.",
+          "hints": [
+            "An equivalence relation must connect both directions along every forced chain.",
+            "Zero-length paths provide the required diagonal, including isolated elements."
+          ],
+          "solution": "After reversal, each edge can be traversed in both directions. Finite path reachability is therefore symmetric and transitive, and zero-length paths add every diagonal. Any equivalence superrelation must contain these same reversed edges and all their path consequences, proving minimality.",
+          "concept": "Combining the correct closure properties",
+          "choices": [
+            "Add every reversed edge, then take reflexive-transitive closure.",
+            "Take symmetric closure only.",
+            "Take transitive closure only, using positive-length paths.",
+            "Remove every edge not already on the diagonal."
+          ],
+          "difficulty": "core",
+          "exam": true
+        }
+      ]
+    }
+  ]
+}
