@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { curriculumIndexFixture } from "./fixtures/curriculum";
 import { LearningDashboard } from "@/components/roadmaps/learning-dashboard";
 import { AssessmentHistory } from "@/components/roadmaps/assessment-history";
 import { learningRoadmaps } from "@/lib/roadmaps";
@@ -165,6 +166,7 @@ function mockApi({
 } = {}) {
   const mock = vi.fn(async (input: string | URL | Request) => {
     const url = new URL(String(input));
+    if (url.pathname.endsWith("/curriculum")) return response(curriculumIndexFixture());
     if (url.pathname.endsWith("/review-plan")) return review();
     if (url.pathname.endsWith("/concept-performance")) return recent();
     if (url.pathname.endsWith("/exam-readiness")) return subject(url.pathname.split("/").at(-2)!);
@@ -212,7 +214,7 @@ describe("mathematics learning dashboard", () => {
       const card = screen.getByRole("article", { name: `${roadmap.title} learning plan` });
       await within(card).findByText(`Next lesson: ${roadmap.stages[0]!.topics[0]}`);
     }
-    expect(screen.getByText(/remaining 270 advanced topics are curriculum outlines/)).toBeInTheDocument();
+    expect(screen.getByText(/remaining 270 topics are curriculum outlines/)).toBeInTheDocument();
     expect(mock.mock.calls.some(([value]) => String(value).includes("state=active&limit=3"))).toBe(true);
   });
 

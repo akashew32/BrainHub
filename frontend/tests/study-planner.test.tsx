@@ -457,7 +457,7 @@ describe("bounded study planning", () => {
       ),
     );
     render(<AssessmentHistory />);
-    await screen.findByText("Personal study set");
+    await screen.findByText("Personal study set · Across authored stages");
     expect(screen.getByText("Study set 100% · 3/3 correct")).toBeInTheDocument();
     expect(screen.queryByText(/\bPassed\b|Overall 100%/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View study feedback" })).toBeInTheDocument();

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import type { AuthoredLesson as Lesson } from "@/lib/curriculum";
 import { explorationForLesson } from "@/lib/roadmap-explorations";
@@ -10,28 +10,55 @@ import { LessonNotes } from "@/components/roadmaps/lesson-notes";
 import { MathText } from "@/components/roadmaps/math-text";
 import { useRoadmapProgress } from "@/components/roadmaps/roadmap-progress-provider";
 import { isCompleted, progressKey } from "@/lib/roadmap-progress";
-import { readLessonCache, saveLessonCache } from "@/lib/lesson-cache";
+import { readLessonCache, saveLessonCache, validAuthoredLesson } from "@/lib/lesson-cache";
+import { useCurriculumIndex } from "@/lib/use-curriculum-index";
+import { stageHref } from "@/lib/curriculum-stages";
+import { roadmapMap } from "@/lib/roadmaps";
 
 export function AuthoredLesson({
   roadmapSlug,
   topicSlug,
   accent,
+  stageIndex = 0,
+  outline,
 }: {
   roadmapSlug: string;
   topicSlug: string;
   accent: string;
+  stageIndex?: number;
+  outline?: ReactNode;
 }) {
-  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [loadedLesson, setLesson] = useState<Lesson | null>(null);
+  const lesson = validAuthoredLesson(loadedLesson, roadmapSlug, topicSlug, stageIndex) ? loadedLesson : null;
+  const availability = useCurriculumIndex(outline !== undefined);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [offlineCopy, setOfflineCopy] = useState(false);
   const { progress } = useRoadmapProgress();
   const item = progress.get(progressKey(roadmapSlug, topicSlug));
+  const usesAvailability = outline !== undefined;
   useEffect(() => {
     let active = true;
+    if (usesAvailability && availability.authoredKeys === null) {
+      queueMicrotask(() => {
+        if (!active) return;
+        const saved = readLessonCache(roadmapSlug, topicSlug, stageIndex);
+        if (saved) {
+          setLesson(saved);
+          setOfflineCopy(true);
+          setError(null);
+        } else if (availability.error) setError(availability.error);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    if (usesAvailability && !availability.authoredKeys?.has(`${roadmapSlug}:${topicSlug}`)) return;
     api
       .authoredLesson(roadmapSlug, topicSlug)
       .then((response) => {
+        if (!validAuthoredLesson(response, roadmapSlug, topicSlug, stageIndex))
+          throw new Error("The authored lesson could not be confirmed for this topic and stage.");
         if (active) {
           setLesson(response);
           setError(null);
@@ -41,7 +68,7 @@ export function AuthoredLesson({
       })
       .catch((problem: unknown) => {
         if (active) {
-          const saved = readLessonCache(roadmapSlug, topicSlug);
+          const saved = readLessonCache(roadmapSlug, topicSlug, stageIndex);
           if (saved) {
             setLesson(saved);
             setOfflineCopy(true);
@@ -52,17 +79,33 @@ export function AuthoredLesson({
     return () => {
       active = false;
     };
-  }, [roadmapSlug, topicSlug, retry]);
+  }, [
+    roadmapSlug,
+    topicSlug,
+    stageIndex,
+    retry,
+    usesAvailability,
+    availability.authoredKeys,
+    availability.error,
+  ]);
+  const confirmedOutline =
+    outline !== undefined &&
+    availability.authoredKeys !== null &&
+    !availability.authoredKeys.has(`${roadmapSlug}:${topicSlug}`);
+  if (confirmedOutline) return outline;
   if (error)
     return (
       <section className="panel p-8" role="alert">
-        <h1 className="text-2xl font-semibold">Lesson unavailable</h1>
+        <h1 className="text-2xl font-semibold">
+          {outline && availability.error ? "Lesson availability is unconfirmed" : "Lesson unavailable"}
+        </h1>
         <p className="mt-3 leading-7 text-[#a6b6c9]">{error}</p>
         <button
           className="btn mt-5"
           onClick={() => {
             setError(null);
             setRetry((current) => current + 1);
+            if (outline !== undefined) availability.refresh();
           }}
           type="button"
         >
@@ -73,7 +116,9 @@ export function AuthoredLesson({
   if (!lesson)
     return (
       <div className="panel min-h-64 p-8 text-[#92a5bd]" role="status">
-        Loading the lesson and worked examples…
+        {usesAvailability && availability.authoredKeys === null
+          ? "Confirming authored lesson availability…"
+          : "Loading the lesson and worked examples…"}
       </div>
     );
   const explorationUrl = explorationForLesson(roadmapSlug, lesson.topic_slug);
@@ -89,7 +134,10 @@ export function AuthoredLesson({
           <button
             className="ml-2 underline underline-offset-4"
             type="button"
-            onClick={() => setRetry((current) => current + 1)}
+            onClick={() => {
+              setRetry((current) => current + 1);
+              if (usesAvailability) availability.refresh();
+            }}
           >
             Retry connection
           </button>
@@ -97,7 +145,8 @@ export function AuthoredLesson({
       ) : null}
       <header className="panel p-6 sm:p-9">
         <p className="metric" style={{ color: accent }}>
-          Foundation · Authored lesson · {lesson.question_count} core questions
+          Stage {stageIndex + 1} · {roadmapMap[roadmapSlug]?.stages[stageIndex]?.level ?? "Mathematics"} ·
+          Authored lesson · {lesson.question_count} core questions
           {lesson.alternate_form_count ? ` + ${lesson.alternate_form_count} alternate forms` : ""}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{lesson.title}</h1>
@@ -118,11 +167,11 @@ export function AuthoredLesson({
           <a className="btn btn-primary" href="#practice">
             Practice questions
           </a>
-          <Link className="btn" href={`/roadmaps/${roadmapSlug}/exam`}>
+          <Link className="btn" href={stageHref(roadmapSlug, "exam", stageIndex)}>
             Check exam readiness
           </Link>
-          <Link className="btn" href={`/roadmaps/${roadmapSlug}/diagnostic`}>
-            Foundation diagnostic
+          <Link className="btn" href={stageHref(roadmapSlug, "diagnostic", stageIndex)}>
+            {stageIndex === 0 ? "Foundation diagnostic" : `Stage ${stageIndex + 1} diagnostic`}
           </Link>
           <Link className="btn" href="/roadmaps/review">
             Review mistakes
@@ -194,7 +243,7 @@ export function AuthoredLesson({
         </div>
       </section>
       <LessonNotes lessonId={`${roadmapSlug}:${topicSlug}`} accent={accent} />
-      <AssessmentPanel roadmapSlug={roadmapSlug} topicSlug={topicSlug} />
+      <AssessmentPanel roadmapSlug={roadmapSlug} topicSlug={topicSlug} stageIndex={stageIndex} />
       <section className="panel p-6 text-sm leading-7 text-[#91a5bf]">
         <h2 className="font-semibold text-[#cad6e6]">Further study</h2>
         <p className="mt-2">

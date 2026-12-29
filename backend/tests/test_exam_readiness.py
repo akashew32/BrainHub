@@ -7,7 +7,7 @@ import pytest
 from app.api import learning
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, RoadmapTopicProgress, User
 from app.db.session import SessionLocal
-from app.services.curriculum import curriculum, questions_for
+from app.services.curriculum import questions_for, stage_for
 
 NOW = datetime(2026, 2, 1, 12)
 
@@ -36,7 +36,8 @@ def seed_set(
     completed=True,
     stage=0,
 ):
-    lesson = curriculum()[slug]["lessons"][index]
+    # The optional stored stage is also used to inject mismatched evidence.
+    lesson = stage_for(slug, 0)["lessons"][index]
     questions = [item for item in lesson["questions"] if not item["exam"]]
     ids = [item["id"] for item in questions]
     header = list(ids)
@@ -133,7 +134,7 @@ def test_all_five_blueprints_are_balanced_private_and_initially_not_ready(
     )
     assert not blueprint["hints_allowed"]
     serialized = json.dumps(result)
-    for lesson in curriculum()[slug]["lessons"]:
+    for lesson in stage_for(slug, 0)["lessons"]:
         for question in lesson["questions"]:
             if question["exam"]:
                 assert question["id"] not in serialized
@@ -153,7 +154,7 @@ def test_forged_progress_and_result_flags_without_saved_complete_answers_do_not_
 ):
     initialize(client, monkeypatch)
     with SessionLocal() as db:
-        for index, lesson in enumerate(curriculum()["calculus"]["lessons"]):
+        for index, lesson in enumerate(stage_for("calculus", 0)["lessons"]):
             db.add(
                 RoadmapTopicProgress(
                     user_id=1,
@@ -313,7 +314,7 @@ def test_actual_saved_practice_and_hint_flows_unlock_exam_with_six_independent_s
     initialize(client, monkeypatch)
     slug = "probability"
     bank = questions_for(slug)
-    for lesson in curriculum()[slug]["lessons"]:
+    for lesson in stage_for(slug, 0)["lessons"]:
         response = client.post(
             f"/api/roadmaps/{slug}/assessments",
             json={"mode": "practice", "topic_slug": lesson["topic_slug"]},

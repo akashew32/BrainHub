@@ -6,13 +6,19 @@ import { useRoadmapProgress } from "@/components/roadmaps/roadmap-progress-provi
 import { isCompleted, isStageUnlocked, progressKey } from "@/lib/roadmap-progress";
 import type { LearningRoadmap } from "@/lib/roadmaps";
 import { slugifyTopic } from "@/lib/roadmap-utils";
+import { useCurriculumIndex } from "@/lib/use-curriculum-index";
+import { stageHref } from "@/lib/curriculum-stages";
 
 export function RoadmapStageList({ roadmap }: { roadmap: LearningRoadmap }) {
   const { progress } = useRoadmapProgress();
+  const availability = useCurriculumIndex();
 
   return (
     <ol className="space-y-5">
       {roadmap.stages.map((stage, stageIndex) => {
+        const released = availability.index?.roadmaps.find(
+          (entry) => entry.slug === roadmap.slug && entry.stage_index === stageIndex,
+        );
         const unlocked = isStageUnlocked(roadmap, stageIndex, progress);
         const completeCount = stage.topics.filter((topic) =>
           isCompleted(progress.get(progressKey(roadmap.slug, slugifyTopic(topic)))),
@@ -36,9 +42,11 @@ export function RoadmapStageList({ roadmap }: { roadmap: LearningRoadmap }) {
                     <h3 className="mt-1 text-xl font-semibold sm:text-2xl">{stage.title}</h3>
                   </div>
                   <span className="rounded-full border border-[#2e3a4d] bg-[#111823] px-3 py-1 text-xs text-[#91a0b3]">
-                    {stageIndex === 0
+                    {released
                       ? `${completeCount}/${stage.topics.length} complete · Authored`
-                      : "Curriculum outline"}
+                      : availability.authoredKeys === null
+                        ? "Availability unconfirmed"
+                        : "Curriculum outline"}
                   </span>
                 </div>
                 <p className="mt-3 leading-7 text-[#9ca8b8]">{stage.description}</p>
@@ -118,9 +126,9 @@ export function RoadmapStageList({ roadmap }: { roadmap: LearningRoadmap }) {
                     <p className="mt-1 text-sm leading-6 text-[#aeb8c6]">{stage.checkpoint}</p>
                   </div>
                 </div>
-                {stageIndex === 0 ? (
-                  <Link className="btn mt-4 inline-block" href={`/roadmaps/${roadmap.slug}/exam`}>
-                    Stage 1 exam · 12 questions
+                {released ? (
+                  <Link className="btn mt-4 inline-block" href={stageHref(roadmap.slug, "exam", stageIndex)}>
+                    Stage {stageIndex + 1} exam · {stage.topics.length * 2} questions
                   </Link>
                 ) : null}
               </article>
@@ -128,6 +136,14 @@ export function RoadmapStageList({ roadmap }: { roadmap: LearningRoadmap }) {
           </li>
         );
       })}
+      {availability.error ? (
+        <li className="panel p-5 text-sm leading-7 text-[#e3be9d]" role="alert">
+          <p>Authored lesson availability could not be confirmed. {availability.error}</p>
+          <button type="button" className="btn mt-3 min-h-11" onClick={availability.refresh}>
+            Retry curriculum availability
+          </button>
+        </li>
+      ) : null}
     </ol>
   );
 }

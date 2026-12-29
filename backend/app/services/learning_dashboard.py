@@ -209,7 +209,8 @@ def _summary(
         "id": session.id,
         "roadmap_slug": session.roadmap_slug,
         "topic_slug": session.topic_slug,
-        "stage_index": session.stage_index,
+        "scope": "roadmap" if session.mode in {"review", "study"} else "stage",
+        "stage_index": None if session.mode in {"review", "study"} else session.stage_index,
         "mode": session.mode,
         "state": state,
         "started_at": _timestamp(session.started_at),
@@ -280,8 +281,14 @@ def list_assessment_sessions(
         )
     )
     selected = rows[:limit]
+    try:
+        current = curriculum()
+    except HTTPException as error:
+        if error.status_code != 503:
+            raise
+        current = {}
     banks = {}
-    for slug in curriculum():
+    for slug in current:
         try:
             banks[slug] = questions_for(slug)
         except HTTPException as error:
@@ -290,7 +297,7 @@ def list_assessment_sessions(
             banks[slug] = {}
     topics = {
         (slug, lesson["topic_slug"])
-        for slug, data in curriculum().items()
+        for slug, data in current.items()
         if banks.get(slug)
         for lesson in data["lessons"]
     }

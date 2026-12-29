@@ -22,6 +22,7 @@ export type MathQuestion = {
 export type AuthoredLesson = {
   roadmap_slug: string;
   topic_slug: string;
+  stage_index?: number;
   title: string;
   summary: string;
   objectives: string[];
@@ -53,7 +54,8 @@ export type AssessmentSession = {
   mode: AssessmentMode;
   roadmap_slug: string;
   topic_slug: string | null;
-  stage_index?: number;
+  scope?: "stage" | "roadmap";
+  stage_index?: number | null;
   expires_at: string;
   pass_score: number;
   questions: MathQuestion[];
@@ -370,7 +372,8 @@ export type AssessmentHistoryItem = {
   id: string;
   roadmap_slug: string;
   topic_slug: string | null;
-  stage_index: number;
+  scope?: "stage" | "roadmap";
+  stage_index: number | null;
   mode: AssessmentMode;
   state: "active" | "completed" | "expired";
   started_at: string;

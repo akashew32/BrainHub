@@ -14,7 +14,14 @@ from app.db.base import RoadmapAssessmentSession, User
 from app.db.session import SessionLocal
 from app.services import question_forms, study
 from app.services.assessment_sessions import freeze_questions, semantic_fingerprint
-from app.services.curriculum import curriculum, grade, public_lesson, public_question, questions_for
+from app.services.curriculum import (
+    curriculum,
+    grade,
+    public_lesson,
+    public_question,
+    questions_for,
+    stage_for,
+)
 from app.services.exam_readiness import _current_set
 from app.services.practice_selection import choose_practice_forms
 from app.services.question_forms import family_id, practice_families, unique_families
@@ -46,11 +53,14 @@ def test_distinct_concurrent_starts_serialize_family_selection(client, monkeypat
 
 @pytest.mark.parametrize("slug", SLUGS)
 def test_registered_forms_preserve_core_bank_and_public_counts_without_keys(slug):
-    data = curriculum()[slug]
+    data = stage_for(slug, 0)
     bank = questions_for(slug)
-    assert len(bank) == 84
-    assert sum(item["exam"] for item in bank.values()) == 12
-    assert len(practice_families(bank)) == 48
+    original_stage = {
+        qid: question for qid, question in bank.items() if question["stage_index"] == 0
+    }
+    assert len(original_stage) == 84
+    assert sum(item["exam"] for item in original_stage.values()) == 12
+    assert len(practice_families(original_stage)) == 48
     for lesson in data["lessons"]:
         pools = practice_families(bank, topic_slug=lesson["topic_slug"])
         assert len(pools) == 8 and sorted(map(len, pools.values())) == [1] * 4 + [2] * 4
@@ -80,7 +90,7 @@ def test_registered_forms_preserve_core_bank_and_public_counts_without_keys(slug
 def test_repeated_full_sets_use_alternates_and_all_six_still_qualify(client, monkeypatch, slug):
     monkeypatch.setattr(learning, "utc_now", lambda: NOW)
     bank = questions_for(slug)
-    for lesson in curriculum()[slug]["lessons"]:
+    for lesson in stage_for(slug, 0)["lessons"]:
         scope = {"mode": "practice", "topic_slug": lesson["topic_slug"]}
         first = client.post(f"/api/roadmaps/{slug}/assessments", json=scope)
         assert first.status_code == 201, first.text
@@ -179,7 +189,7 @@ def test_diagnostic_repeats_keep_six_balanced_distinct_skill_samples(client, mon
     second = client.post(f"/api/roadmaps/{slug}/assessments", json={"mode": "diagnostic"}).json()
     for session in (first, second):
         assert len({q["family_id"] for q in session["questions"]}) == 12
-        for lesson in curriculum()[slug]["lessons"]:
+        for lesson in stage_for(slug, 0)["lessons"]:
             sample = [q for q in session["questions"] if q["topic_slug"] == lesson["topic_slug"]]
             assert sorted(q["difficulty"] for q in sample) == ["core", "foundation"]
             assert all(q["hint_count"] == 0 and q["hints"] == [] for q in sample)
@@ -198,8 +208,15 @@ def test_study_candidate_sets_deduplicate_siblings_and_keep_unseen_skills_first(
     bank = questions_for("probability")
     with SessionLocal() as db:
         candidates, counts = study._candidates(db, 1, "probability", now=NOW)
-    assert len(candidates) == counts["unseen"] == 48
-    assert len({family_id(bank[item["question_id"]]) for item in candidates}) == 48
+    assert sum(bank[item["question_id"]]["stage_index"] == 0 for item in candidates) == 48
+    expected_families = {
+        question["id"]
+        for lesson in curriculum()["probability"]["lessons"]
+        for question in lesson["questions"]
+        if not question["exam"]
+    }
+    assert len(candidates) == counts["unseen"] == len(expected_families)
+    assert {family_id(bank[item["question_id"]]) for item in candidates} == expected_families
     assert all(item["question_id"] == family_id(bank[item["question_id"]]) for item in candidates)
 
 

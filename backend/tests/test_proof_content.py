@@ -14,9 +14,18 @@ from typing import Any
 import pytest
 
 CONTENT = Path(__file__).resolve().parents[1] / "app" / "roadmaps" / "curriculum"
-PROOFS: list[tuple[str, dict[str, Any]]] = [
+BASE_PROOFS: list[tuple[str, dict[str, Any]]] = [
     (bank["roadmap_slug"], question)
     for path in sorted(CONTENT.glob("*.json"))
+    for bank in [json.loads(path.read_text(encoding="utf-8"))]
+    for lesson in bank["lessons"]
+    for question in lesson["questions"]
+    if question["kind"] == "proof"
+]
+STAGES = CONTENT.parent / "stages"
+PROOFS = BASE_PROOFS + [
+    (bank["roadmap_slug"], question)
+    for path in sorted(STAGES.glob("*.json"))
     for bank in [json.loads(path.read_text(encoding="utf-8"))]
     for lesson in bank["lessons"]
     for question in lesson["questions"]
@@ -57,16 +66,19 @@ def has_path(edges: list[list[int]], start: int, target: int) -> bool:
 
 
 def test_proof_content_covers_all_existing_proofs_without_changing_question_mix():
-    assert len(PROOFS) == len(BY_ID) == 21
-    assert sum(question["exam"] for _, question in PROOFS) == 12
-    assert {roadmap: sum(current == roadmap for current, _ in PROOFS) for roadmap, _ in PROOFS} == {
+    assert len(BASE_PROOFS) == 21
+    assert len(PROOFS) == len(BY_ID)
+    assert sum(question["exam"] for _, question in BASE_PROOFS) == 12
+    assert {
+        roadmap: sum(current == roadmap for current, _ in BASE_PROOFS) for roadmap, _ in BASE_PROOFS
+    } == {
         "calculus": 1,
         "discrete-math": 7,
         "linear-algebra": 5,
         "probability": 1,
         "real-analysis": 7,
     }
-    assert sum(len(question["choices"]) for _, question in PROOFS) == 79
+    assert sum(len(question["choices"]) for _, question in BASE_PROOFS) == 79
 
 
 @pytest.mark.parametrize(

@@ -212,6 +212,7 @@ def _assessment(session: RoadmapAssessmentSession, now: datetime) -> dict[str, A
         ),
     )
     result.update(
+        scope="roadmap" if session.mode in {"review", "study"} else "stage",
         state=assessment_state(session, now=now),
         draft=_draft(session),
         recorded_intervals=_recording(session.recorded_intervals),

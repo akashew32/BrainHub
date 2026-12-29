@@ -1,11 +1,11 @@
 /**
- * Validate the authored first-stage curriculum and render every math fragment.
+ * Validate the baseline and separately audited later stages; render every formula.
  *
  * Run from any directory with:
  *   node tools/verify_math_curriculum.mjs
  *
- * Structural checks cover all 30 lessons and 300 questions. Independent models
- * check every original numeric/vector/matrix key with exact prompt bindings;
+ * Exact baseline checks retain all 30 lessons and 300 questions. Independent models
+ * check every released numeric/vector/matrix key with exact prompt bindings;
  * selected fixtures below provide additional cross-checks. This is not a
  * symbolic proof checker or a substitute for mathematical editorial review.
  */
@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyOriginalNumericAnswers } from "./original_math_answers.mjs";
+import { auditReleasedStages } from "./released_stages.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const requireFrontend = createRequire(join(root, "frontend", "package.json"));
@@ -907,6 +908,19 @@ assert(
   "Expected 60 reserved exam questions, found " + examCount,
 );
 
+// The original release keeps its exact 30/300/120/60/21 checks above. New
+// authored stages have separate exact structure and independent key coverage.
+const additionalAudit = await auditReleasedStages({
+  root,
+  banks,
+  catalog,
+  knownQuestions: questions,
+  assert,
+  checkQuestion: verifyQuestion,
+  renderMath: renderMathIn,
+});
+lessonCount += additionalAudit.lessons;
+
 for (const warning of warnings) console.warn("WARNING: " + warning);
 if (errors.length) {
   errors.forEach((error) => console.error("ERROR: " + error));
@@ -937,7 +951,7 @@ if (errors.length) {
       mathCount +
       " math fragments render with KaTeX; " +
       arithmeticCount +
-      " answer keys independently recomputed.",
+      " supplemental baseline arithmetic fixtures pass.",
   );
   console.log(
     "PASS: " +
@@ -947,7 +961,7 @@ if (errors.length) {
   console.log(
     "PASS: all " +
       independentNumericAudit.count +
-      " original numeric/vector/matrix keys independently checked with exact prompt bindings (" +
+      " baseline numeric/vector/matrix keys independently checked with exact prompt bindings (" +
       Object.entries(independentNumericAudit.bySubject)
         .map(([subject, count]) => subject + ": " + count)
         .join(", ") +
@@ -955,5 +969,8 @@ if (errors.length) {
   );
   console.log(
     "Editorial review is still required for proofs and mathematical exposition.",
+  );
+  console.log(
+    `PASS: ${additionalAudit.stages} additional authored stages; ${additionalAudit.lessons} lessons and ${additionalAudit.numeric} independently checked new numerical keys.`,
   );
 }

@@ -37,6 +37,8 @@ from app.services.curriculum import (
     lesson_for,
     public_lesson,
     questions_for,
+    stage_for,
+    stages_for,
 )
 from app.services.diagnostics import build_diagnostic_summary, select_diagnostic_questions
 from app.services.exam_readiness import readiness_for_stage
@@ -57,7 +59,7 @@ class StartAssessment(BaseModel):
 
     mode: Literal["practice", "exam", "review", "diagnostic", "study"] = "practice"
     topic_slug: str | None = Field(default=None, max_length=160)
-    stage_index: int = Field(default=0, ge=0, le=9)
+    stage_index: int = Field(default=0, ge=0, le=9, strict=True)
     request_id: UUID | None = None
     budget_minutes: int | None = Field(default=None, ge=5, le=60, strict=True)
 
@@ -447,7 +449,8 @@ def curriculum_index() -> dict[str, Any]:
                     for lesson in data["lessons"]
                 ],
             }
-            for slug, data in curriculum().items()
+            for slug, subject in curriculum().items()
+            for data in stages_for(slug, data=subject)
         ],
     }
 
@@ -544,6 +547,11 @@ def start_assessment(
     now = utc_now()
     if payload.mode != "study" and payload.budget_minutes is not None:
         raise HTTPException(422, "A session budget applies only to study mode.")
+    if payload.mode in {"review", "study"} and payload.stage_index != 0:
+        raise HTTPException(
+            422,
+            "Review and study sessions cover the roadmap; use stage_index 0 for their request context.",
+        )
     user = get_local_user(db)
     request_id = str(payload.request_id) if payload.request_id is not None else None
     topic_slug = payload.topic_slug if payload.mode == "practice" else None
@@ -583,8 +591,11 @@ def start_assessment(
         )
         if existing is not None:
             return replay(existing)
-    data = curriculum().get(roadmap_slug)
-    if data is None or payload.stage_index != data["stage_index"]:
+    subject = curriculum().get(roadmap_slug)
+    data = (
+        stage_for(roadmap_slug, payload.stage_index, data=subject) if subject is not None else None
+    )
+    if subject is None or (payload.mode not in {"review", "study"} and data is None):
         raise HTTPException(404, "No authored assessment is available for this stage yet.")
     try:
         # A value-preserving UPDATE serializes assignment selection for a profile
@@ -610,7 +621,7 @@ def start_assessment(
     bank = questions_for(roadmap_slug)
     if payload.mode == "practice":
         lesson = lesson_for(roadmap_slug, payload.topic_slug or "")
-        if lesson is None:
+        if lesson is None or lesson.get("stage_index", 0) != payload.stage_index:
             raise HTTPException(404, "Unknown authored lesson")
         selected = choose_practice_forms(
             db,
@@ -621,6 +632,7 @@ def start_assessment(
             now=now,
         )
     elif payload.mode == "exam":
+        assert data is not None  # Stage-scoped requests were validated before allocation.
         readiness = readiness_for_stage(
             db, user.id, roadmap_slug, stage_index=payload.stage_index, now=now
         )
@@ -636,6 +648,7 @@ def start_assessment(
             if question["exam"]
         ]
     elif payload.mode == "diagnostic":
+        assert data is not None
         selected = choose_practice_forms(
             db, user.id, roadmap_slug, select_diagnostic_questions(data), bank, now=now
         )

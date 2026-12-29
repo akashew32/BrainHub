@@ -22,6 +22,7 @@ import {
   ASSESSMENT_MODE_CONFIG,
   assessmentTitle,
   isAssessmentMode,
+  validAssessmentScope,
   type AssessmentMode,
 } from "@/lib/assessment-modes";
 import {
@@ -105,10 +106,7 @@ export function publicSession(value: unknown): value is AssessmentSession {
   return (
     typeof value.id === "string" &&
     typeof value.roadmap_slug === "string" &&
-    (value.stage_index === undefined ||
-      (Number.isInteger(value.stage_index) &&
-        (value.stage_index as number) >= 0 &&
-        (value.stage_index as number) <= 9)) &&
+    validAssessmentScope(value) &&
     isAssessmentMode(value.mode) &&
     (value.topic_slug === null || typeof value.topic_slug === "string") &&
     typeof value.expires_at === "string" &&
@@ -1290,7 +1288,14 @@ function AssessmentWorkspace({
       >
         {title}
       </h2>
-      <p className="mt-3 leading-7 text-[#9ba8b9]">{modeConfig.intro}</p>
+      <p className="mt-3 leading-7 text-[#9ba8b9]">
+        {mode === "diagnostic" && stageIndex > 0
+          ? `Answer a balanced sample of 12 practice questions from the six authored lessons in stage ${stageIndex + 1}. No hints are available. This sample suggests study priorities and does not complete lessons or unlock exams.`
+          : modeConfig.intro}
+      </p>
+      {mode === "review" || mode === "study" ? (
+        <p className="mt-2 text-xs leading-6 text-[#91a4bb]">Across authored stages in this subject.</p>
+      ) : null}
       {recovering ? (
         <p className="mt-5 text-sm text-[#94a8c0]" role="status">
           Checking for a saved assessment…

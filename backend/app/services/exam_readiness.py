@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt
 from app.services.assessment_sessions import compatible_practice_content
-from app.services.curriculum import PASS_SCORE, curriculum
+from app.services.curriculum import PASS_SCORE, curriculum, stage_for
 from app.services.question_forms import add_practice_forms, family_id
 from app.services.spaced_review import utc_naive
 
@@ -81,15 +81,19 @@ def readiness_for_stage(
     stage_index: int,
     now: datetime,
 ) -> dict[str, Any]:
-    data = curriculum().get(roadmap_slug)
-    if data is None or stage_index != data["stage_index"]:
+    subject = curriculum().get(roadmap_slug)
+    data = stage_for(roadmap_slug, stage_index, data=subject) if subject is not None else None
+    if data is None:
         raise HTTPException(404, "No authored stage exam is available for this roadmap stage.")
+    if not isinstance(data.get("lessons"), list) or len(data["lessons"]) != 6:
+        raise HTTPException(409, "A stage exam requires six complete authored lessons.")
     reference = utc_naive(now)
     originals = {
         question["id"]: {
             **question,
             "topic_slug": lesson["topic_slug"],
             "lesson_title": lesson["title"],
+            "stage_index": stage_index,
         }
         for lesson in data["lessons"]
         for question in lesson["questions"]

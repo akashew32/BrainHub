@@ -66,6 +66,7 @@ jobs:
       - run: pnpm test
       - run: node ../tools/verify_math_curriculum.mjs
       - run: node --test ../tools/tests/original-math-answers.test.mjs
+      - run: node --test ../tools/tests/released-stages.test.mjs
       - run: pnpm build
   docker-config:
     runs-on: ubuntu-latest

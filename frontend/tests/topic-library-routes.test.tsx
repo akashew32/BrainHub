@@ -16,9 +16,10 @@ vi.mock("@/components/roadmaps/topic-library", () => ({
   ),
 }));
 vi.mock("@/components/roadmaps/authored-lesson", () => ({
-  AuthoredLesson: () => (
+  AuthoredLesson: ({ stageIndex }: { stageIndex: number }) => (
     <section aria-label="Authored lesson">
       <h2>Worked teaching and practice</h2>
+      <output data-testid="expected-lesson-stage">{stageIndex}</output>
     </section>
   ),
 }));
@@ -128,9 +129,6 @@ describe("topic library and bookmark entry points", () => {
       await screen.findByRole("button", { name: `Remove bookmark: ${title} — ${roadmap.title}` }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(save).toHaveBeenCalledWith(roadmap.slug, topic, { bookmarked: true, revision: 0 });
-    if (stage === 1) {
-      expect(screen.getByText(/This advanced topic is a study outline/)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /practice/i })).not.toBeInTheDocument();
-    }
+    expect(screen.getByTestId("expected-lesson-stage")).toHaveTextContent(String(stage));
   });
 });

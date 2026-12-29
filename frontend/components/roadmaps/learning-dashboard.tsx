@@ -1,29 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { AssessmentHistoryPage, ConceptPerformance, ExamReadiness, ReviewPlan } from "@/lib/curriculum";
 import { learningRoadmaps, roadmapCounts } from "@/lib/roadmaps";
 import { AssessmentHistory } from "@/components/roadmaps/assessment-history";
+import { useCurriculumIndex } from "@/lib/use-curriculum-index";
+import { releasedStageKey, releasedStages, stageHref } from "@/lib/curriculum-stages";
 
 type Data = ReviewPlan | ConceptPerformance | ExamReadiness | AssessmentHistoryPage;
 type Resource = { data: Data | null; loading: boolean; error: string | null };
 type Source = { key: string; load: () => Promise<Data> };
-const sources: Source[] = [
+const baseSources: Source[] = [
   { key: "review", load: api.roadmapReviewPlan },
   { key: "performance", load: () => api.conceptPerformance() },
   { key: "active", load: () => api.assessmentSessions({ state: "active", limit: 3 }) },
-  ...learningRoadmaps.map((roadmap) => ({
-    key: roadmap.slug,
-    load: async () => {
-      const data = await api.examReadiness(roadmap.slug);
-      if (data.roadmap_slug !== roadmap.slug || data.stage_index !== 0)
-        throw new Error("Readiness could not be confirmed for this subject.");
-      return data;
-    },
-  })),
 ];
+const emptyResource: Resource = { data: null, loading: true, error: null };
 function utcDate(value: string) {
   const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value + "Z");
   return Number.isFinite(date.getTime())
@@ -64,8 +58,23 @@ function ResourceStatus({
 }
 
 export function LearningDashboard() {
+  const availability = useCurriculumIndex();
+  const readinessSources: Source[] = useMemo(
+    () =>
+      availability.index?.roadmaps.map((stage) => ({
+        key: releasedStageKey(stage.slug, stage.stage_index),
+        load: async () => {
+          const data = await api.examReadiness(stage.slug, stage.stage_index);
+          if (data.roadmap_slug !== stage.slug || data.stage_index !== stage.stage_index)
+            throw new Error("Readiness could not be confirmed for this subject and stage.");
+          return data;
+        },
+      })) ?? [],
+    [availability.index],
+  );
+  const sources = useMemo(() => [...baseSources, ...readinessSources], [readinessSources]);
   const [resources, setResources] = useState<Record<string, Resource>>(() =>
-    Object.fromEntries(sources.map((source) => [source.key, { data: null, loading: true, error: null }])),
+    Object.fromEntries(baseSources.map((source) => [source.key, { data: null, loading: true, error: null }])),
   );
   const mounted = useRef(false);
   const generations = useRef<Record<string, number>>({});
@@ -77,7 +86,8 @@ export function LearningDashboard() {
     });
     setResources((previous) => {
       const next = { ...previous };
-      for (const { source } of requests) next[source.key] = { ...previous[source.key]!, loading: true };
+      for (const { source } of requests)
+        next[source.key] = { ...(previous[source.key] ?? emptyResource), loading: true };
       return next;
     });
     void Promise.allSettled(
@@ -91,18 +101,24 @@ export function LearningDashboard() {
         if (!mounted.current || generations.current[source.key] !== generation) return;
         setResources((previous) => {
           if (!mounted.current || generations.current[source.key] !== generation) return previous;
-          return { ...previous, [source.key]: { ...previous[source.key]!, ...settled, loading: false } };
+          return {
+            ...previous,
+            [source.key]: { ...(previous[source.key] ?? emptyResource), ...settled, loading: false },
+          };
         });
       }),
     );
   }, []);
   useEffect(() => {
     mounted.current = true;
-    load(sources);
+    load(baseSources);
     return () => {
       mounted.current = false;
     };
   }, [load]);
+  useEffect(() => {
+    if (readinessSources.length) load(readinessSources);
+  }, [load, readinessSources]);
   const retry = (key: string) => load(sources.filter((source) => source.key === key));
   const reviewResource = resources.review!;
   const performanceResource = resources.performance!;
@@ -145,8 +161,11 @@ export function LearningDashboard() {
         <button
           className="btn"
           type="button"
-          disabled={Object.values(resources).some((resource) => resource.loading)}
-          onClick={() => load(sources)}
+          disabled={availability.loading || Object.values(resources).some((resource) => resource.loading)}
+          onClick={() => {
+            load(sources);
+            availability.refresh();
+          }}
         >
           Refresh learning dashboard
         </button>
@@ -289,9 +308,7 @@ export function LearningDashboard() {
         </p>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {learningRoadmaps.map((roadmap) => {
-            const resource = resources[roadmap.slug]!;
-            const readiness = !resource.error ? (resource.data as ExamReadiness | null) : null;
-            const next = readiness?.lessons.find((lesson) => lesson.status !== "ready");
+            const stages = releasedStages(availability.index, roadmap.slug);
             const due = review?.subjects.find((subject) => subject.slug === roadmap.slug);
             const evidence = performance?.concepts.filter((concept) => concept.roadmap_slug === roadmap.slug);
             const independent = evidence
@@ -319,44 +336,89 @@ export function LearningDashboard() {
                       ? "Loading review counts…"
                       : "Review counts unavailable"}
                 </p>
-                <ResourceStatus
-                  resource={resource}
-                  label={`${roadmap.title} readiness`}
-                  retry={() => retry(roadmap.slug)}
-                />
-                {readiness ? (
-                  <>
-                    <p className="mt-3 text-sm text-[#b5c7dc]">
-                      {readiness.ready_lessons}/{readiness.required_lessons} foundation lessons ready
-                      independently
-                    </p>
-                    {next ? (
-                      <>
-                        <p className="mt-3 font-semibold">Next lesson: {next.title}</p>
-                        <p className="mt-2 text-sm leading-7 text-[#91a4bb]">{next.reason}</p>
-                        <Link className="btn mt-4 inline-block" href={next.study_url}>
-                          Continue {next.title}
-                        </Link>
-                      </>
-                    ) : readiness.eligible ? (
-                      <>
-                        <p className="mt-3 text-sm leading-7 text-[#a6b6cb]">
-                          All six foundation lessons meet the independent practice threshold.
-                        </p>
-                        <Link className="btn mt-4 inline-block" href={`/roadmaps/${roadmap.slug}/exam`}>
-                          Open stage 1 exam readiness
-                        </Link>
-                      </>
-                    ) : (
-                      <Link
-                        className="mt-4 inline-block text-sm text-[#8dc8ff]"
-                        href={`/roadmaps/${roadmap.slug}/exam`}
-                      >
-                        Check exam readiness
-                      </Link>
-                    )}
-                  </>
+                {availability.loading ? (
+                  <p className="mt-4 text-sm text-[#91a4bb]" role="status">
+                    Confirming authored stages…
+                  </p>
                 ) : null}
+                {availability.error ? (
+                  <p className="mt-4 text-sm leading-7 text-[#e3be9d]">
+                    Stage recommendations are unconfirmed until curriculum availability is restored.
+                  </p>
+                ) : null}
+                {stages.map((stage) => {
+                  const key = releasedStageKey(roadmap.slug, stage.stage_index);
+                  const resource = resources[key] ?? emptyResource;
+                  const readiness = !resource.error ? (resource.data as ExamReadiness | null) : null;
+                  const next = readiness?.lessons.find((lesson) => lesson.status !== "ready");
+                  const stageTitle = roadmap.stages[stage.stage_index]!.title;
+                  return (
+                    <section
+                      key={key}
+                      className="mt-4 border-t border-[#263449] pt-4"
+                      aria-label={`${roadmap.title} stage ${stage.stage_index + 1} plan`}
+                    >
+                      <h4 className="font-semibold text-[#b5c7dc]">
+                        Stage {stage.stage_index + 1} · {stageTitle}
+                      </h4>
+                      <ResourceStatus
+                        resource={resource}
+                        label={
+                          stage.stage_index === 0
+                            ? `${roadmap.title} readiness`
+                            : `${roadmap.title} stage ${stage.stage_index + 1} readiness`
+                        }
+                        retry={() => retry(key)}
+                      />
+                      {readiness ? (
+                        <>
+                          <p className="mt-3 text-sm text-[#b5c7dc]">
+                            {readiness.ready_lessons}/{readiness.required_lessons}{" "}
+                            {stage.stage_index === 0 ? "foundation" : `stage ${stage.stage_index + 1}`}{" "}
+                            lessons ready independently
+                          </p>
+                          {next ? (
+                            <>
+                              <p className="mt-3 font-semibold">Next lesson: {next.title}</p>
+                              <p className="mt-2 text-sm leading-7 text-[#91a4bb]">{next.reason}</p>
+                              <Link className="btn mt-4 inline-block" href={next.study_url}>
+                                Continue {next.title}
+                              </Link>
+                            </>
+                          ) : readiness.eligible ? (
+                            <>
+                              <p className="mt-3 text-sm leading-7 text-[#a6b6cb]">
+                                {stage.stage_index === 0
+                                  ? "All six foundation lessons meet the independent practice threshold."
+                                  : `All ${readiness.required_lessons} lessons in stage ${stage.stage_index + 1} meet the independent practice threshold.`}
+                              </p>
+                              <Link
+                                className="btn mt-4 inline-block"
+                                href={stageHref(roadmap.slug, "exam", stage.stage_index)}
+                              >
+                                Open stage {stage.stage_index + 1} exam readiness
+                              </Link>
+                            </>
+                          ) : (
+                            <Link
+                              className="mt-4 inline-block text-sm text-[#8dc8ff]"
+                              href={stageHref(roadmap.slug, "exam", stage.stage_index)}
+                            >
+                              Check exam readiness
+                            </Link>
+                          )}
+                        </>
+                      ) : null}
+                      <Link
+                        className="mt-3 block text-sm font-semibold text-[#c4a5ff]"
+                        href={stageHref(roadmap.slug, "diagnostic", stage.stage_index)}
+                      >
+                        Try a 12-question diagnostic
+                        {stage.stage_index ? ` for stage ${stage.stage_index + 1}` : ""}
+                      </Link>
+                    </section>
+                  );
+                })}
                 <p className="mt-4 text-xs leading-6 text-[#91a4bb]">
                   {independent
                     ? independent.answers > 0
@@ -366,12 +428,6 @@ export function LearningDashboard() {
                       ? "Loading independent evidence…"
                       : "Recent independent evidence unavailable"}
                 </p>
-                <Link
-                  className="mt-3 block text-sm font-semibold text-[#c4a5ff]"
-                  href={`/roadmaps/${roadmap.slug}/diagnostic`}
-                >
-                  Try a 12-question diagnostic
-                </Link>
                 <Link className="mt-3 inline-block text-sm text-[#8dc8ff]" href={`/roadmaps/${roadmap.slug}`}>
                   Open full curriculum →
                 </Link>
@@ -437,9 +493,23 @@ export function LearningDashboard() {
         </section>
       ) : null}
       <aside className="rounded-xl border border-[#263449] p-5 text-sm leading-7 text-[#9baec6]">
-        {learningRoadmaps.length * 6} authored foundation lessons are available now. The remaining{" "}
-        {roadmapCounts.topics - learningRoadmaps.length * 6} advanced topics are curriculum outlines, with no
-        authored lesson or practice set yet. Completing the foundations leads to the stage exam.
+        {availability.authoredKeys ? (
+          <>
+            {availability.authoredKeys.size} authored lessons are available across{" "}
+            {availability.index?.roadmaps.length} released stages. The remaining{" "}
+            {roadmapCounts.topics - availability.authoredKeys.size} topics are curriculum outlines.
+          </>
+        ) : (
+          <>
+            Authored lesson counts are unconfirmed. Outline and authored labels will return after curriculum
+            availability is restored.
+          </>
+        )}
+        {availability.error ? (
+          <button type="button" className="btn mt-3 block min-h-11" onClick={availability.refresh}>
+            Retry curriculum availability
+          </button>
+        ) : null}
       </aside>
       <AssessmentHistory compact />
     </div>

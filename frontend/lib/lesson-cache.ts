@@ -6,11 +6,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function textList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
-function validLesson(value: unknown, roadmapSlug: string, topicSlug: string): value is AuthoredLesson {
+export function validAuthoredLesson(
+  value: unknown,
+  roadmapSlug: string,
+  topicSlug: string,
+  stageIndex = 0,
+): value is AuthoredLesson {
   return (
     isRecord(value) &&
     value.roadmap_slug === roadmapSlug &&
     value.topic_slug === topicSlug &&
+    (value.stage_index === undefined
+      ? stageIndex === 0
+      : Number.isInteger(value.stage_index) && value.stage_index === stageIndex) &&
     typeof value.title === "string" &&
     typeof value.summary === "string" &&
     textList(value.objectives) &&
@@ -49,11 +57,15 @@ function validLesson(value: unknown, roadmapSlug: string, topicSlug: string): va
 function cacheKey(roadmapSlug: string, topicSlug: string) {
   return `brainhub:lesson:v1:${roadmapSlug}:${topicSlug}`;
 }
-export function readLessonCache(roadmapSlug: string, topicSlug: string): AuthoredLesson | null {
+export function readLessonCache(
+  roadmapSlug: string,
+  topicSlug: string,
+  stageIndex = 0,
+): AuthoredLesson | null {
   try {
     const raw = localStorage.getItem(cacheKey(roadmapSlug, topicSlug));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
-    return validLesson(parsed, roadmapSlug, topicSlug) ? parsed : null;
+    return validAuthoredLesson(parsed, roadmapSlug, topicSlug, stageIndex) ? parsed : null;
   } catch {
     return null;
   }

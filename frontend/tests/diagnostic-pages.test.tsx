@@ -14,6 +14,8 @@ import { learningRoadmaps } from "@/lib/roadmaps";
 import { slugifyTopic } from "@/lib/roadmap-utils";
 import { UUID_PATTERN } from "@/lib/assessment-recovery";
 import type { AssessmentHistoryItem, AssessmentSession } from "@/lib/curriculum";
+import { api } from "@/lib/api";
+import { curriculumIndexFixture } from "./fixtures/curriculum";
 
 function response(payload: unknown, status = 200) {
   return { ok: status >= 200 && status < 300, status, json: async () => payload };
@@ -83,7 +85,10 @@ function diagnosticHistory(score: number): AssessmentHistoryItem {
     study_url: "/roadmaps/linear-algebra",
   };
 }
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  vi.spyOn(api, "curriculumIndex").mockResolvedValue(curriculumIndexFixture());
+});
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -116,7 +121,7 @@ describe("foundation diagnostic destinations", () => {
     expect(screen.getByText(/one foundation question and one core question per lesson/)).toBeInTheDocument();
     expect(screen.getByText(/does not complete a lesson or unlock the stage exam/)).toBeInTheDocument();
     expect(screen.getByText(/full eight-question independent practice set/)).toBeInTheDocument();
-    expect(screen.getByText(/Advanced roadmap topics remain curriculum outlines/)).toBeInTheDocument();
+    expect(screen.getByText(/Other topics retain their authored or outline labels/)).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Start diagnostic" })).toBeEnabled();
     expect(screen.getByRole("link", { name: `← ${roadmap.title} curriculum` })).toHaveAttribute(
       "href",
@@ -200,13 +205,13 @@ describe("foundation diagnostic destinations", () => {
     render(<LearningDashboard />);
     for (const roadmap of learningRoadmaps) {
       const card = screen.getByRole("article", { name: `${roadmap.title} learning plan` });
-      expect(within(card).getByRole("link", { name: "Try a 12-question diagnostic" })).toHaveAttribute(
+      expect(await within(card).findByRole("link", { name: "Try a 12-question diagnostic" })).toHaveAttribute(
         "href",
         `/roadmaps/${roadmap.slug}/diagnostic`,
       );
     }
     await screen.findByRole("button", { name: "Retry review plan" });
-    expect(screen.getByText(/remaining 270 advanced topics are curriculum outlines/)).toBeInTheDocument();
+    expect(screen.getByText(/remaining 270 topics are curriculum outlines/)).toBeInTheDocument();
   });
 });
 

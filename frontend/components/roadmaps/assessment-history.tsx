@@ -193,10 +193,12 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                   {session.topic_slug
                     ? session.topic_slug.replaceAll("-", " ")
                     : session.mode === "diagnostic"
-                      ? "Foundation diagnostic · limited sample"
+                      ? `${session.stage_index === 0 ? "Foundation diagnostic" : `Stage ${(session.stage_index ?? 0) + 1} diagnostic`} · limited sample`
                       : session.mode === "study"
-                        ? "Personal study set"
-                        : `Stage ${session.stage_index + 1} ${session.mode}`}
+                        ? "Personal study set · Across authored stages"
+                        : session.mode === "review"
+                          ? "Retrieval practice · Across authored stages"
+                          : `Stage ${(session.stage_index ?? 0) + 1} ${session.mode}`}
                 </h3>
                 <p className="mt-2 text-sm text-[#a6b6cb]">
                   {session.saved_entries} saved entries · {session.question_count} questions

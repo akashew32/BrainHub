@@ -139,8 +139,14 @@ def _notes(db: Session, user_id: int) -> dict[tuple[str, str], RoadmapQuestionNo
 def _availability() -> dict[tuple[str, str], str]:
     # Current curriculum is consulted only for navigation availability, never
     # for historical prompts, answer keys or worked feedback.
-    available = {}
-    for slug in curriculum():
+    available: dict[tuple[str, str], str] = {}
+    try:
+        current = curriculum()
+    except HTTPException as error:
+        if error.status_code != 503:
+            raise
+        return available
+    for slug in current:
         try:
             bank = questions_for(slug)
         except HTTPException as error:

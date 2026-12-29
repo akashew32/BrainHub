@@ -8,6 +8,7 @@ import { RoadmapProgressProvider } from "@/components/roadmaps/roadmap-progress-
 import type { AssessmentResult, AssessmentSession, AuthoredLesson } from "@/lib/curriculum";
 import { roadmapLessonMap, roadmapLessons } from "@/lib/roadmap-lessons";
 import { learningRoadmaps, roadmapCounts } from "@/lib/roadmaps";
+import { curriculumIndexFixture } from "./fixtures/curriculum";
 
 const emptyProgress = {
   items: [],
@@ -125,6 +126,7 @@ beforeEach(() => {
     vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
       if (!init?.method || init.method === "GET") {
+        if (url.endsWith("/curriculum")) return { ok: true, json: async () => curriculumIndexFixture() };
         if (url.includes("/lessons/")) return { ok: true, json: async () => authoredLesson };
         return { ok: true, json: async () => emptyProgress };
       }
@@ -202,7 +204,7 @@ describe("learning roadmaps", () => {
     expect(within(stageNavigation).getAllByRole("link")).toHaveLength(10);
     expect(screen.getByText("Martingale convergence theorems")).toBeInTheDocument();
     expect(screen.getAllByText("Readiness checkpoint")).toHaveLength(10);
-    expect(screen.getAllByText("Curriculum outline")).toHaveLength(9);
+    expect(await screen.findAllByText("Curriculum outline")).toHaveLength(9);
     expect(screen.getByRole("link", { name: "Stage 1 exam · 12 questions" })).toHaveAttribute(
       "href",
       "/roadmaps/probability/exam",

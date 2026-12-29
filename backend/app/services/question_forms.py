@@ -63,9 +63,29 @@ def add_practice_forms(
     verification separately requires all five files and all 120 alternate forms.
     """
     bank = {qid: {**question, "family_id": qid} for qid, question in originals.items()}
-    path = FORMS_ROOT / f"{roadmap_slug}.json"
-    if not path.exists():
-        return bank
+    grouped: dict[int, dict[str, dict[str, Any]]] = {}
+    for qid, question in originals.items():
+        stage = question.get("stage_index", 0)
+        if type(stage) is not int or not 0 <= stage <= 9:
+            raise ValueError("The authored practice stage is invalid.")
+        grouped.setdefault(stage, {})[qid] = question
+    for stage, parents in grouped.items():
+        path = (
+            FORMS_ROOT / f"{roadmap_slug}.json"
+            if stage == 0
+            else FORMS_ROOT / "stages" / f"{roadmap_slug}-stage-{stage + 1}.json"
+        )
+        if path.exists():
+            _add_stage_forms(roadmap_slug, parents, bank, path)
+    return bank
+
+
+def _add_stage_forms(
+    roadmap_slug: str,
+    originals: dict[str, dict[str, Any]],
+    bank: dict[str, dict[str, Any]],
+    path: Path,
+) -> None:
     stat = path.stat()
     data = _read_forms(path, stat.st_mtime_ns, stat.st_size)
     message = "The authored alternate practice bank is invalid."
@@ -132,13 +152,13 @@ def add_practice_forms(
             **form,
             "topic_slug": parent["topic_slug"],
             "lesson_title": parent["lesson_title"],
+            "stage_index": parent.get("stage_index", 0),
         }
     expected_topics = {
         question["topic_slug"] for question in originals.values() if not question["exam"]
     }
     if set(per_topic) != expected_topics or any(count != 4 for count in per_topic.values()):
         raise ValueError(message)
-    return bank
 
 
 def practice_families(

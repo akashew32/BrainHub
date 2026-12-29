@@ -31,7 +31,7 @@ ALLOWED = {
 @pytest.mark.parametrize("slug", SUBJECTS)
 def test_every_current_original_and_alternate_form_projects_only_explicit_public_fields(slug):
     bank = questions_for(slug)
-    assert len(bank) == 84
+    assert sum(question["stage_index"] == 0 for question in bank.values()) == 84
     for definition in bank.values():
         internal = {
             **copy.deepcopy(definition),

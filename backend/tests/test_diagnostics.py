@@ -15,7 +15,7 @@ from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, Roadma
 from app.db.session import SessionLocal
 from app.services import diagnostics
 from app.services.assessment_hints import hints_allowed
-from app.services.curriculum import curriculum, questions_for
+from app.services.curriculum import curriculum, questions_for, stage_for
 
 NOW = datetime(2026, 5, 1, 12)
 SLUGS = ["calculus", "linear-algebra", "probability", "real-analysis", "discrete-math"]
@@ -79,7 +79,7 @@ def test_all_five_samples_are_balanced_practice_only_private_and_hint_free(
     bank = questions_for(slug)
     assert all(not bank[question_id]["exam"] for question_id in ids)
     assert Counter(bank[question_id]["topic_slug"] for question_id in ids) == {
-        lesson["topic_slug"]: 2 for lesson in curriculum()[slug]["lessons"]
+        lesson["topic_slug"]: 2 for lesson in stage_for(slug, 0)["lessons"]
     }
     assert Counter(bank[question_id]["difficulty"] for question_id in ids) == {
         "foundation": 6,

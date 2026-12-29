@@ -5,6 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from fastapi import HTTPException
+
 from app.db.base import RoadmapTopicProgress
 from app.services.curriculum import lesson_for
 
@@ -15,7 +17,16 @@ ROADMAP_TOTALS = {slug: len(topics) for slug, topics in ROADMAP_TOPICS.items()}
 
 
 def serialize_progress(item: RoadmapTopicProgress) -> dict[str, Any]:
-    verified = not lesson_for(item.roadmap_slug, item.topic_slug) or item.mastery_version == 1
+    verified = item.mastery_version == 1
+    if not verified:
+        try:
+            verified = not lesson_for(item.roadmap_slug, item.topic_slug)
+        except HTTPException as error:
+            if error.status_code != 503:
+                raise
+            # An unavailable release cannot promote unverified legacy scores.
+            # Established server-graded evidence remains readable above.
+            verified = False
     return {
         "roadmap_slug": item.roadmap_slug,
         "topic_slug": item.topic_slug,

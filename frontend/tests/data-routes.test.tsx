@@ -13,6 +13,9 @@ vi.mock("@/components/roadmaps/data-controls", () => ({
 vi.mock("@/components/roadmaps/roadmap-catalog", () => ({
   RoadmapCatalog: () => <div>Curriculum catalog</div>,
 }));
+vi.mock("@/components/roadmaps/authored-curriculum-summary", () => ({
+  AuthoredCurriculumSummary: () => <p>Confirmed authored lesson summary</p>,
+}));
 vi.mock("@/components/roadmaps/topic-library", () => ({ TopicLibrary: () => <div>Topic search</div> }));
 vi.mock("@/components/roadmaps/learning-dashboard", () => ({
   LearningDashboard: () => <div>Learning overview</div>,

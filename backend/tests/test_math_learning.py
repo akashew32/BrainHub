@@ -3,7 +3,14 @@ from sqlalchemy import func, select
 
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, RoadmapTopicProgress
 from app.db.session import SessionLocal
-from app.services.curriculum import curriculum, grade, numeric, public_question, questions_for
+from app.services.curriculum import (
+    curriculum,
+    grade,
+    numeric,
+    public_question,
+    questions_for,
+    stage_for,
+)
 
 
 def test_authored_curriculum_has_thirty_substantive_lessons_and_three_hundred_questions():
@@ -16,7 +23,8 @@ def test_authored_curriculum_has_thirty_substantive_lessons_and_three_hundred_qu
         "discrete-math",
     }
     question_ids = []
-    for slug, bank in banks.items():
+    for slug in banks:
+        bank = stage_for(slug, 0)
         assert len(bank["lessons"]) == 6
         assert bank["sources"]
         for lesson in bank["lessons"]:
@@ -34,7 +42,16 @@ def test_authored_curriculum_has_thirty_substantive_lessons_and_three_hundred_qu
                 assert "strongest first move" not in question["prompt"]
                 assert grade(question, question["answer"]) == (True, None)
                 question_ids.append((slug, question["id"]))
-        assert len(questions_for(slug)) == 84
+        assert (
+            len(
+                [
+                    question
+                    for question in questions_for(slug).values()
+                    if question["stage_index"] == 0
+                ]
+            )
+            == 84
+        )
     assert len(set(question_ids)) == len(question_ids) == 300
 
 
@@ -228,14 +245,14 @@ def test_stage_exam_is_balanced_and_requires_six_lesson_completions(client):
     assert (
         client.post(f"/api/roadmaps/{slug}/assessments", json={"mode": "exam"}).status_code == 409
     )
-    for lesson in curriculum()[slug]["lessons"]:
+    for lesson in stage_for(slug, 0)["lessons"]:
         submit_correct(client, slug, lesson["topic_slug"])
     exam = client.post(f"/api/roadmaps/{slug}/assessments", json={"mode": "exam"}).json()
     assert len(exam["questions"]) == 12
     assert all(question["hints"] == [] for question in exam["questions"])
     assert all(
         sum(question["topic_slug"] == lesson["topic_slug"] for question in exam["questions"]) == 2
-        for lesson in curriculum()[slug]["lessons"]
+        for lesson in stage_for(slug, 0)["lessons"]
     )
     bank = questions_for(slug)
     result = client.post(

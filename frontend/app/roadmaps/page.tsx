@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthoredCurriculumSummary } from "@/components/roadmaps/authored-curriculum-summary";
 import Link from "next/link";
 import { BookOpenCheck, Layers3, Map, Network } from "lucide-react";
 import { RoadmapCatalog } from "@/components/roadmaps/roadmap-catalog";
@@ -28,10 +29,11 @@ export default function RoadmapsPage() {
             <span className="text-[#778398]">Then master it in order.</span>
           </h1>
           <p className="mt-5 max-w-2xl leading-7 text-[#98a4b5]">
-            Explore 300 topics across five mathematics tracks. Start with 30 authored foundation lessons, 60
-            solved examples, and 300 mathematical questions, with graded practice, stage exams, and review
-            based on your recent answers. Advanced stages show the full study outline.
+            Explore 300 topics across five mathematics tracks. Authored stages provide worked lessons, graded
+            practice, reserved-question exams, and review based on your recent answers. Outline topics show
+            the full study plan while their teaching content is developed.
           </p>
+          <AuthoredCurriculumSummary />
           <Link className="btn btn-primary mt-5 inline-block" href="/roadmaps/learning">
             Open your learning dashboard
           </Link>

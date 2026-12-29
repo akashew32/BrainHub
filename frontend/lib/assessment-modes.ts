@@ -47,7 +47,8 @@ export const ASSESSMENT_MODE_CONFIG: Record<AssessmentMode, ModeConfig> = {
     progressLabel: "retrieval practice",
   },
   diagnostic: {
-    title: () => "Foundation diagnostic",
+    title: (stageIndex) =>
+      stageIndex === 0 ? "Foundation diagnostic" : `Stage ${stageIndex + 1} diagnostic`,
     intro: `Answer a balanced sample of ${DIAGNOSTIC_SAMPLE.questions} practice questions: ${DIAGNOSTIC_SAMPLE.perLesson} from each of ${DIAGNOSTIC_SAMPLE.lessons} foundation lessons. No hints are available. Use this sample to choose what to study; it does not complete lessons or unlock exams.`,
     supportsHints: false,
     resultKind: "diagnostic",
@@ -75,4 +76,22 @@ export function isAssessmentMode(value: unknown): value is AssessmentMode {
 
 export function assessmentTitle(mode: AssessmentMode, stageIndex = 0) {
   return ASSESSMENT_MODE_CONFIG[mode].title(stageIndex);
+}
+
+export function assessmentScopeLabel(mode: AssessmentMode, stageIndex: number | null | undefined) {
+  return mode === "review" || mode === "study" ? "Across authored stages" : `Stage ${(stageIndex ?? 0) + 1}`;
+}
+
+export function validAssessmentScope(value: Record<string, unknown>) {
+  const roadmapWide = value.mode === "review" || value.mode === "study";
+  if (value.scope === "roadmap") return roadmapWide && value.stage_index === null;
+  if (value.scope !== undefined && value.scope !== "stage") return false;
+  if (value.scope === "stage" && roadmapWide) return false;
+  if (value.stage_index === undefined) return value.scope === undefined;
+  return (
+    Number.isInteger(value.stage_index) &&
+    (value.stage_index as number) >= 0 &&
+    (value.stage_index as number) <= 9 &&
+    (!roadmapWide || value.stage_index === 0)
+  );
 }

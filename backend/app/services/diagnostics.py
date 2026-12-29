@@ -1,4 +1,4 @@
-"""Balanced, low-stakes foundation samples without mastery or exam credit."""
+"""Balanced, low-stakes authored-stage samples without mastery or exam credit."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from app.services.assessment_sessions import diagnostic_study_url
 
 NOTICE = (
-    "This diagnostic samples two questions from each foundation lesson. It suggests where to study; "
+    "This diagnostic samples two questions from each lesson in the selected authored stage. It suggests where to study; "
     "it does not establish mastery, complete a lesson, or unlock a stage exam."
 )
 

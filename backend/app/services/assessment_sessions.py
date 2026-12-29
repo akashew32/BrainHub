@@ -119,9 +119,15 @@ def diagnostic_study_url(
     current_bank: dict[str, dict[str, Any]],
 ) -> str | None:
     """Offer current navigation only when it still teaches the sampled mathematics."""
+    try:
+        released = lesson_for(roadmap_slug, topic_slug)
+    except HTTPException as error:
+        if error.status_code == 503:
+            return None
+        raise
     compatible = (
         len(assigned) == 2
-        and lesson_for(roadmap_slug, topic_slug) is not None
+        and released is not None
         and all(
             question["id"] in current_bank
             and current_bank[question["id"]]["topic_slug"] == topic_slug
@@ -209,7 +215,8 @@ def assessment_payload(
         "mode": session.mode,
         "roadmap_slug": session.roadmap_slug,
         "topic_slug": session.topic_slug,
-        "stage_index": session.stage_index,
+        "scope": "roadmap" if session.mode in {"review", "study"} else "stage",
+        "stage_index": None if session.mode in {"review", "study"} else session.stage_index,
         "expires_at": session.expires_at.isoformat() + "Z",
         "state": state,
         "server_now": now.isoformat() + "Z",

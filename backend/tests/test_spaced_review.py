@@ -8,7 +8,7 @@ from app.api import learning
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, User
 from app.db.session import SessionLocal
 from app.services import spaced_review
-from app.services.curriculum import questions_for
+from app.services.curriculum import curriculum, questions_for
 from app.services.spaced_review import (
     INTERVAL_DAYS,
     ReviewEvidence,
@@ -271,16 +271,24 @@ def freeze_api(monkeypatch, at):
     return clock
 
 
-def test_api_empty_plan_covers_all_five_subjects_and_four_hundred_twenty_unseen_forms(
+def test_api_empty_plan_covers_all_released_forms_and_preserves_four_hundred_twenty_foundation_forms(
     client, monkeypatch
 ):
     freeze_api(monkeypatch, BASE)
     response = client.get("/api/roadmaps/review-plan")
     assert response.status_code == 200
     plan = response.json()
-    assert plan["summary"]["unseen"] == 420
+    banks = {slug: questions_for(slug) for slug in curriculum()}
+    foundation_counts = {
+        slug: sum(question["stage_index"] == 0 for question in bank.values())
+        for slug, bank in banks.items()
+    }
+    assert sum(foundation_counts.values()) == 420 and set(foundation_counts.values()) == {84}
+    assert plan["summary"]["unseen"] == sum(len(bank) for bank in banks.values())
     assert len(plan["subjects"]) == 5
-    assert all(item["unseen"] == 84 for item in plan["subjects"])
+    assert {item["slug"]: item["unseen"] for item in plan["subjects"]} == {
+        slug: len(bank) for slug, bank in banks.items()
+    }
     assert plan["items"] == plan["upcoming"] == []
 
 
@@ -382,7 +390,8 @@ def test_api_filters_other_users_mismatched_session_owners_and_removed_questions
     with SessionLocal() as db:
         seed_attempt(db)
         db.commit()
-    assert client.get("/api/roadmaps/review-plan").json()["summary"]["due"] == 1
+    before_removal = client.get("/api/roadmaps/review-plan").json()
+    assert before_removal["summary"]["due"] == 1
     original = spaced_review.questions_for
 
     def removed(slug):
@@ -393,7 +402,8 @@ def test_api_filters_other_users_mismatched_session_owners_and_removed_questions
 
     monkeypatch.setattr(spaced_review, "questions_for", removed)
     plan = client.get("/api/roadmaps/review-plan").json()
-    assert plan["summary"]["tracked"] == 0 and plan["summary"]["unseen"] == 419
+    assert plan["summary"]["tracked"] == 0
+    assert plan["summary"]["unseen"] == before_removal["summary"]["unseen"]
     assert client.get("/api/roadmaps/mistakes").json()["items"] == []
     assert client.get("/api/roadmaps/learning-stats").json()["concepts_to_review"] == 0
     assert (

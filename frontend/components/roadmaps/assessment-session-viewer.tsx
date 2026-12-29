@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { AssessmentSession } from "@/lib/curriculum";
 import { UUID_PATTERN } from "@/lib/assessment-recovery";
-import { assessmentTitle } from "@/lib/assessment-modes";
+import { assessmentScopeLabel, assessmentTitle } from "@/lib/assessment-modes";
 import {
   AssessmentPanel,
   cachedSelectedAssessment,
@@ -94,9 +94,9 @@ function SelectedSession({ sessionId }: { sessionId: string }) {
         <h1 className="mt-3 text-3xl font-semibold">{session ? title : "Open your saved assessment"}</h1>
         {session ? (
           <p className="mt-3 text-sm leading-7 text-[#9fb1c7]">
-            {session.roadmap_slug.replaceAll("-", " ")} · {session.mode} · Stage{" "}
-            {(session.stage_index ?? 0) + 1}. This page opens this specific attempt. Your other saved attempts
-            stay separate.
+            {session.roadmap_slug.replaceAll("-", " ")} · {session.mode} ·{" "}
+            {assessmentScopeLabel(session.mode, session.stage_index)}. This page opens this specific attempt.
+            Your other saved attempts stay separate.
           </p>
         ) : null}
         {opened && !opened.fresh ? (

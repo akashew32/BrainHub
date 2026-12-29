@@ -24,7 +24,7 @@ ESTIMATED_SECONDS = {"choice": 60, "number": 90, "vector": 120, "matrix": 150, "
 REASONS = {
     "due": "Independent recall is due for this current practice question.",
     "weak": "Try an unattempted practice form from a lesson with an incorrect, assisted, or untracked answer.",
-    "next": "Practice an unattempted form in your authored foundation sequence. Alternate forms revisit an existing skill.",
+    "next": "Practice an unattempted form in your authored learning sequence. Alternate forms revisit an existing skill.",
 }
 
 
@@ -339,7 +339,7 @@ def study_plan(
                     "reason_counts",
                 )
             },
-            "reason": "Due recall comes first, followed by unattempted skills in weak lessons and the foundation sequence, then alternate forms of attempted skills. Each set covers distinct skills.",
+            "reason": "Due recall comes first, followed by unattempted skills in weak lessons and the authored learning sequence, then alternate forms of attempted skills. Each set covers distinct skills.",
         }
         break
     return {
