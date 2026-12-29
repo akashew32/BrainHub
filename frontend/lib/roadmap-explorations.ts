@@ -1,3 +1,4 @@
+import { RELATIONS_LAB_TOPICS } from "@/lib/relations-lab";
 import { LIMIT_TOPIC_MODES } from "@/lib/limits-lab";
 import { ROW_REDUCTION_TOPICS } from "@/lib/row-reduction-lab";
 import { LAB_LESSONS, LAB_MODES, type LabMode } from "@/lib/linear-algebra-lab-types";
@@ -12,6 +13,7 @@ export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning"
 export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
 export const LIMITS_LAB_URL = "/roadmaps/explore/calculus/limits";
 export const ANALYSIS_LAB_URL = "/roadmaps/explore/real-analysis";
+export const RELATIONS_LAB_URL = "/roadmaps/explore/discrete-math";
 export const LOGIC_LAB_URL = "/roadmaps/explore/logic";
 
 const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: string[]; subject?: string }> =
@@ -63,6 +65,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       label: "Explore logic, counterexamples and proofs",
       topics: LOGIC_LESSONS.filter((lesson) => lesson.roadmap === subject).map((lesson) => lesson.topic),
     })),
+    {
+      slug: "discrete-math",
+      href: RELATIONS_LAB_URL,
+      label: "Explore relations, closures and finite maps",
+      topics: [...RELATIONS_LAB_TOPICS],
+    },
     {
       slug: "real-analysis",
       href: ANALYSIS_LAB_URL,
