@@ -42,6 +42,12 @@ export default function RoadmapsPage() {
           </Link>
           <p className="mt-3">
             <Link
+              className="mr-5 inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
+              href="/roadmaps/collections"
+            >
+              Personal topic collections
+            </Link>
+            <Link
               className="inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
               href="/roadmaps/data"
             >
