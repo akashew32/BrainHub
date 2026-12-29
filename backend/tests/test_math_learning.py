@@ -112,8 +112,9 @@ def test_public_choices_are_shuffled_and_private_proof_orders_are_hidden(monkeyp
 
 def test_legacy_client_scores_do_not_establish_authored_mastery(client):
     client.get("/api/stats")
+    lessons = curriculum()["linear-algebra"]["lessons"]
     with SessionLocal() as db:
-        for lesson in curriculum()["linear-algebra"]["lessons"]:
+        for lesson in lessons:
             db.add(
                 RoadmapTopicProgress(
                     user_id=1,
@@ -130,7 +131,7 @@ def test_legacy_client_scores_do_not_establish_authored_mastery(client):
     progress = client.get("/api/roadmaps/progress").json()
     assert progress["summary"]["completed"] == 0
     assert all(item["quiz_score"] == 0 for item in progress["items"])
-    assert progress["summary"]["time_spent_seconds"] == 360
+    assert progress["summary"]["time_spent_seconds"] == 60 * len(lessons)
     assert (
         client.post("/api/roadmaps/linear-algebra/assessments", json={"mode": "exam"}).status_code
         == 409

@@ -80,22 +80,22 @@ def test_session_action_completion_and_recent_attempt(client):
     assert duplicate.status_code == 409
 
 
-def test_roadmap_progress_requires_quiz_mastery_and_flows_into_stats(client):
+def test_legacy_outline_progress_requires_quiz_score_and_flows_into_stats(client):
     started = client.patch(
-        "/api/roadmaps/linear-algebra/topics/gaussian-and-gauss-jordan-elimination",
+        "/api/roadmaps/linear-algebra/topics/vector-space-axioms",
         json={"status": "in_progress", "time_spent_seconds": 45},
     )
     assert started.status_code == 200
     assert started.json()["time_spent_seconds"] == 45
 
     blocked = client.patch(
-        "/api/roadmaps/linear-algebra/topics/gaussian-and-gauss-jordan-elimination",
+        "/api/roadmaps/linear-algebra/topics/vector-space-axioms",
         json={"status": "completed", "quiz_score": 33},
     )
     assert blocked.status_code == 422
 
     completed = client.patch(
-        "/api/roadmaps/linear-algebra/topics/gaussian-and-gauss-jordan-elimination",
+        "/api/roadmaps/linear-algebra/topics/vector-space-axioms",
         json={"status": "completed", "quiz_score": 100, "time_spent_seconds": 15},
     )
     assert completed.status_code == 200
@@ -107,7 +107,7 @@ def test_roadmap_progress_requires_quiz_mastery_and_flows_into_stats(client):
     progress = client.get("/api/roadmaps/progress").json()
     assert progress["summary"]["completed"] == 1
     assert progress["summary"]["roadmaps"][1]["percent"] == 2
-    assert progress["items"][0]["topic_slug"] == "gaussian-and-gauss-jordan-elimination"
+    assert progress["items"][0]["topic_slug"] == "vector-space-axioms"
 
     stats = client.get("/api/stats").json()
     assert stats["roadmaps"]["completed"] == 1

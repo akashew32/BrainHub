@@ -1,0 +1,1412 @@
+{
+  "version": 1,
+  "roadmap_slug": "linear-algebra",
+  "stage_index": 1,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare 18.06: solving systems, pivots and complete solutions",
+      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.06: pivot variables and special solutions",
+      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-7-solving-ax-0-pivot-variables-special-solutions/"
+    },
+    {
+      "title": "MIT OpenCourseWare: elimination and factorization notes",
+      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4d876a9159e32543eb0d73b4d4382f4c_MIT18_06S10ZoomNotes.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "gaussian-and-gauss-jordan-elimination",
+      "title": "Gaussian and Gauss–Jordan elimination",
+      "summary": "Use reversible row operations on the complete augmented system, then distinguish forward elimination and back substitution from full Gauss–Jordan reduction.",
+      "objectives": [
+        "Apply elementary row operations to coefficients and right-hand sides together.",
+        "Solve triangular systems by back substitution and handle zero pivot candidates by row exchange.",
+        "Explain why an invertible row operation preserves the complete solution set."
+      ],
+      "sections": [
+        {
+          "heading": "Operate on equations, including their right-hand sides",
+          "body": "The augmented matrix $[A\\mid b]$ records the whole system $Ax=b$. Three elementary row operations preserve its solutions: exchange two rows; multiply a row by a nonzero scalar; or add a scalar multiple of one row to a different row. The same operation must include the right-hand side. Each operation has an inverse of the same type, so preservation works in both directions. Multiplying a row by zero can erase an equation and is not elementary."
+        },
+        {
+          "heading": "Gaussian elimination creates a staircase",
+          "body": "Choose a nonzero pivot in the first available coefficient column and eliminate the entries below it. Move to a later row and a later coefficient column, continuing until there are no more pivots. If the proposed pivot is zero but a lower row has a nonzero entry in that column, exchange rows instead of dividing by zero. Column exchanges are a different operation: they reorder variables and must be recorded separately; ordinary row elimination leaves the variable order fixed."
+        },
+        {
+          "heading": "Back substitution uses the last equation first",
+          "body": "After forward elimination, an upper triangular nonsingular system can be solved from the bottom row upward. First solve for the last variable, substitute it into the preceding equation, and continue. A zero coefficient row with a nonzero right-hand side indicates inconsistency rather than an instruction to divide by zero. When a coefficient column has no pivot, its variable may need a free parameter instead of a numerical value."
+        },
+        {
+          "heading": "Gauss–Jordan continues above the pivots",
+          "body": "Gaussian elimination only requires zeros below successive pivots. Gauss–Jordan additionally scales each pivot to one and clears its column above the pivot. The resulting reduced row-echelon form displays the equations directly. Both procedures preserve the same solution set when performed on the whole augmented matrix. Keeping exact fractions avoids mistaking an exact zero for a small rounded residual in these mathematical examples."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Solve $x+y+z=4$, $2x+3y+z=4$, and $x-y+2z=9$ by elimination.",
+          "steps": [
+            "Use the first equation to eliminate x from the other two: the remaining equations are $y-z=-4$ and $-2y+z=5$.",
+            "Add twice the first of those equations to the second to obtain $-z=-3$, hence $z=3$.",
+            "Back substitute into $y-z=-4$ to get $y=-1$.",
+            "The first equation then gives $x=4-y-z=2$. Substituting into all three original equations checks the result."
+          ],
+          "result": "The unique solution is $(2,-1,3)$. Every right-hand side was transformed along with its coefficient row."
+        },
+        {
+          "prompt": "Solve $2y=8$ and $3x+y=7$ using an augmented matrix in variable order $(x,y)$.",
+          "steps": [
+            "The first coefficient row begins with zero, so exchange the two equations before trying to pivot on x.",
+            "The exchanged matrix is $\\begin{pmatrix}3&1&7\\\\0&2&8\\end{pmatrix}$, with the final column the right-hand side.",
+            "Back substitution gives $y=4$ and then $3x+4=7$, so $x=1$.",
+            "For Gauss–Jordan form, normalize the two pivots and clear the y-entry above its pivot; this yields $\\begin{pmatrix}1&0&1\\\\0&1&4\\end{pmatrix}$."
+          ],
+          "result": "The solution is $(1,4)$. The row exchange changed equation order, not variable order."
+        }
+      ],
+      "questions": [
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-01",
+          "kind": "vector",
+          "prompt": "The augmented rows are $R_1=(2,-1,3,5)$ and $R_2=(4,1,-2,6)$, with the last entry the right-hand side. Enter the new four-entry row after $R_2\\leftarrow R_2-2R_1$.",
+          "answer": [0, 3, -8, -4],
+          "concept": "complete augmented row replacement",
+          "hints": [
+            "Apply the replacement to every entry, including the final column.",
+            "The right-hand-side entry becomes $6-2(5)$."
+          ],
+          "solution": "Entrywise replacement gives $(4-4,1-(-2),-2-6,6-10)=(0,3,-8,-4)$. The final entry must change along with the coefficients.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-02",
+          "kind": "number",
+          "prompt": "In the coefficient matrix $\\begin{pmatrix}3&1\\\\9&5\\end{pmatrix}$, what multiplier $\\ell_{21}$ is used in $R_2\\leftarrow R_2-\\ell_{21}R_1$ to clear the first entry below the pivot?",
+          "answer": 3,
+          "concept": "elimination multiplier",
+          "hints": [
+            "Divide the entry being removed by the pivot.",
+            "The first pivot is 3 and the entry below it is 9."
+          ],
+          "solution": "The first-column entry becomes $9-3\\ell_{21}$. Setting it to zero gives $\\ell_{21}=9/3=3$.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-03",
+          "kind": "vector",
+          "prompt": "Solve $2x+y=7$ and $x-y=2$. Enter $[x,y]$.",
+          "answer": [3, 1],
+          "concept": "two-equation elimination",
+          "hints": [
+            "Add the two equations to eliminate y.",
+            "Back substitute into either original equation."
+          ],
+          "solution": "Adding gives $3x=9$, so $x=3$. Then $x-y=2$ gives $y=1$. The pair satisfies both original equations.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-04",
+          "kind": "matrix",
+          "prompt": "For the augmented matrix $\\begin{pmatrix}1&2&1&4\\\\2&5&3&11\\\\-1&1&2&3\\end{pmatrix}$, simultaneously apply $R_2\\leftarrow R_2-2R_1$ and $R_3\\leftarrow R_3+R_1$, using the unchanged first row. Enter the entire resulting matrix.",
+          "answer": [
+            [1, 2, 1, 4],
+            [0, 1, 1, 3],
+            [0, 3, 3, 7]
+          ],
+          "concept": "one forward-elimination stage",
+          "hints": [
+            "The first row stays fixed.",
+            "Perform the two specified operations independently using that first row."
+          ],
+          "solution": "The new second row is $(0,1,1,3)$ and the new third row is $(0,3,3,7)$. Together with the unchanged first row, these give the requested augmented matrix.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-05",
+          "kind": "choice",
+          "prompt": "Which operation always preserves the exact solution set of a real augmented system when applied as stated?",
+          "answer": "$R_2\\leftarrow R_2+7R_1$",
+          "concept": "reversibility of elementary operations",
+          "hints": [
+            "An elementary row operation must be reversible.",
+            "Adding a multiple of a different row can be undone by subtracting that multiple."
+          ],
+          "solution": "The row replacement is inverted by $R_2\\leftarrow R_2-7R_1$. Multiplication by zero can erase information, changing only a right-hand-side entry changes an equation, and division by a possibly zero pivot is not a defined operation.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "$R_2\\leftarrow R_2+7R_1$",
+            "$R_2\\leftarrow0R_2$",
+            "Swap only two right-hand-side entries, keeping their coefficient rows fixed.",
+            "Divide a row by its first entry even when that entry is zero."
+          ]
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-06",
+          "kind": "vector",
+          "prompt": "Back substitute in $2x-y+z=5$, $3y+2z=12$, and $4z=8$. Enter $[x,y,z]$ as exact numbers or fractions.",
+          "answer": [2.8333333333333335, 2.6666666666666665, 2],
+          "concept": "fractional back substitution",
+          "hints": [
+            "Start with the last equation to find z.",
+            "Use that value in the second equation before solving the first."
+          ],
+          "solution": "The last equation gives $z=2$. The second gives $3y=8$, hence $y=8/3$. Finally $2x=5+y-z=17/3$, so $x=17/6$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-07",
+          "kind": "number",
+          "prompt": "An augmented system has rows $(1,2,3)$ and $(2,4,t)$, where the last column is the right-hand side. For which t is the system consistent?",
+          "answer": 6,
+          "concept": "a zero coefficient row after elimination",
+          "hints": [
+            "Subtract twice the first row from the second.",
+            "An equation with all zero coefficients is consistent only if its right-hand side is zero."
+          ],
+          "solution": "The second row becomes $(0,0,t-6)$. Consistency requires the equation $0=t-6$, giving $t=6$. At that value the second equation is redundant.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-08",
+          "kind": "proof",
+          "prompt": "Let $i\\ne j$. Order the argument that replacing the whole augmented row $R_j$ by $R_j+cR_i$ preserves the solution set.",
+          "answer": [1, 2, 3, 4],
+          "concept": "two-way preservation by row replacement",
+          "hints": [
+            "One direction uses linear combination of satisfied equations.",
+            "The converse recovers the old row by the inverse replacement."
+          ],
+          "solution": "An old solution satisfies the unmodified equations and the combination (1 then 2). A new solution satisfies the old equations after the inverse replacement (3). Those two inclusions establish equality (4); the converse can be proved before the forward direction.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Take an old solution; it satisfies both original rows i and j and every other equation.",
+            "Therefore it satisfies row j plus c times row i, as well as every unchanged row.",
+            "Conversely, a new solution satisfies the old row j by subtracting c times the unchanged row i from the new row j.",
+            "The old and new solution sets contain one another, so they are equal."
+          ],
+          "proof_dependencies": [
+            [1, 2],
+            [2, 4],
+            [3, 4]
+          ],
+          "proof_rationales": {
+            "1": "The forward implication begins with an arbitrary vector satisfying all equations of the old augmented system.",
+            "2": "A linear combination of two satisfied equations remains satisfied, and the other equations were not modified.",
+            "3": "The inverse row replacement recovers every old equation from the new system, establishing the reverse implication independently.",
+            "4": "Equality of solution sets requires both implications, rather than only preservation of old solutions."
+          }
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-09",
+          "kind": "vector",
+          "prompt": "Solve the system $x-y+2z=-3$, $2x+y+z=3$, and $3x+4z=-1$. Enter $[x,y,z]$.",
+          "answer": [1, 2, -1],
+          "concept": "three-equation elimination with sign changes",
+          "hints": [
+            "Eliminate x from the second and third equations using the first.",
+            "Solve the resulting two equations in y and z, then recover x."
+          ],
+          "solution": "The second equation minus twice the first gives $3y-3z=9$. The third minus three times the first gives $3y-2z=8$. Subtracting yields $z=-1$, then $y=2$ and $x=1$.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "gaussian-and-gauss-jordan-elimination-10",
+          "kind": "matrix",
+          "prompt": "Find the reduced row-echelon form of the augmented matrix $\\begin{pmatrix}1&1&1&3\\\\2&2&3&8\\end{pmatrix}$. Enter both rows and all four columns.",
+          "answer": [
+            [1, 1, 0, 1],
+            [0, 0, 1, 2]
+          ],
+          "concept": "Gauss–Jordan clearing above a pivot",
+          "hints": [
+            "First use $R_2\\leftarrow R_2-2R_1$.",
+            "The new second row has a pivot in column 3; clear the entry above it."
+          ],
+          "solution": "The first replacement gives rows $(1,1,1,3)$ and $(0,0,1,2)$. Subtracting row 2 from row 1 gives $(1,1,0,1)$, completing RREF.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        }
+      ]
+    },
+    {
+      "topic_slug": "row-echelon-and-reduced-row-echelon-form",
+      "title": "Row-echelon and reduced row-echelon form",
+      "summary": "Recognize the two echelon standards, compute a canonical reduced form, and keep coefficient pivots distinct from an augmented right-hand-side pivot.",
+      "objectives": [
+        "Check the staircase, zero-row and unit-pivot conditions precisely.",
+        "Compute RREF while allowing rectangular or rank-deficient matrices.",
+        "Use elementary-operation reversibility to relate matrices with a common reduced form."
+      ],
+      "sections": [
+        {
+          "heading": "Row-echelon form specifies a staircase",
+          "body": "A matrix is in row-echelon form when all zero rows are below the nonzero rows, each nonzero row has a leading nonzero entry, the leading entry moves strictly to the right as the row index increases, and entries below a leading entry are zero. Those leading entries are pivots. They need not equal one in ordinary echelon form. An all-zero matrix meets the conditions with no pivots; a rectangular matrix can have empty columns or trailing free columns."
+        },
+        {
+          "heading": "Reduced form adds unit pivot columns",
+          "body": "Reduced row-echelon form, or RREF, also requires every pivot to equal one and to be the only nonzero entry in its column. Entries in nonpivot columns can still be nonzero. Thus a reduced matrix is not required to be an identity matrix, nor to have a pivot in every column. Scale nonzero pivots and clear above them to turn an echelon matrix into reduced form; retain zero rows at the bottom."
+        },
+        {
+          "heading": "REF is not unique; RREF is canonical",
+          "body": "Different valid elimination choices may produce different echelon matrices from the same original matrix. Row scaling alone already changes many echelon forms. The reduced row-echelon form is unique for a fixed matrix. In particular, two matrices of the same shape that reduce to the same RREF are row-equivalent: reverse one sequence of elementary operations and compose it with the other. The canonical form describes row equations; it does not assert that the original matrices had identical entries."
+        },
+        {
+          "heading": "An augmented pivot is not a coefficient pivot",
+          "body": "When the final column is a right-hand side, a row such as $(0,0,1)$ for two unknowns represents $0=1$. The final-column pivot can be perfectly valid as a matrix pivot while proving that the represented system has no solution. Count variable pivots only among coefficient columns. Distinguishing the coefficient matrix from its augmented matrix prevents the false conclusion that every matrix with two pivots determines two unknowns uniquely."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Reduce $\\begin{pmatrix}1&2&1\\\\0&2&4\\\\0&0&0\\end{pmatrix}$ to RREF and state why it is not initially reduced.",
+          "steps": [
+            "The matrix already has a staircase and a bottom zero row, so it is in REF.",
+            "The second pivot is 2 rather than 1. Divide its row by 2 to get $(0,1,2)$.",
+            "The pivot column also has a 2 above the second pivot. Subtract twice the new second row from the first.",
+            "The first row becomes $(1,0,-3)$; the zero row stays at the bottom."
+          ],
+          "result": "The RREF is $\\begin{pmatrix}1&0&-3\\\\0&1&2\\\\0&0&0\\end{pmatrix}$. Normalized pivots alone would not have been sufficient without clearing above them."
+        },
+        {
+          "prompt": "The matrices $\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}$ and $\\begin{pmatrix}2&2\\\\0&1\\end{pmatrix}$ are both in REF. Reduce each and compare.",
+          "steps": [
+            "For the first, divide the second row by 2 and then subtract that row from the first.",
+            "This produces the identity $I_2$.",
+            "For the second, divide its first row by 2 and subtract the second row from it.",
+            "That also produces $I_2$. The two initial echelon matrices are different despite having the same canonical reduced form."
+          ],
+          "result": "Both reduce to $I_2$ and are row-equivalent. Ordinary row-echelon form is not a unique representative."
+        }
+      ],
+      "questions": [
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-01",
+          "kind": "choice",
+          "prompt": "Which matrix is in row-echelon form but not in reduced row-echelon form?",
+          "answer": "$\\begin{pmatrix}1&2&0\\\\0&2&1\\\\0&0&0\\end{pmatrix}$",
+          "concept": "recognizing REF versus RREF",
+          "hints": [
+            "A staircase does not require pivots to be one.",
+            "Check both the value of each pivot and the entries above it."
+          ],
+          "solution": "The selected matrix has its pivots in columns 1 and 2 and its zero row at the bottom, so it is in REF. Its second pivot is 2 and has a nonzero entry above it, so it is not reduced.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "$\\begin{pmatrix}1&2&0\\\\0&2&1\\\\0&0&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&0&3\\\\0&1&-1\\\\0&0&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}0&0&0\\\\1&0&2\\\\0&1&3\\end{pmatrix}$",
+            "$\\begin{pmatrix}0&1&2\\\\1&0&3\\\\0&0&0\\end{pmatrix}$"
+          ]
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-02",
+          "kind": "number",
+          "prompt": "A leading row is (0, -4, 8, -12). By which scalar must the whole row be multiplied to make its leading entry one?",
+          "answer": -0.25,
+          "concept": "normalizing a negative pivot",
+          "hints": [
+            "The leading entry is -4, not the first displayed zero.",
+            "Use the reciprocal of the nonzero leading entry."
+          ],
+          "solution": "The scalar is $-1/4$, since $(-1/4)(-4)=1$. It must multiply every entry in the row.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-03",
+          "kind": "matrix",
+          "prompt": "Compute the RREF of $\\begin{pmatrix}1&2&3\\\\2&4&7\\end{pmatrix}$. Enter its two rows and three columns.",
+          "answer": [
+            [1, 2, 0],
+            [0, 0, 1]
+          ],
+          "concept": "rectangular reduced form",
+          "hints": [
+            "Subtract twice the first row from the second.",
+            "The second pivot is in column 3; clear its entry in the first row."
+          ],
+          "solution": "The second row becomes $(0,0,1)$. Subtracting three times this row from the first yields $(1,2,0)$. Therefore the RREF is the displayed two-row matrix, not an identity of width three.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-04",
+          "kind": "choice",
+          "prompt": "Which additional conditions turn a matrix already in REF into a matrix in RREF?",
+          "answer": "Every pivot equals one and is the only nonzero entry in its column.",
+          "concept": "the defining reduced conditions",
+          "hints": [
+            "The staircase conditions are already assumed.",
+            "Reduced form constrains pivot values and entries above pivots."
+          ],
+          "solution": "A reduced form requires unit pivots and zeros everywhere else in each pivot column. It may still have nonpivot columns and zero rows.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Every pivot equals one and is the only nonzero entry in its column.",
+            "Every column contains a pivot.",
+            "The matrix is square and has no zero rows.",
+            "Only the entries below each pivot are zero."
+          ]
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-05",
+          "kind": "vector",
+          "prompt": "The matrix $\\begin{pmatrix}0&1&3&0&-1\\\\0&0&0&1&2\\\\0&0&0&0&0\\end{pmatrix}$ is in RREF. List its pivot-column indices in increasing order, using indices starting at 1.",
+          "answer": [2, 4],
+          "concept": "locating pivots in skipped columns",
+          "hints": [
+            "Find the first nonzero entry in each nonzero row.",
+            "A zero first column does not shift the stated column numbering."
+          ],
+          "solution": "The first row begins in column 2 and the second in column 4. Those are the two pivot columns, giving $[2,4]$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-06",
+          "kind": "number",
+          "prompt": "How many pivots are in the echelon matrix $\\begin{pmatrix}1&2&0&3\\\\0&0&1&4\\\\0&0&0&0\\end{pmatrix}$?",
+          "answer": 2,
+          "concept": "pivots versus matrix dimensions",
+          "hints": [
+            "Each nonzero echelon row has one leading pivot.",
+            "The bottom zero row contributes none."
+          ],
+          "solution": "There are two nonzero rows, each with a leading entry. Thus there are two pivots; the zero row and nonpivot columns add no pivots.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-07",
+          "kind": "choice",
+          "prompt": "Two different sequences of valid row operations reduce the same matrix completely to RREF. What must be true?",
+          "answer": "The final reduced matrices are identical.",
+          "concept": "uniqueness of the canonical reduced form",
+          "hints": [
+            "Complete reduction is stronger than stopping at any echelon form.",
+            "RREF is unique for a fixed starting matrix."
+          ],
+          "solution": "Different elimination paths may create different intermediate matrices or REF matrices, but their completed RREF matrices coincide. Their operation sequences need not be identical.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The final reduced matrices are identical.",
+            "The operation sequences must have used the same pivots in the same row order.",
+            "Every intermediate matrix must have been identical.",
+            "The starting matrix must have been invertible."
+          ]
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-08",
+          "kind": "choice",
+          "prompt": "An augmented matrix for two unknowns is $\\begin{pmatrix}1&2&5\\\\0&0&1\\end{pmatrix}$. What does its second row imply?",
+          "answer": "The system is inconsistent because it asserts 0 = 1.",
+          "concept": "interpreting an augmented-column pivot",
+          "hints": [
+            "The last column is the right-hand side.",
+            "No variable coefficient remains in the second row."
+          ],
+          "solution": "The second row represents $0x+0y=1$, which no vector can satisfy. It is a valid pivot row of the augmented matrix but not a pivot equation for an unknown.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The system is inconsistent because it asserts 0 = 1.",
+            "There is a unique solution because there are two pivots.",
+            "The second variable equals 1.",
+            "The system is homogeneous."
+          ]
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-09",
+          "kind": "matrix",
+          "prompt": "Find the RREF of $\\begin{pmatrix}1&2&0&1\\\\2&4&1&3\\\\3&6&1&4\\end{pmatrix}$. Treat all four columns as matrix columns.",
+          "answer": [
+            [1, 2, 0, 1],
+            [0, 0, 1, 1],
+            [0, 0, 0, 0]
+          ],
+          "concept": "dependent rows in a rectangular reduction",
+          "hints": [
+            "Subtract twice and three times the first row from rows 2 and 3.",
+            "The two resulting lower rows are equal; eliminate one of them."
+          ],
+          "solution": "The lower rows both become $(0,0,1,1)$. Subtracting one from the other creates a bottom zero row. The remaining pivot columns are already unit columns, giving the stated RREF.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "row-echelon-and-reduced-row-echelon-form-10",
+          "kind": "proof",
+          "prompt": "Matrices A and B have the same dimensions and both reduce by elementary row operations to the same matrix R. Order an argument that A and B are row-equivalent.",
+          "answer": [1, 2, 3, 4],
+          "concept": "composing reversible reduction paths",
+          "hints": [
+            "A sequence of elementary row operations can be reversed.",
+            "Join a path from A to R with a path from R to B."
+          ],
+          "solution": "First retain the given A-to-R and B-to-R reduction paths. Reverse the second path, then compose A-to-R-to-B. The first path and reversal of the second can be developed in either order.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "The given row operations provide a path from A to R.",
+            "The given row operations provide a path from B to R.",
+            "Invert the operations in the B-to-R path in reverse order to obtain a path from R to B.",
+            "Compose the A-to-R path with the R-to-B path; every step is elementary, so A and B are row-equivalent."
+          ],
+          "proof_dependencies": [
+            [2, 3],
+            [1, 4],
+            [3, 4]
+          ],
+          "proof_rationales": {
+            "1": "The first of the given reduction sequences supplies the forward half of the path that will transform A into B.",
+            "2": "The second given reduction sequence must be available before its elementary operations can be inverted.",
+            "3": "Each elementary row operation is reversible, and reversing their order undoes the whole reduction from B.",
+            "4": "The composed sequence consists entirely of elementary row operations and transforms A into B, which is the definition of row equivalence."
+          }
+        }
+      ]
+    },
+    {
+      "topic_slug": "pivot-and-free-variables",
+      "title": "Pivot and free variables",
+      "summary": "Read the pivot structure of a consistent system and give a complete, nonredundant parameterization using its free coordinates.",
+      "objectives": [
+        "Identify variable pivots and choose independent free coordinates.",
+        "Compute a particular solution and the associated homogeneous special directions.",
+        "Test whether a proposed parameterization contains every solution rather than only some valid solutions."
+      ],
+      "sections": [
+        {
+          "heading": "A coefficient pivot determines one variable",
+          "body": "In a reduced augmented system, the pivot variable in each nonzero coefficient row is expressed in terms of the nonpivot variables and the right-hand side. Variable columns with no pivot are free columns. For a consistent system with n unknowns and r coefficient pivots, there are $n-r$ free variables. A pivot in the augmented column instead indicates inconsistency; free-coordinate counting must not be used to manufacture solutions to such a system."
+        },
+        {
+          "heading": "Choose the free variables before solving the pivot equations",
+          "body": "Assign an independent real parameter to each free variable, then solve every pivot equation for its pivot variable. For example $x_1+2x_2-x_4=3$ and $x_3+4x_4=2$ have free coordinates $x_2=s$ and $x_4=t$, giving $x=(3-2s+t,s,2-4t,t)$. Every pair $(s,t)$ produces a solution, and every solution has a unique such pair because its second and fourth coordinates recover the parameters directly."
+        },
+        {
+          "heading": "Special directions isolate the free coordinates",
+          "body": "For the associated homogeneous system, set one free coordinate to one and every other free coordinate to zero; solve the pivot equations to obtain a special solution. Do this for each free column. Their free-coordinate patterns are the standard unit vectors, so the special solutions are linearly independent. Any homogeneous solution is their linear combination, with coefficients equal to its free coordinates. This proves completeness rather than only displaying several examples."
+        },
+        {
+          "heading": "Separate the offset from the homogeneous freedom",
+          "body": "In a consistent nonhomogeneous system, choosing all free coordinates zero gives one particular solution $x_p$. The full solution set is $x_p$ plus every linear combination of the homogeneous special directions. A parameterization that fixes a genuinely free coordinate may contain only a proper subset of the solutions. Verify both that every generated vector satisfies the equations and that every solution can be generated."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "An augmented RREF has equations $x_1+2x_2-x_4=3$ and $x_3+4x_4=2$. Parameterize every solution.",
+          "steps": [
+            "Columns 1 and 3 are pivot columns, so choose $x_2=s$ and $x_4=t$.",
+            "The pivot equations give $x_1=3-2s+t$ and $x_3=2-4t$.",
+            "Separate the offset and directions: $x=(3,0,2,0)+s(-2,1,0,0)+t(1,0,-4,1)$.",
+            "Every real s,t satisfies the two equations, and the free coordinates of any solution are exactly its unique s,t."
+          ],
+          "result": "The solution set has two independent real parameters. Both generation and completeness have been checked."
+        },
+        {
+          "prompt": "Find the special homogeneous solutions to $x_1-x_2+2x_3=0$ using the free coordinates in column order.",
+          "steps": [
+            "The pivot is in column 1; columns 2 and 3 are free.",
+            "Set $(x_2,x_3)=(1,0)$ to obtain $x_1=1$, giving $(1,1,0)$.",
+            "Set $(x_2,x_3)=(0,1)$ to obtain $x_1=-2$, giving $(-2,0,1)$.",
+            "For arbitrary $(x_2,x_3)=(s,t)$, the entire solution is $s(1,1,0)+t(-2,0,1)$."
+          ],
+          "result": "The two special directions generate every solution and are independent because their last two coordinate patterns are (1,0) and (0,1)."
+        }
+      ],
+      "questions": [
+        {
+          "id": "pivot-and-free-variables-01",
+          "kind": "number",
+          "prompt": "A consistent real system has five unknowns and three coefficient pivots. How many variables are free?",
+          "answer": 2,
+          "concept": "free-coordinate count",
+          "hints": [
+            "Only pivots in coefficient columns determine unknowns.",
+            "Subtract the number of determined variables from the total unknown count."
+          ],
+          "solution": "There are $5-3=2$ nonpivot variable columns, hence two free variables. Consistency rules out a contradictory augmented row.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "pivot-and-free-variables-02",
+          "kind": "vector",
+          "prompt": "A reduced system is $x_1+3x_2-2x_4=5$, $x_3+4x_4=-1$. If its free variables are $x_2=2$ and $x_4=-1$, enter $[x_1,x_2,x_3,x_4]$.",
+          "answer": [-3, 2, 3, -1],
+          "concept": "recovering pivot coordinates",
+          "hints": [
+            "Use the chosen free values in both pivot equations.",
+            "Keep the coordinates in the original variable order."
+          ],
+          "solution": "The first equation gives $x_1=5-3(2)+2(-1)=-3$. The second gives $x_3=-1-4(-1)=3$, so the vector is $[-3,2,3,-1]$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "pivot-and-free-variables-03",
+          "kind": "vector",
+          "prompt": "For the homogeneous equation $x_1-2x_2+3x_3=0$, set the free coordinates $x_2=1$ and $x_3=0$. Enter the resulting special solution.",
+          "answer": [2, 1, 0],
+          "concept": "one homogeneous special direction",
+          "hints": [
+            "The first variable is the pivot variable.",
+            "Solve its equation after fixing the two free coordinates."
+          ],
+          "solution": "The equation becomes $x_1-2=0$, so the special solution is $[2,1,0]$. Its second free coordinate is zero as required.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "pivot-and-free-variables-04",
+          "kind": "matrix",
+          "prompt": "The homogeneous reduced system has coefficient matrix $\\begin{pmatrix}1&2&0&-1\\\\0&0&1&3\\end{pmatrix}$. Find the two special solutions by setting each free coordinate to one in turn and the other to zero. Return them as rows, first for free column 2 and then for free column 4.",
+          "answer": [
+            [-2, 1, 0, 0],
+            [1, 0, -3, 1]
+          ],
+          "concept": "a canonical list of special directions",
+          "hints": [
+            "The free variables are x2 and x4.",
+            "Solve x1 and x3 from the pivot rows for each specified free-coordinate pattern."
+          ],
+          "solution": "The pivot equations are $x_1=-2x_2+x_4$ and $x_3=-3x_4$. Free pattern $(1,0)$ gives $(-2,1,0,0)$; pattern $(0,1)$ gives $(1,0,-3,1)$. The requested row order fixes the otherwise flexible presentation.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "pivot-and-free-variables-05",
+          "kind": "choice",
+          "prompt": "A consistent system over the real numbers has three unknowns and two coefficient pivots. How many solutions does it have?",
+          "answer": "Infinitely many, with one free real parameter.",
+          "concept": "free parameters and cardinality",
+          "hints": [
+            "The nonpivot coordinate can be assigned any real value.",
+            "Different free-coordinate values give different solution vectors."
+          ],
+          "solution": "There is one free variable because $3-2=1$. Each real choice produces a distinct solution, so the solution set is infinite rather than containing exactly one or exactly two points.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Infinitely many, with one free real parameter.",
+            "Exactly two solutions, one for each pivot.",
+            "Exactly one solution because the system is consistent.",
+            "No solutions because one variable has no pivot."
+          ]
+        },
+        {
+          "id": "pivot-and-free-variables-06",
+          "kind": "choice",
+          "prompt": "A proposed description of the solutions to $x+y+z=0$ is $(x,y,z)=(t,-t,0)$ for real t. What is the precise defect?",
+          "answer": "Every generated vector is valid, but solutions with nonzero z are missing.",
+          "concept": "valid versus complete parameterization",
+          "hints": [
+            "Substitute the proposed vectors into the equation first.",
+            "Then test whether an arbitrary allowed third coordinate is represented."
+          ],
+          "solution": "The proposed vectors do satisfy the equation, but for example $(1,0,-1)$ also satisfies it and cannot be produced because its third coordinate is nonzero. A full description needs two independent free coordinates.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Every generated vector is valid, but solutions with nonzero z are missing.",
+            "No generated vector satisfies the equation.",
+            "The description is complete because t ranges over every real number.",
+            "The description fails only because t is not restricted to integers."
+          ]
+        },
+        {
+          "id": "pivot-and-free-variables-07",
+          "kind": "proof",
+          "prompt": "For a homogeneous RREF with k free columns, let $v_j$ be the special solution whose free-coordinate pattern is the j-th unit vector. Order a proof that the $v_j$ are linearly independent.",
+          "answer": [1, 2, 3, 4],
+          "concept": "independence from the free-coordinate patterns",
+          "hints": [
+            "Start with an assumed linear relation equal to zero.",
+            "Read that equality at each of its free coordinates."
+          ],
+          "solution": "In an assumed zero combination, the free coordinate corresponding to $v_i$ is exactly its coefficient $c_i$. That coordinate must be zero for every i, forcing all coefficients to vanish and establishing independence.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Assume $\\sum_{j=1}^k c_jv_j=0$.",
+            "In this equality, the free coordinate corresponding to $v_i$ on the left is $c_i$.",
+            "Every coordinate on the right is zero, so $c_i=0$ for every i.",
+            "Thus the only zero combination has all coefficients zero, and the special solutions are independent."
+          ],
+          "proof_dependencies": [
+            [1, 2],
+            [2, 3],
+            [3, 4]
+          ],
+          "proof_rationales": {
+            "1": "Independence is tested by taking an arbitrary linear combination of the proposed directions and assuming that it equals zero.",
+            "2": "Each special solution has a unit pattern in the free coordinates, so the assumed combination exposes one coefficient at each free position.",
+            "3": "The assumed equality with the zero vector forces every exposed coefficient in those positions to vanish.",
+            "4": "The definition of linear independence is satisfied once every coefficient in the arbitrary zero relation has been shown to be zero."
+          }
+        },
+        {
+          "id": "pivot-and-free-variables-08",
+          "kind": "vector",
+          "prompt": "A full solution parameterization is $x(s,t)=(1-s+2t,s,3+t,t)$. Holding s fixed, what vector is added when t increases by one?",
+          "answer": [2, 0, 1, 1],
+          "concept": "a homogeneous direction of an affine solution set",
+          "hints": [
+            "Subtract x(s,t) from x(s,t+1).",
+            "The result is independent of both parameter values."
+          ],
+          "solution": "The four coordinate changes are $2,0,1,1$, respectively. This direction lies in the associated homogeneous solution set because it is the difference of two solutions of the same nonhomogeneous system.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "pivot-and-free-variables-09",
+          "kind": "vector",
+          "prompt": "The system is $x_1+x_2+x_3=2$, $x_2+2x_3+x_4=3$. Use the free coordinates $x_3=x_4=0$ and enter the resulting particular solution.",
+          "answer": [-1, 3, 0, 0],
+          "concept": "a specified particular solution",
+          "hints": [
+            "With both free coordinates zero, solve the second equation for x2.",
+            "Then recover x1 from the first equation."
+          ],
+          "solution": "The second equation gives $x_2=3$, and the first gives $x_1=2-3=-1$. Thus the specified particular solution is $[-1,3,0,0]$.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "pivot-and-free-variables-10",
+          "kind": "choice",
+          "prompt": "Which parameterization gives every solution of $x_1+2x_2-x_3=4$, with s and t independently ranging over the real numbers?",
+          "answer": "$(4-2s+t,s,t)$",
+          "concept": "complete two-parameter representation",
+          "hints": [
+            "Choose x2=s and x3=t.",
+            "Solve for x1 and make sure neither free coordinate is fixed."
+          ],
+          "solution": "The equation determines $x_1=4-2s+t$ while the other two coordinates are free. One distractor has the wrong sign, one fixes a free coordinate, and one omits the nonhomogeneous offset.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "$(4-2s+t,s,t)$",
+            "$(4+2s+t,s,t)$",
+            "$(4-2s,s,0)$",
+            "$(-2s+t,s,t)$"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "homogeneous-and-nonhomogeneous-systems",
+      "title": "Homogeneous and nonhomogeneous systems",
+      "summary": "Separate the linear space of homogeneous directions from a nonhomogeneous offset, and prove the complete translated solution-set description.",
+      "objectives": [
+        "Use the zero vector and nullspace to reason about a homogeneous system.",
+        "Describe a consistent nonhomogeneous solution set as one particular solution plus homogeneous directions.",
+        "Distinguish existence from uniqueness and test parameter values that create nontrivial homogeneous solutions."
+      ],
+      "sections": [
+        {
+          "heading": "Homogeneous systems always have a solution",
+          "body": "A homogeneous system has right-hand side zero: $Ax=0$. The zero vector is always a solution, and sums and scalar multiples of solutions remain solutions because A is linear. Its solution set is called the nullspace of A. A nontrivial solution means a nonzero vector, not merely a solution that required elimination to compute. Nontrivial solutions occur precisely when there is at least one free variable."
+        },
+        {
+          "heading": "A nonhomogeneous system may be empty or translated",
+          "body": "For $Ax=b$ with nonzero b, the zero vector is not a solution and the solution set is generally not closed under addition. If no solution exists, the set is empty. If one particular solution $x_p$ exists, every solution has the form $x_p+v$ with $Av=0$. The differences of solutions belong to the nullspace even when the solutions themselves do not. The particular solution is an offset, not an extra free direction."
+        },
+        {
+          "heading": "The translation formula needs both inclusions",
+          "body": "If $Ax=b$ and $Ax_p=b$, linearity gives $A(x-x_p)=0$, so every solution is a translate of a homogeneous vector. Conversely, if $Av=0$, then $A(x_p+v)=b$, so every such translate really is a solution. Both arguments are needed to establish the full set $x_p+\\ker A$. Simply displaying a particular solution and several null vectors does not establish that a proposed list of directions spans all homogeneous solutions."
+        },
+        {
+          "heading": "Uniqueness and consistency are separate questions",
+          "body": "A consistent system is unique exactly when the nullspace is trivial. If the nullspace is nontrivial, adding different multiples of a nonzero null vector creates infinitely many real solutions. A trivial nullspace guarantees at most one solution for each right-hand side; it does not guarantee a solution for every right-hand side of a rectangular matrix. Elimination must first check consistency, then count the free variables."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Compare the systems $x_1-x_2+x_3=4$, $2x_1-2x_2+2x_3=8$ and the system obtained by replacing the final right-hand side 8 with 9.",
+          "steps": [
+            "For the first system, the second equation is exactly twice the first, so it adds no constraint.",
+            "Choose $x_2=s$ and $x_3=t$ to obtain $x_1=4+s-t$.",
+            "Thus every solution is $(4,0,0)+s(1,1,0)+t(-1,0,1)$.",
+            "With right-hand side 9 instead, subtracting twice the first equation gives $0=1$. The modified system has no solution."
+          ],
+          "result": "The first solution set is an affine plane; the second is empty. The same coefficient matrix can admit some right-hand sides and reject others."
+        },
+        {
+          "prompt": "Let $A=\\begin{pmatrix}1&1\\\\0&0\\end{pmatrix}$ and $b=(2,0)$. Compare the sum and difference of the solutions $u=(2,0)$ and $v=(1,1)$.",
+          "steps": [
+            "Both satisfy $Ax=b$ because their two coordinates add to 2.",
+            "Their sum is $(3,1)$, and multiplying by A gives $(4,0)=2b$, not b.",
+            "Their difference is $(1,-1)$, which A maps to zero.",
+            "The full solution set is $(2,0)+t(-1,1)$; the direction is homogeneous while the offset is not."
+          ],
+          "result": "The difference of two solutions is homogeneous. Their sum need not be another nonhomogeneous solution."
+        }
+      ],
+      "questions": [
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-01",
+          "kind": "choice",
+          "prompt": "Which assertion holds for every homogeneous real linear system Ax = 0?",
+          "answer": "It is consistent because x = 0 is a solution.",
+          "concept": "the zero solution",
+          "hints": [
+            "Multiplying any matrix by the zero vector gives zero.",
+            "Do not assume that this is the only solution."
+          ],
+          "solution": "The zero vector always satisfies the homogeneous equations. Additional nonzero solutions may exist when there are free variables, so homogeneity alone does not imply uniqueness.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "It is consistent because x = 0 is a solution.",
+            "It has exactly one solution.",
+            "It has no solution whenever A is rectangular.",
+            "Every vector is a solution."
+          ]
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-02",
+          "kind": "vector",
+          "prompt": "Find the homogeneous solution to $x+2y=0$ with the free coordinate fixed as $y=1$. Enter $[x,y]$.",
+          "answer": [-2, 1],
+          "concept": "nonzero homogeneous solution",
+          "hints": [
+            "Use the specified nonzero free coordinate.",
+            "Solve the remaining pivot equation."
+          ],
+          "solution": "With $y=1$, the equation gives $x=-2$. The vector $[-2,1]$ is a nonzero null vector, not an arbitrary particular solution.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-03",
+          "kind": "vector",
+          "prompt": "For $A=\\begin{pmatrix}1&2&0\\\\0&0&1\\end{pmatrix}$ and $b=(5,-1)$, a particular solution is $x_p=(1,2,-1)$ and a null vector is $v=(2,-1,0)$. Enter the solution $x_p+3v$.",
+          "answer": [7, -1, -1],
+          "concept": "adding a null direction to a particular solution",
+          "hints": [
+            "Adding a multiple of v does not change the image because Av=0.",
+            "Compute the translated vector in the original coordinate order."
+          ],
+          "solution": "The translated vector is $(1,2,-1)+3(2,-1,0)=(7,-1,-1)$. Its image is $(7+2(-1),-1)=(5,-1)=b$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-04",
+          "kind": "choice",
+          "prompt": "Assume $Ax=b$ and $Ay=b$ for a nonzero vector b. Which expression is guaranteed to solve the homogeneous equation $Az=0$?",
+          "answer": "$x-y$",
+          "concept": "differences of nonhomogeneous solutions",
+          "hints": [
+            "Linearity preserves both addition and subtraction.",
+            "Subtract the equal images b and b."
+          ],
+          "solution": "Linearity gives $A(x-y)=Ax-Ay=b-b=0$. In contrast, the sum has image $2b$ and the individual solution has image b, both nonzero under the stated assumption.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": ["$x-y$", "$x+y$", "$2x$", "$x$"]
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-05",
+          "kind": "choice",
+          "prompt": "The only solution of Ax = 0 is zero. What is guaranteed about Ax = b for an arbitrary right-hand side b of the correct dimension?",
+          "answer": "It has at most one solution; it may still be inconsistent.",
+          "concept": "uniqueness without an existence guarantee",
+          "hints": [
+            "Two solutions would have a homogeneous difference.",
+            "A trivial nullspace rules out two different solutions but does not create a solution."
+          ],
+          "solution": "If x and y both solved Ax=b, their difference would be a null vector and hence zero, forcing x=y. A rectangular matrix may still fail to reach some right-hand sides.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It has at most one solution; it may still be inconsistent.",
+            "It has exactly one solution for every b.",
+            "It has infinitely many solutions for every b.",
+            "It has a solution only when b is zero."
+          ]
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-06",
+          "kind": "vector",
+          "prompt": "Solve the homogeneous equations $x_1-2x_2+x_3=0$ and $x_2+3x_3=0$ with the free coordinate fixed as $x_3=2$.",
+          "answer": [-14, -6, 2],
+          "concept": "a specified homogeneous parameter value",
+          "hints": [
+            "Use the second equation before the first.",
+            "The first equation gives x1=2x2-x3."
+          ],
+          "solution": "The second equation gives $x_2=-6$. Then $x_1=2(-6)-2=-14$, so the vector is $[-14,-6,2]$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-07",
+          "kind": "proof",
+          "prompt": "Assume $Ax_p=b$. Order a proof that the complete solution set of $Ax=b$ is $x_p+\\ker A$.",
+          "answer": [1, 3, 2, 4],
+          "concept": "the affine solution-set theorem",
+          "hints": [
+            "Prove both inclusions of sets.",
+            "For an arbitrary solution, subtract xp; for a null vector, add it to xp."
+          ],
+          "solution": "An arbitrary solution x has $A(x-x_p)=0$ (1), so it belongs to $x_p+\\ker A$ (3). Conversely every translated null vector solves the system (2). Combining those two inclusions proves the set equality (4).",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For any solution x, $A(x-x_p)=b-b=0$.",
+            "Conversely, if $v\\in\\ker A$, then $A(x_p+v)=b+0=b$.",
+            "Thus every solution x can be written $x_p+(x-x_p)$ with $x-x_p\\in\\ker A$.",
+            "The two inclusions show that the solution set is exactly $x_p+\\ker A$."
+          ],
+          "proof_dependencies": [
+            [1, 3],
+            [2, 4],
+            [3, 4]
+          ],
+          "proof_rationales": {
+            "1": "Subtracting two vectors with the same image produces a vector in the nullspace by linearity.",
+            "2": "The reverse inclusion is established by checking that any allowed translated null vector has image b.",
+            "3": "The null-vector difference from the preceding step writes an arbitrary solution in the proposed translated form.",
+            "4": "The claimed equality of sets follows only after both the containment of arbitrary solutions and validity of arbitrary translates have been proved."
+          }
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-08",
+          "kind": "number",
+          "prompt": "For which real k does the homogeneous system $x+ky=0$, $2x+2y=0$ have a nonzero solution?",
+          "answer": 1,
+          "concept": "a parameter creating a nontrivial nullspace",
+          "hints": [
+            "Subtract twice the first equation from the second.",
+            "A nonzero solution is possible only when y is not forced to zero."
+          ],
+          "solution": "Elimination gives $(2-2k)y=0$. If $k\\ne1$, y and then x are zero. If $k=1$, the vector $(-1,1)$ is nonzero and solves both equations. Thus k=1 is the unique value.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-09",
+          "kind": "vector",
+          "prompt": "Find a solution to $x_1+x_2+x_3=4$, $2x_1+x_2=3$ with the free coordinate specified as $x_3=1$. Enter all three coordinates.",
+          "answer": [0, 3, 1],
+          "concept": "a nonzero particular free-coordinate choice",
+          "hints": [
+            "Substitute the specified third coordinate into the first equation.",
+            "Compare the resulting two equations in x1 and x2."
+          ],
+          "solution": "The first equation becomes $x_1+x_2=3$. Subtracting it from $2x_1+x_2=3$ gives $x_1=0$, then $x_2=3$. The requested solution is $[0,3,1]$.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "homogeneous-and-nonhomogeneous-systems-10",
+          "kind": "choice",
+          "prompt": "A real 2-by-3 coefficient matrix has a pivot in each of its two rows. Which describes the solution sets $Ax=b$ as b ranges over $\\mathbb R^2$?",
+          "answer": "For every b, the solutions form an affine line with one free parameter.",
+          "concept": "existence and homogeneous freedom together",
+          "hints": [
+            "Rank equal to the number of rows makes every right-hand side consistent.",
+            "Three unknowns and two pivots leave one homogeneous direction."
+          ],
+          "solution": "Full row rank makes Ax=b consistent for every b. Each consistent system has $3-2=1$ free parameter, so its solution set is a line translated by a particular solution, possibly through the origin when b=0.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "For every b, the solutions form an affine line with one free parameter.",
+            "Every b has exactly one solution because the rank is 2.",
+            "Some right-hand sides are inconsistent, while every consistent one has a unique solution.",
+            "Every solution set is a two-dimensional plane."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "rank-and-consistency",
+      "title": "Rank and consistency",
+      "summary": "Compare coefficient and augmented ranks, classify rectangular systems, and track parameter values where a constraint becomes redundant or contradictory.",
+      "objectives": [
+        "Compute rank from pivots rather than from the number of written rows.",
+        "Use the coefficient-versus-augmented rank criterion for consistency.",
+        "Analyze dependent equations, arbitrary right-hand sides and parameter-dependent systems."
+      ],
+      "sections": [
+        {
+          "heading": "Rank counts independent constraints",
+          "body": "The rank of A is the number of pivots in an echelon form of its coefficient matrix. Elementary row operations preserve this count, and RREF exposes it canonically. A zero or dependent row does not add rank merely because an equation was written. For an m-by-n matrix, $0\\le\\operatorname{rank}(A)\\le\\min(m,n)$. Pivots identify independent row constraints and the independent coefficient columns needed to represent attainable right-hand sides."
+        },
+        {
+          "heading": "The augmented column can reveal a contradiction",
+          "body": "The system $Ax=b$ is consistent exactly when $\\operatorname{rank}(A)=\\operatorname{rank}([A\\mid b])$. A new pivot created only by the augmented column represents a zero coefficient row with a nonzero right-hand side. Adding one column can increase rank by at most one. When the ranks agree at r, the consistent real solution set has $n-r$ free parameters; equality with n gives uniqueness, while r less than n gives infinitely many solutions."
+        },
+        {
+          "heading": "Full row rank and full column rank answer different questions",
+          "body": "Rank equal to m, the number of rows, means every right-hand side in $\\mathbb R^m$ is attainable: no zero coefficient row remains to impose a compatibility condition. Rank equal to n, the number of columns, means the nullspace is zero and each consistent system is unique. A tall full-column-rank matrix may reject many right-hand sides, while a wide full-row-rank matrix reaches every right-hand side but has free variables. Only the square full-rank case guarantees both existence for every b and uniqueness."
+        },
+        {
+          "heading": "Parameters can change both rank and consistency",
+          "body": "Carry symbolic right-hand sides through elimination just as carefully as symbolic coefficients. When a parameter makes a pivot coefficient vanish, inspect the entire resulting row. The equation $0=0$ is redundant and may add a free variable; the equation $0=c$ with nonzero c is contradictory. A formula obtained by dividing by the parameter is valid only away from its zero cases. Analyze those exceptional cases directly rather than substituting into an invalid quotient."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $A=\\begin{pmatrix}1&2\\\\2&4\\\\3&6\\end{pmatrix}$, compare right-hand sides $b=(3,6,9)$ and $c=(3,6,10)$.",
+          "steps": [
+            "The second and third coefficient rows are respectively twice and three times the first, so the coefficient rank is one.",
+            "For b, the same relations hold in the right-hand sides. Elimination leaves only $x_1+2x_2=3$ and two zero equations.",
+            "That consistent system has the full line $(x_1,x_2)=(3-2t,t)$.",
+            "For c, subtracting three times the first augmented row from the third produces $0=1$. The augmented rank rises to two and the system is inconsistent."
+          ],
+          "result": "The coefficient rank is one in both cases. The compatibility of the right-hand side, not coefficient rank alone, determines existence."
+        },
+        {
+          "prompt": "Classify $x+y=2$, $2x+ky=4$ for real k, then compare a final right-hand side of 5 instead of 4.",
+          "steps": [
+            "Subtract twice the first equation from the second. With right-hand side 4 this gives $(k-2)y=0$.",
+            "If $k\\ne2$, the solution is $y=0,x=2$. If $k=2$, the new row is $0=0$ and the solution set is $x=2-t,y=t$.",
+            "With final right-hand side 5, elimination gives $(k-2)y=1$.",
+            "For $k\\ne2$ this has the unique solution $y=1/(k-2)$ and $x=2-1/(k-2)$; for $k=2$ it is inconsistent."
+          ],
+          "result": "A vanished pivot does not by itself mean infinitely many solutions: its right-hand side distinguishes redundancy from contradiction."
+        }
+      ],
+      "questions": [
+        {
+          "id": "rank-and-consistency-01",
+          "kind": "number",
+          "prompt": "Find the rank of $\\begin{pmatrix}1&0&2\\\\0&1&-1\\\\2&3&1\\end{pmatrix}$.",
+          "answer": 2,
+          "concept": "rank from an exact row dependence",
+          "hints": [
+            "The first two rows have pivots in different columns.",
+            "Compare the third row with twice the first plus three times the second."
+          ],
+          "solution": "The third row equals $2(1,0,2)+3(0,1,-1)=(2,3,1)$, so it is redundant. The first two rows are independent, giving rank 2.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "rank-and-consistency-02",
+          "kind": "choice",
+          "prompt": "A system in three unknowns has coefficient rank 2 and augmented rank 3. What is its solution classification?",
+          "answer": "No solutions, because the augmented column adds a pivot.",
+          "concept": "rank mismatch and inconsistency",
+          "hints": [
+            "A consistent system requires the two ranks to agree.",
+            "The extra augmented pivot represents a contradiction rather than another determined variable."
+          ],
+          "solution": "The unequal ranks show that a row with zero coefficients has a nonzero right-hand side. Such a contradiction makes the system inconsistent regardless of the number of unknowns.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "No solutions, because the augmented column adds a pivot.",
+            "A unique solution, because the augmented rank equals the number of unknowns.",
+            "Infinitely many solutions with one parameter.",
+            "Infinitely many solutions with three parameters."
+          ]
+        },
+        {
+          "id": "rank-and-consistency-03",
+          "kind": "vector",
+          "prompt": "The system $x+2y=s$, $2x+4y=t$ is consistent exactly when $\\alpha s+\\beta t=0$. Fix the normalization $\\beta=1$ and enter $[\\alpha,\\beta]$.",
+          "answer": [-2, 1],
+          "concept": "a right-hand-side compatibility relation",
+          "hints": [
+            "Eliminate the second coefficient row using the first.",
+            "Apply the same operation to the two right-hand sides."
+          ],
+          "solution": "Subtracting twice the first equation from the second gives $0=t-2s$. Under the required normalization, the coefficients are $[-2,1]$. Fixing beta removes the otherwise arbitrary nonzero scaling.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "rank-and-consistency-04",
+          "kind": "number",
+          "prompt": "For which real k does $x+2y=5$, $3x+ky=15$ have infinitely many solutions?",
+          "answer": 6,
+          "concept": "a parameter causing a redundant equation",
+          "hints": [
+            "Subtract three times the first equation from the second.",
+            "Both the remaining coefficient and right-hand side must vanish."
+          ],
+          "solution": "Elimination gives $(k-6)y=0$. At $k=6$ the second equation is redundant and y is free. At every other value, y=0 and x=5 give a unique solution.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "rank-and-consistency-05",
+          "kind": "choice",
+          "prompt": "A real 4-by-2 coefficient matrix has rank 2. Which assertion about Ax = b is guaranteed?",
+          "answer": "Whenever the system is consistent, its solution is unique.",
+          "concept": "full column rank in an overdetermined system",
+          "hints": [
+            "The rank equals the number of variables, not the number of equations.",
+            "Check what that says about the homogeneous nullspace."
+          ],
+          "solution": "Two pivots determine both variables, leaving a trivial nullspace and hence at most one solution. Rank less than four does not guarantee that every four-dimensional right-hand side is attainable.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Whenever the system is consistent, its solution is unique.",
+            "Every right-hand side has a solution.",
+            "Every consistent right-hand side has two free parameters.",
+            "The system is inconsistent for every nonzero right-hand side."
+          ]
+        },
+        {
+          "id": "rank-and-consistency-06",
+          "kind": "vector",
+          "prompt": "The four equations have coefficient matrix $\\begin{pmatrix}1&0\\\\0&1\\\\2&-1\\\\1&3\\end{pmatrix}$ and right-hand side $(4,-2,b_3,b_4)$. Enter the pair $[b_3,b_4]$ that makes the system consistent.",
+          "answer": [10, -2],
+          "concept": "compatibility of redundant equations",
+          "hints": [
+            "The first two equations determine x1 and x2.",
+            "The remaining right-hand sides must equal the values of their left-hand sides at that determined vector."
+          ],
+          "solution": "The first equations give $(x_1,x_2)=(4,-2)$. Therefore $b_3=2(4)-(-2)=10$ and $b_4=4+3(-2)=-2$. No other pair is compatible.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "rank-and-consistency-07",
+          "kind": "vector",
+          "prompt": "The row-echelon augmented matrix $\\begin{pmatrix}1&2&0&1\\\\0&0&0&1\\end{pmatrix}$ represents a system with three unknowns. Enter $[\\operatorname{rank}(A),\\operatorname{rank}([A\\mid b])]$.",
+          "answer": [1, 2],
+          "concept": "coefficient versus augmented pivot counts",
+          "hints": [
+            "Ignore the last column when computing coefficient rank.",
+            "Then count all pivots when computing the augmented rank."
+          ],
+          "solution": "The coefficient matrix has only its first row nonzero, so its rank is 1. The final-column pivot gives the augmented matrix a second independent row, so its rank is 2.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "rank-and-consistency-08",
+          "kind": "proof",
+          "prompt": "Let $r_i$ denote the rows of A and suppose $\\sum_i\\lambda_i r_i=0$. Order a proof that consistency of $Ax=b$ requires $\\sum_i\\lambda_i b_i=0$.",
+          "answer": [1, 2, 3, 4],
+          "concept": "row dependence imposes data compatibility",
+          "hints": [
+            "Use the solution equations to replace each bi by a row dot product.",
+            "Then apply the given linear relation among the rows."
+          ],
+          "solution": "The given row relation (1) and the equations of any solution (2) imply the weighted right-hand-side sum is the zero row dotted with x (3). Thus the stated relation on b is necessary (4).",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The coefficient rows satisfy $\\sum_i\\lambda_i r_i=0$ by hypothesis.",
+            "For any solution x, each equation gives $r_i\\cdot x=b_i$.",
+            "Therefore $\\sum_i\\lambda_i b_i=(\\sum_i\\lambda_i r_i)\\cdot x=0$.",
+            "Hence every consistent right-hand side must satisfy $\\sum_i\\lambda_i b_i=0$."
+          ],
+          "proof_dependencies": [
+            [1, 3],
+            [2, 3],
+            [3, 4]
+          ],
+          "proof_rationales": {
+            "1": "The specified linear dependence supplies the zero row that will force the weighted sum of right-hand-side entries to vanish.",
+            "2": "An assumed solution links every right-hand-side entry to the corresponding coefficient row dotted with that solution.",
+            "3": "Linearity of the dot product combines the row equations, after which the given row relation makes their weighted sum zero.",
+            "4": "Because the argument applies to any solution, the displayed condition is necessary for the existence of a solution."
+          }
+        },
+        {
+          "id": "rank-and-consistency-09",
+          "kind": "number",
+          "prompt": "For which real t is the system $x+y=3$, $2x+ty=7$ inconsistent?",
+          "answer": 2,
+          "concept": "an exceptional contradictory parameter",
+          "hints": [
+            "Subtract twice the first equation from the second.",
+            "Separate the case where the remaining coefficient is zero before dividing by it."
+          ],
+          "solution": "Elimination produces $(t-2)y=1$. At t=2 this is the contradiction $0=1$. At any other value it gives one y and then one x, so t=2 is the only inconsistent value.",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "rank-and-consistency-10",
+          "kind": "choice",
+          "prompt": "The system is $x_1+x_2=1$, $t x_2+x_3=2$, $x_1+x_2=s$. For arbitrary real s and t, which classification is correct?",
+          "answer": "It is consistent exactly when s = 1, and then has one free parameter for every t.",
+          "concept": "structural rank with two parameters",
+          "hints": [
+            "The first and third left-hand sides are identical.",
+            "The second row is independent of the first for every t because its x3 coefficient is one."
+          ],
+          "solution": "Consistency forces s=1. Under that condition the third equation is redundant, while the first two rows remain independent for every t. Their rank is 2 with three unknowns, so one free parameter remains.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "It is consistent exactly when s = 1, and then has one free parameter for every t.",
+            "It has a unique solution whenever t is nonzero, regardless of s.",
+            "It is consistent only when s = 1 and t = 0.",
+            "It is inconsistent for every t because the coefficient matrix is square and has a repeated row."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "lu-factorization",
+      "title": "LU factorization",
+      "summary": "Record forward-elimination multipliers in a reusable triangular factorization and solve new right-hand sides with the correct permutation convention.",
+      "objectives": [
+        "Build unit-lower and upper factors from no-exchange elimination.",
+        "Solve Ly = b followed by Ux = y, using Pb when PA = LU.",
+        "Distinguish invertibility from the ability to eliminate without row exchanges."
+      ],
+      "sections": [
+        {
+          "heading": "Forward elimination can be recorded as A = LU",
+          "body": "For a square matrix whose successive diagonal pivots are nonzero, forward elimination without row exchanges or pivot-row rescaling produces an upper triangular U. The multipliers used to subtract earlier pivot rows are stored below the diagonal of a unit-lower-triangular matrix L, giving $A=LU$. The diagonal entries of L are one, not the pivots of A. L records how to reconstruct the original rows from U; its multiplier signs are opposite to the subtraction signs in the elimination matrices."
+        },
+        {
+          "heading": "A row permutation changes the convention",
+          "body": "An invertible matrix can still have a zero proposed pivot and require a row exchange. With row pivoting, a common convention is $PA=LU$, where P records the total row permutation. Do not silently replace it with $A=PLU$ or $A=LU$. Algorithms that exchange rows after some multipliers have already been computed must also update the appropriate earlier entries of L. Here all permutation questions state $PA=LU$ explicitly and supply compatible factors."
+        },
+        {
+          "heading": "Solve two triangular systems in the right order",
+          "body": "If $A=LU$, first solve $Ly=b$ by forward substitution because L is lower triangular, then solve $Ux=y$ by back substitution. If $PA=LU$, multiplying $Ax=b$ by P gives $LUx=Pb$, so the first solve is instead $Ly=Pb$. Reversing the factors generally changes the result. Once L, U and P are computed, the same factors can be reused for many right-hand sides; only the triangular solves need to be repeated."
+        },
+        {
+          "heading": "Check the factorization and exceptional pivots",
+          "body": "A proposed factorization should satisfy the matrix identity, not merely look triangular. Multiplying L and U recovers A, or PA when a permutation is present. Invertibility does not guarantee a no-exchange unit-lower factorization: for $A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, the first row would force $u_{11}=0$, while the lower factor could then never produce the nonzero entry $a_{21}$. A row exchange resolves that obstruction. These exact examples separate algebraic zero pivots from numerical decisions about small pivots."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Factor $A=\\begin{pmatrix}2&1\\\\6&5\\end{pmatrix}$ without row exchanges, then solve $Ax=(5,17)$.",
+          "steps": [
+            "The multiplier clearing the entry 6 is $\\ell_{21}=6/2=3$. Subtracting three times the first row gives $U=\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}$.",
+            "Store the positive reconstruction multiplier in $L=\\begin{pmatrix}1&0\\\\3&1\\end{pmatrix}$. Direct multiplication confirms $LU=A$.",
+            "Forward substitution in $Ly=(5,17)$ gives $y_1=5$, $y_2=17-3(5)=2$.",
+            "Back substitution in Ux=y gives $x_2=1$ and $2x_1+1=5$, so $x_1=2$."
+          ],
+          "result": "The solution is $(2,1)$. Factoring and solving are separate steps, allowing the factors to be reused."
+        },
+        {
+          "prompt": "Let $A=\\begin{pmatrix}0&2\\\\1&3\\end{pmatrix}$. Exchange its two rows with P, and solve $Ax=(4,7)$ using $PA=LU$.",
+          "steps": [
+            "The exchanged matrix is $PA=\\begin{pmatrix}1&3\\\\0&2\\end{pmatrix}$, so here $L=I_2$ and $U=PA$.",
+            "The right-hand side must be exchanged as well: $Pb=(7,4)$.",
+            "The forward solve leaves y=(7,4), and back substitution gives $2x_2=4$ followed by $x_1+3x_2=7$.",
+            "Thus $x=(1,2)$. Checking in the original A gives $(4,7)$, confirming the permutation convention."
+          ],
+          "result": "The original matrix is invertible despite its zero first diagonal entry. The permutation acts on equations and the right-hand side, not on the unknown vector."
+        }
+      ],
+      "questions": [
+        {
+          "id": "lu-factorization-01",
+          "kind": "number",
+          "prompt": "For $A=\\begin{pmatrix}4&1\\\\10&3\\end{pmatrix}$, find the multiplier $\\ell_{21}$ stored in a unit-lower L for elimination without row exchanges.",
+          "answer": 2.5,
+          "concept": "storing a noninteger multiplier",
+          "hints": [
+            "Divide the entry below the pivot by the pivot.",
+            "L stores that reconstruction multiplier, not its negative subtraction sign."
+          ],
+          "solution": "The row operation is $R_2\\leftarrow R_2-(10/4)R_1$, so L stores $\\ell_{21}=10/4=5/2$.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-02",
+          "kind": "matrix",
+          "prompt": "Find U in the no-exchange factorization $A=LU$ for $A=\\begin{pmatrix}3&2\\\\6&7\\end{pmatrix}$, using a unit-lower L and no pivot-row normalization.",
+          "answer": [
+            [3, 2],
+            [0, 3]
+          ],
+          "concept": "the upper factor after forward elimination",
+          "hints": [
+            "The first multiplier is 6/3.",
+            "Eliminate below the pivot without scaling the pivot row."
+          ],
+          "solution": "The operation $R_2\\leftarrow R_2-2R_1$ changes the second row to $(0,3)$ while keeping the first row $(3,2)$. These are the rows of U.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-03",
+          "kind": "matrix",
+          "prompt": "Forward elimination with no row exchanges or row rescaling uses multipliers $\\ell_{21}=2$, $\\ell_{31}=-1$, and $\\ell_{32}=3$. Enter the unit-lower factor L.",
+          "answer": [
+            [1, 0, 0],
+            [2, 1, 0],
+            [-1, 3, 1]
+          ],
+          "concept": "multiplier placement in L",
+          "hints": [
+            "The diagonal entries are one.",
+            "Place each given multiplier at its stated row and column below the diagonal."
+          ],
+          "solution": "The unit-lower structure gives diagonal ones and zeros above the diagonal. The entries below it are exactly $L_{21}=2$, $L_{31}=-1$, and $L_{32}=3$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-04",
+          "kind": "vector",
+          "prompt": "Solve $Ly=b$ for $L=\\begin{pmatrix}1&0&0\\\\2&1&0\\\\-1&3&1\\end{pmatrix}$ and $b=(1,4,5)$. Enter $[y_1,y_2,y_3]$.",
+          "answer": [1, 2, 0],
+          "concept": "forward substitution",
+          "hints": [
+            "A lower triangular solve begins at the first row.",
+            "Use each newly computed component in the following rows."
+          ],
+          "solution": "The first row gives $y_1=1$. Then $y_2=4-2(1)=2$. Finally $-y_1+3y_2+y_3=5$ gives $y_3=5+1-6=0$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-05",
+          "kind": "vector",
+          "prompt": "Use $A=LU$ with $L=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$, $U=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$, and $b=(7,20)$ to solve $Ax=b$. Enter $[x_1,x_2]$.",
+          "answer": [2.5, 2],
+          "concept": "two triangular solves",
+          "hints": [
+            "First solve Ly=b, then Ux=y.",
+            "Do not treat b as the right-hand side of the U solve directly."
+          ],
+          "solution": "Forward substitution gives $y=(7,20-2(7))=(7,6)$. Back substitution gives $x_2=2$ and $x_1=(7-2)/2=5/2$, so $x=[5/2,2]$.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-06",
+          "kind": "choice",
+          "prompt": "Under the convention $PA=LU$ for a general permutation matrix P, which pair of triangular systems solves $Ax=b$?",
+          "answer": "$Ly=Pb$, followed by $Ux=y$",
+          "concept": "permuted right-hand sides",
+          "hints": [
+            "Multiply the original equation by P on the left.",
+            "The lower factor is solved first."
+          ],
+          "solution": "Left multiplication yields $LUx=Pb$. Introducing $y=Ux$ gives the lower solve $Ly=Pb$ and then the upper solve $Ux=y$. A general permutation need not equal its transpose or inverse.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "$Ly=Pb$, followed by $Ux=y$",
+            "$Ly=b$, followed by $Ux=Py$",
+            "$Uy=Pb$, followed by $Lx=y$",
+            "$Ly=P^Tb$, followed by $Ux=y$"
+          ]
+        },
+        {
+          "id": "lu-factorization-07",
+          "kind": "number",
+          "prompt": "For $A=\\begin{pmatrix}2&1&1\\\\4&3&3\\\\2&4&5\\end{pmatrix}$, perform forward elimination without exchanges or row rescaling. What is the final diagonal pivot $u_{33}$?",
+          "answer": 1,
+          "concept": "a later pivot after successive eliminations",
+          "hints": [
+            "The first-column multipliers are 2 and 1.",
+            "Use the new second row to eliminate the remaining entry in column 2."
+          ],
+          "solution": "The lower rows first become $(0,1,1)$ and $(0,3,4)$. Subtracting three times the new second row from the third gives $(0,0,1)$, so the last pivot is 1.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "lu-factorization-08",
+          "kind": "choice",
+          "prompt": "For the invertible matrix $A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, which statement about ordinary elimination and unit-lower LU is correct?",
+          "answer": "A row exchange is needed for the usual nonzero-diagonal-pivot procedure; invertibility alone does not guarantee a no-exchange LU.",
+          "concept": "zero pivots versus singularity",
+          "hints": [
+            "The first proposed pivot is zero, but a nonzero entry exists below it.",
+            "Check what a unit-lower L could produce in the first column if u11 were zero."
+          ],
+          "solution": "Without an exchange, the first row of LU would force $u_{11}=0$ and then $(LU)_{21}=\\ell_{21}u_{11}=0$, contradicting $a_{21}=1$. Exchanging the rows gives the identity, so a permutation resolves the obstruction.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "A row exchange is needed for the usual nonzero-diagonal-pivot procedure; invertibility alone does not guarantee a no-exchange LU.",
+            "Invertibility guarantees that every original diagonal entry is nonzero.",
+            "No solution to Ax=b exists for any b because a11 is zero.",
+            "The matrix can be reduced by dividing its first row by its zero diagonal entry."
+          ]
+        },
+        {
+          "id": "lu-factorization-09",
+          "kind": "matrix",
+          "prompt": "Find the unit-lower factor L in the no-exchange, no-row-rescaling factorization of $A=\\begin{pmatrix}1&2&1\\\\3&7&4\\\\2&3&3\\end{pmatrix}$.",
+          "answer": [
+            [1, 0, 0],
+            [3, 1, 0],
+            [2, -1, 1]
+          ],
+          "concept": "a full three-by-three multiplier factor",
+          "hints": [
+            "The first multipliers clear 3 and 2 using the pivot 1.",
+            "Recompute the third-row entry after that first stage before finding the second multiplier."
+          ],
+          "solution": "The first-stage multipliers are $\\ell_{21}=3$ and $\\ell_{31}=2$, producing lower rows $(0,1,1)$ and $(0,-1,1)$. Hence $\\ell_{32}=-1$. These three values occupy the lower entries of L, with unit diagonal.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "lu-factorization-10",
+          "kind": "vector",
+          "prompt": "A factorization uses $PA=LU$, where $P(b_1,b_2,b_3)=(b_2,b_3,b_1)$, $L=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\2&-1&1\\end{pmatrix}$ and $U=\\begin{pmatrix}2&1&-1\\\\0&3&2\\\\0&0&4\\end{pmatrix}$. For $b=(5,-1,0)$, solve $Ax=b$ and enter its three coordinates.",
+          "answer": [1, -1, 2],
+          "concept": "a non-involutory permutation and both triangular solves",
+          "hints": [
+            "Apply the stated cyclic permutation to b before the lower solve.",
+            "Solve forward through L and backward through U."
+          ],
+          "solution": "The permuted right-hand side is $Pb=(-1,0,5)$. Forward substitution yields $y=(-1,1,8)$. Back substitution gives $x_3=2$, $3x_2+4=1$ so $x_2=-1$, and $2x_1-1-2=-1$ so $x_1=1$.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-9
+        }
+      ]
+    }
+  ]
+}

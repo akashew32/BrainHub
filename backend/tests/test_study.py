@@ -314,7 +314,10 @@ def test_due_then_unseen_weak_questions_use_only_current_owned_semantic_evidence
     )
     after = client.get("/api/roadmaps/study-plan?roadmap_slug=linear-algebra").json()
     current = next(item for item in after["subjects"] if item["slug"] == "linear-algebra")
-    assert current["due"] == current["weak"] == 0 and current["unseen"] == 48
+    assert current["due"] == current["weak"] == 0
+    assert current["unseen"] == len(
+        {question["family_id"] for question in bank.values() if not question["exam"]}
+    )
 
 
 def test_draft_recording_merges_without_goal_credit_then_finalizes_once(client, monkeypatch):
