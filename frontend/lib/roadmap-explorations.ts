@@ -11,6 +11,7 @@ export const COUNTING_LAB_URL = "/roadmaps/explore/probability";
 export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning";
 export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
 export const LIMITS_LAB_URL = "/roadmaps/explore/calculus/limits";
+export const ANALYSIS_LAB_URL = "/roadmaps/explore/real-analysis";
 export const LOGIC_LAB_URL = "/roadmaps/explore/logic";
 
 const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: string[]; subject?: string }> =
@@ -62,6 +63,17 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       label: "Explore logic, counterexamples and proofs",
       topics: LOGIC_LESSONS.filter((lesson) => lesson.roadmap === subject).map((lesson) => lesson.topic),
     })),
+    {
+      slug: "real-analysis",
+      href: ANALYSIS_LAB_URL,
+      label: "Explore completeness, density and bounds",
+      topics: [
+        "completeness-axiom",
+        "archimedean-property",
+        "density-of-rationals-and-irrationals",
+        "nested-intervals",
+      ],
+    },
   ];
 
 export function experimentForTopic(topic: unknown): LabMode {
