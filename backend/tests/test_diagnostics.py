@@ -358,7 +358,7 @@ def test_invalid_pools_fail_clearly_without_allocating_a_partial_diagnostic(
     data = copy.deepcopy(curriculum())
     lessons = data["calculus"]["lessons"]
     if change == "missing_lesson":
-        lessons.pop()
+        lessons.pop(0)
     elif change == "missing_foundation":
         for question in lessons[0]["questions"]:
             question["difficulty"] = "core"

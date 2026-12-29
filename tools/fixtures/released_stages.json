@@ -1,7 +1,17 @@
 {
   "version": 1,
   "stages": [
-    { "roadmap_slug": "probability", "stage_index": 1 },
-    { "roadmap_slug": "linear-algebra", "stage_index": 1 }
+    {
+      "roadmap_slug": "probability",
+      "stage_index": 1
+    },
+    {
+      "roadmap_slug": "linear-algebra",
+      "stage_index": 1
+    },
+    {
+      "roadmap_slug": "calculus",
+      "stage_index": 1
+    }
   ]
 }

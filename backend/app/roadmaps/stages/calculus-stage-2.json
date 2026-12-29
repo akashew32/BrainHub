@@ -1,0 +1,1386 @@
+{
+  "version": 1,
+  "roadmap_slug": "calculus",
+  "stage_index": 1,
+  "sources": [
+    {
+      "title": "University of British Columbia CLP-1: the limit of a function",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc/sec_lim_func.html"
+    },
+    {
+      "title": "University of British Columbia CLP-1: calculating limits with limit laws",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc/sec_1_4.html"
+    },
+    {
+      "title": "University of British Columbia CLP-1: limits at infinity",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc/sec_1_5.html"
+    },
+    {
+      "title": "University of British Columbia CLP-1: continuity and the intermediate value theorem",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc/sec_1_6.html"
+    },
+    {
+      "title": "University of British Columbia CLP-1: formal limits and quantifiers",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc/sec_opt_formal_limit.html"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.014: calculus with theory, extreme value theorem",
+      "url": "https://ocw.mit.edu/courses/18-014-calculus-with-theory-fall-2010/d5305fffd94bc1db8da13d6c9e2cce82_MIT18_014F10_course_notes.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "numerical-graphical-and-algebraic-limits",
+      "title": "Numerical, graphical, and algebraic limits",
+      "summary": "Read nearby behavior without confusing it with a point value, use numerical evidence responsibly, and remove algebraic obstacles without changing a punctured neighborhood.",
+      "objectives": [
+        "Distinguish a finite limit from the value assigned at the approached input.",
+        "Explain why tables and graphs suggest limits but do not certify every nearby input.",
+        "Evaluate removable rational and radical limits through exact identities.",
+        "Find a parameter that cancels a would-be pole and compute the resulting limit."
+      ],
+      "sections": [
+        {
+          "heading": "Nearby behavior and the missing point",
+          "body": "The statement $\\lim_{x\\to a}f(x)=L$ concerns inputs near $a$ with $x\\ne a$. On a graph, follow both approaching branches rather than the filled dot. A hole at height $L$ and a filled dot at another height can coexist with limit $L$. Replacing only $f(a)$ leaves every sufficiently close punctured neighborhood unchanged, so it cannot change the limit. A two-sided limit requires the same approach from both sides when both sides belong to the domain."
+        },
+        {
+          "heading": "Tables provide evidence with a finite resolution",
+          "body": "A table can compare values at $a\\pm10^{-1}$, $a\\pm10^{-2}$, and smaller distances, but it inspects only finitely many points. A function can agree at all sampled inputs and still have spikes at an unsampled sequence converging to $a$. Numerical rounding can also conceal a pattern: subtracting nearly equal square roots loses significant digits. Use a table to formulate a claim, then justify it using an identity, a bound, or a theorem valid for every sufficiently near domain input."
+        },
+        {
+          "heading": "Factoring preserves the punctured neighborhood",
+          "body": "Direct substitution into a rational expression can produce $0/0$, which is an indeterminate form rather than a numerical answer. If numerator and denominator share $(x-a)$, cancel it only after recording $x\\ne a$. The original and simplified expressions agree near $a$ away from the point, so they have the same limit there. Other denominator zeros still matter: cancellation at one point does not erase all original domain restrictions."
+        },
+        {
+          "heading": "Conjugates and parameter matching",
+          "body": "For radicals, multiply numerator and denominator by a conjugate to expose an exact factor. For example, $\\sqrt{b+x}-\\sqrt b=x/(\\sqrt{b+x}+\\sqrt b)$ when the radical expressions are defined and the conjugate denominator is nonzero. For a rational expression with a parameter, a finite limit at a denominator zero usually first requires the numerator to vanish there. Solve that necessary condition, factor, then verify that the simplified expression has the claimed finite limit; the condition alone is not the entire argument."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $f(x)=(x^2-16)/(x-4)$ for $x\\ne4$, and let $f(4)=-5$. Find the limit at $4$ and compare it with the point value.",
+          "steps": [
+            "Factor $x^2-16=(x-4)(x+4)$. The rational formula is defined on both sides of $4$ except at $4$ itself.",
+            "For every $x\\ne4$ in this neighborhood, cancel the nonzero factor to obtain $f(x)=x+4$.",
+            "As $x$ tends to $4$ from either side, $x+4$ tends to $8$. The separate assignment $f(4)=-5$ is never used in this punctured-neighborhood calculation."
+          ],
+          "result": "$\\lim_{x\\to4}f(x)=8$, whereas $f(4)=-5$; the two quantities answer different questions."
+        },
+        {
+          "prompt": "Evaluate $\\lim_{x\\to0}(\\sqrt{16+x}-4)/x$ without numerical cancellation.",
+          "steps": [
+            "Work near $0$ with $x\\ne0$ and $16+x>0$, so the radical is defined. Multiply by the conjugate $\\sqrt{16+x}+4$.",
+            "The numerator becomes $(16+x)-16=x$, so the quotient is exactly $1/(\\sqrt{16+x}+4)$ for these nonzero inputs.",
+            "The denominator now tends to $4+4=8$, which is nonzero. Continuity of the square root and the quotient law therefore permit substitution."
+          ],
+          "result": "The limit is $1/8$. The transformed formula is also more stable for numerical evaluation near $0$."
+        }
+      ],
+      "questions": [
+        {
+          "id": "numerical-graphical-and-algebraic-limits-01",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to3}(x^2-9)/(x-3)$.",
+          "answer": 6,
+          "hints": [
+            "Factor the numerator as a difference of squares.",
+            "Cancel only for $x\\ne3$, then use the simplified expression near $3$."
+          ],
+          "solution": "For $x\\ne3$, the quotient equals $x+3$. Both one-sided values approach $3+3=6$. The original formula need not be defined at $3$ for this limit to exist.",
+          "concept": "Factoring a removable singularity",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-02",
+          "kind": "choice",
+          "prompt": "Suppose $f(x)=(x^2-9)/(x-3)$ when $x\\ne3$ and $f(3)=-8$. Which statement is correct?",
+          "answer": "The limit at $3$ is $6$, although $f(3)=-8$.",
+          "hints": [
+            "The definition of a limit excludes the approached input itself.",
+            "Compare the punctured formula with $x+3$."
+          ],
+          "solution": "The punctured formula equals $x+3$, which tends to $6$. Changing a value at one point does not change a limit, even though it can change continuity at that point.",
+          "concept": "Point values versus limits",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "The limit at $3$ is $-8$ because the filled point controls the limit.",
+            "The limit does not exist because $f(3)$ differs from nearby values.",
+            "The limit at $3$ is $6$, although $f(3)=-8$.",
+            "The limit is $0$ because the original numerator vanishes at $3$."
+          ]
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-03",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to0}(\\sqrt{9+x}-3)/x$.",
+          "answer": 0.16666666666666666,
+          "hints": [
+            "Multiply by the conjugate of the numerator.",
+            "After cancellation, the denominator approaches $\\sqrt9+3$."
+          ],
+          "solution": "For nonzero $x$ near $0$, rationalization gives $1/(\\sqrt{9+x}+3)$. Its denominator tends to $6$, so the quotient tends to $1/6$.",
+          "concept": "Rationalizing a radical difference",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-04",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to2}(x^3-8)/(x-2)$ using algebra rather than a differentiation rule.",
+          "answer": 12,
+          "hints": [
+            "Use $u^3-v^3=(u-v)(u^2+uv+v^2)$.",
+            "For nearby $x\\ne2$, substitute into $x^2+2x+4$."
+          ],
+          "solution": "Factor $x^3-8=(x-2)(x^2+2x+4)$. The quotient agrees with $x^2+2x+4$ off $2$, so its limit is $4+4+4=12$.",
+          "concept": "Difference of cubes",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-05",
+          "kind": "choice",
+          "prompt": "A finite table lists values of $h(x)$ extremely close to $x=1$, and every listed value is close to $7$. What does the table alone establish?",
+          "answer": "It provides evidence for a limit of $7$, but does not prove control at every sufficiently near input.",
+          "hints": [
+            "A finite list leaves infinitely many domain inputs unchecked.",
+            "Imagine a sequence of spikes approaching $1$ that avoids every sampled input."
+          ],
+          "solution": "No finite table enforces the universal nearby-input condition in a limit definition. A second function could match every listed value and have an unsampled sequence of spikes approaching $1$. An identity or bound is needed for a proof.",
+          "concept": "Numerical evidence and unsampled behavior",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It provides evidence for a limit of $7$, but does not prove control at every sufficiently near input.",
+            "It proves the limit is exactly $7$ if the entries have at least six decimal places.",
+            "It proves $h(1)=7$.",
+            "It rules out spikes at all inputs not listed in the table."
+          ]
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-06",
+          "kind": "vector",
+          "prompt": "Let $g(x)=2x$ for $x\\ne2$, with $g(2)=-1$. Return $[\\lim_{x\\to2^-}g(x),\\lim_{x\\to2^+}g(x),g(2)]$ in that order.",
+          "answer": [4, 4, -1],
+          "hints": [
+            "Both punctured branches follow the same line.",
+            "The third entry is the explicitly assigned point value, not a limit."
+          ],
+          "solution": "On either side of $2$, the line $2x$ approaches $4$. At $2$ the stated assignment is $-1$, giving the vector $[4,4,-1]$.",
+          "concept": "Reading both branches and an isolated point",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-07",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to2}(x^2-4)/(x^2-x-2)$.",
+          "answer": 1.3333333333333333,
+          "hints": [
+            "Factor both quadratics.",
+            "Near $2$, the factor $x+1$ stays nonzero after canceling $x-2$."
+          ],
+          "solution": "The numerator factors as $(x-2)(x+2)$ and the denominator as $(x-2)(x+1)$. For $x\\ne2$ near $2$, the quotient is $(x+2)/(x+1)$ and tends to $4/3$. The separate excluded input $-1$ is not near $2$.",
+          "concept": "Cancellation with another denominator factor",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-08",
+          "kind": "vector",
+          "prompt": "Choose the real parameter $a$ so that $\\lim_{x\\to2}(x^2+ax-6)/(x-2)$ is finite. Return $[a,\\text{the resulting limit}]$.",
+          "answer": [1, 5],
+          "hints": [
+            "A finite limit requires the numerator to vanish at $x=2$.",
+            "Solve $4+2a-6=0$, then factor the resulting quadratic."
+          ],
+          "solution": "The necessary numerator condition gives $a=1$. Then $x^2+x-6=(x-2)(x+3)$, so the quotient equals $x+3$ near $2$ off the point and has limit $5$. Thus $[a,L]=[1,5]$.",
+          "concept": "Parameter cancellation and verification",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-09",
+          "kind": "number",
+          "prompt": "Evaluate the limit $\\lim_{x\\to4}(\\sqrt{x}-2)/(x-4)$.",
+          "answer": 0.25,
+          "hints": [
+            "The denominator is the difference of the squares of $\\sqrt{x}$ and $2$.",
+            "After multiplying by the conjugate, evaluate $1/(\\sqrt{x}+2)$."
+          ],
+          "solution": "For $x\\ne4$ sufficiently near $4$, the quotient equals $1/(\\sqrt{x}+2)$. The denominator tends to $4$ and is nonzero nearby, so the limit is $1/4$.",
+          "concept": "Conjugate cancellation with a shifted center",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "numerical-graphical-and-algebraic-limits-10",
+          "kind": "choice",
+          "prompt": "Assume $\\lim_{x\\to a}f(x)=L$ exists as a finite real number. Which change always preserves that limit?",
+          "answer": "Changing only the value assigned to $f(a)$.",
+          "hints": [
+            "A punctured neighborhood excludes exactly the approached point.",
+            "A change along inputs that continue to approach $a$ may affect the limit."
+          ],
+          "solution": "The limit condition uses $0<|x-a|$, so changing only $f(a)$ leaves it untouched. Changing an approaching sequence, adding a nonzero constant nearby, or rescaling an arbitrary limit need not preserve the same $L$.",
+          "concept": "Invariance under a single-point change",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "Changing $f$ arbitrarily at every point of some sequence converging to $a$.",
+            "Adding $1$ to $f(x)$ at every nearby $x\\ne a$.",
+            "Multiplying all nearby values by $2$ regardless of $L$.",
+            "Changing only the value assigned to $f(a)$."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "one-sided-and-infinite-limits",
+      "title": "One-sided and infinite limits",
+      "summary": "Use direction, sign, asymptotic scale, and explicit bounds to distinguish finite limits, infinite divergence, and oscillation.",
+      "objectives": [
+        "Compute one-sided behavior by tracking denominator signs and absolute values.",
+        "Distinguish a signed infinite limit from a finite limit and from incompatible sides.",
+        "Use dominant terms and conjugates to evaluate limits at infinity.",
+        "Construct exact threshold bounds and sequence witnesses for oscillation."
+      ],
+      "sections": [
+        {
+          "heading": "Direction is part of the claim",
+          "body": "The notation $x\\to a^-$ restricts inputs to $x<a$, whereas $x\\to a^+$ restricts them to $x>a$. If both sides of the domain approach $a$, a finite two-sided limit exists exactly when the one-sided limits exist and agree. Simplify absolute values separately: $|x-a|=a-x$ on the left and $|x-a|=x-a$ on the right. A sign chart records this information more reliably than substituting a vaguely small signed decimal."
+        },
+        {
+          "heading": "Infinite limits are eventual bound statements",
+          "body": "Writing $f(x)\\to+\\infty$ means that for every real height $M$, all sufficiently near allowed inputs make $f(x)>M$. It does not assign the real number infinity to $f(a)$. A square in a vanishing denominator often gives positive blow-up on both sides; an odd power may reverse its sign. If one side tends to $-\\infty$ and the other to $+\\infty$, there is no common signed infinite limit and no finite two-sided limit."
+        },
+        {
+          "heading": "Limits far along the real line",
+          "body": "For a rational function at $+\\infty$ or $-\\infty$, divide numerator and denominator by the highest relevant power of $x$. Lower-power terms then tend to zero. Radicals require care: $\\sqrt{x^2}=|x|$, which equals $-x$ for negative $x$. For a difference or sum of large radical terms, rationalize before taking a limit; treating $\\infty-\\infty$ as arithmetic hides the decisive cancellation."
+        },
+        {
+          "heading": "Oscillation and quantitative thresholds",
+          "body": "To disprove a finite limit, it suffices to find two domain sequences tending to the same approached input for which function values have different limits. For $\\sin(1/x)$, phases differing by $\\pi$ can keep values at $1$ and $-1$ while $x\\to0^+$. To prove a bound instead, solve an inequality for every input in a tail or punctured interval. Respect strict endpoints: if $x>R$, equality at the excluded threshold $R$ can still support a strict conclusion for every permitted $x$."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Determine the one-sided behavior of $r(x)=(x+2)/(x-2)$ at $x=2$.",
+          "steps": [
+            "Restrict to $0<|x-2|<1$. Then $x+2>3$, so the numerator is positive and bounded away from zero.",
+            "For $x<2$, the denominator is negative and approaches $0$; the quotient is negative with unbounded magnitude. For $x>2$, the denominator is positive and approaches $0$.",
+            "Given a positive target magnitude $M$, shrinking the distance below $\\min(1,3/M)$ forces the quotient magnitude above $M$. This verifies divergence rather than just a sign at sample points."
+          ],
+          "result": "The left limit is $-\\infty$, the right limit is $+\\infty$, and no common signed infinite or finite two-sided limit exists."
+        },
+        {
+          "prompt": "Evaluate $\\lim_{x\\to-\\infty}(\\sqrt{x^2+8x}+x)$.",
+          "steps": [
+            "For sufficiently negative $x$, the radicand $x(x+8)$ is positive. Multiply the sum by its conjugate to write it as $8x/(\\sqrt{x^2+8x}-x)$.",
+            "Since $x<0$, use $\\sqrt{x^2+8x}=(-x)\\sqrt{1+8/x}$ rather than $x\\sqrt{1+8/x}$.",
+            "Cancel $x$ to obtain $-8/(\\sqrt{1+8/x}+1)$. Now $8/x\\to0$ and the denominator tends to $2$, so ordinary quotient laws apply."
+          ],
+          "result": "The limit is $-4$. The sign comes from $\\sqrt{x^2}=|x|=-x$ on the negative tail."
+        }
+      ],
+      "questions": [
+        {
+          "id": "one-sided-and-infinite-limits-01",
+          "kind": "vector",
+          "prompt": "For $f(x)=|x-2|/(x-2)$, return $[\\lim_{x\\to2^-}f(x),\\lim_{x\\to2^+}f(x)]$.",
+          "answer": [-1, 1],
+          "hints": [
+            "Replace $|x-2|$ separately on each side.",
+            "For $x<2$, it equals $-(x-2)$; for $x>2$, it equals $x-2$."
+          ],
+          "solution": "On the left the quotient is constantly $-1$, and on the right it is constantly $1$. Therefore the requested ordered pair is $[-1,1]$; the unequal sides also prevent a two-sided finite limit.",
+          "concept": "Absolute value and approach direction",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "one-sided-and-infinite-limits-02",
+          "kind": "choice",
+          "prompt": "A function has left limit $3$ and right limit $-1$ at an interior domain point $a$. What follows?",
+          "answer": "There is no finite two-sided limit at $a$.",
+          "hints": [
+            "A two-sided neighborhood includes inputs from both directions.",
+            "One real limit must describe both sides simultaneously."
+          ],
+          "solution": "The one-sided limits are different, so no single real number satisfies the two-sided limit definition. Averaging them or changing the point value cannot reconcile the incompatible nearby behavior.",
+          "concept": "Agreement required for a two-sided limit",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "The two-sided limit is the average $1$.",
+            "There is no finite two-sided limit at $a$.",
+            "Assigning $f(a)=3$ makes the two-sided limit $3$.",
+            "The two-sided limit is always the right-hand limit."
+          ]
+        },
+        {
+          "id": "one-sided-and-infinite-limits-03",
+          "kind": "choice",
+          "prompt": "Which statement correctly describes $1/(x-4)^2$ as $x\\to4$?",
+          "answer": "It tends to $+\\infty$ from both sides; this is not a finite real limit.",
+          "hints": [
+            "The square is positive for all allowed nearby inputs.",
+            "Its reciprocal exceeds any fixed positive height once the distance is small enough."
+          ],
+          "solution": "The denominator is positive and approaches zero on both sides. For $M>0$, the condition $0<|x-4|<1/\\sqrt M$ gives $1/(x-4)^2>M$, proving a positive infinite limit rather than a finite one.",
+          "concept": "Positive blow-up from an even power",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Its finite real limit is $0$ because the denominator tends to $0$.",
+            "It tends to $-\\infty$ on the left and $+\\infty$ on the right.",
+            "It tends to $+\\infty$ from both sides; this is not a finite real limit.",
+            "It has limit $1$ after assigning a value at $4$."
+          ]
+        },
+        {
+          "id": "one-sided-and-infinite-limits-04",
+          "kind": "choice",
+          "prompt": "For $r(x)=(x+1)/(x-1)$, which pair gives the left and right limits at $1$, respectively?",
+          "answer": "$(-\\infty,+\\infty)$",
+          "hints": [
+            "Near $1$, the numerator remains positive.",
+            "The denominator changes from a negative small number to a positive small number."
+          ],
+          "solution": "The positive numerator is bounded away from zero near $1$. Division by a negative vanishing denominator gives the left limit $-\\infty$; division by a positive vanishing denominator gives the right limit $+\\infty$.",
+          "concept": "Sign changes across a simple pole",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "$(+\\infty,+\\infty)$",
+            "$(-\\infty,-\\infty)$",
+            "$(2,2)$",
+            "$(-\\infty,+\\infty)$"
+          ]
+        },
+        {
+          "id": "one-sided-and-infinite-limits-05",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to-\\infty}(2x^3+5x)/(-4x^3+1)$.",
+          "answer": -0.5,
+          "hints": [
+            "Divide both parts by $x^3$, which is nonzero on the tail.",
+            "The terms $5/x^2$ and $1/x^3$ tend to zero."
+          ],
+          "solution": "The quotient becomes $(2+5/x^2)/(-4+1/x^3)$. The denominator tends to the nonzero value $-4$, so the limit is $2/(-4)=-1/2$.",
+          "concept": "Dominant powers at negative infinity",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "one-sided-and-infinite-limits-06",
+          "kind": "choice",
+          "prompt": "Why does $\\sin(1/x)$ have no right-hand limit at $0$?",
+          "answer": "There are positive sequences tending to $0$ on which its values are constantly $1$ and constantly $-1$.",
+          "hints": [
+            "Choose reciprocal inputs whose phases are $\\pi/2+2\\pi n$ or $3\\pi/2+2\\pi n$.",
+            "Both input sequences approach $0$ from the right while their sine values disagree."
+          ],
+          "solution": "Set $x_n=1/(\\pi/2+2\\pi n)$ and $y_n=1/(3\\pi/2+2\\pi n)$. Both are positive and tend to $0$, but the outputs are $1$ and $-1$. A right-hand limit would have to agree along both sequences, which is impossible.",
+          "concept": "Sequence witnesses for oscillation",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "There are positive sequences tending to $0$ on which its values are constantly $1$ and constantly $-1$.",
+            "It is bounded, and every bounded function lacks limits.",
+            "The formula is undefined at $0$, which alone rules out a limit.",
+            "The inner expression tends to $+\\infty$, so the sine tends to $+\\infty$."
+          ]
+        },
+        {
+          "id": "one-sided-and-infinite-limits-07",
+          "kind": "number",
+          "prompt": "Choose $\\delta=1/k$ with positive integer $k$. What is the smallest $k$ such that every $x$ with $0<|x-2|<\\delta$ satisfies $1/(x-2)^2>25$?",
+          "answer": 5,
+          "hints": [
+            "Solve the inequality in terms of the distance $|x-2|$.",
+            "The boundary distance $1/5$ is excluded by the strict condition $|x-2|<\\delta$."
+          ],
+          "solution": "The desired inequality is equivalent to $0<|x-2|<1/5$. Thus $\\delta=1/5$ works because its boundary is excluded. Any $k<5$ makes $1/k>1/5$ and permits a distance at least $1/5$, so the minimum integer is $5$.",
+          "concept": "An exact punctured-neighborhood threshold",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "one-sided-and-infinite-limits-08",
+          "kind": "number",
+          "prompt": "What is the least nonnegative integer $R$ such that $|x/(x+1)-1|<1/100$ for every real $x>R$?",
+          "answer": 99,
+          "hints": [
+            "For $x\\ge0$, simplify the absolute error to $1/(x+1)$.",
+            "Find the real threshold at which the error equals $1/100$, then use the strict condition $x>R$."
+          ],
+          "solution": "For the relevant tail the error is $1/(x+1)$, and it is below $1/100$ exactly when $x>99$. Taking $R=99$ therefore works. Every smaller integer permits $x=99$, where the error is exactly $1/100$, so no smaller integer works.",
+          "concept": "A strict tail bound with an excluded endpoint",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "one-sided-and-infinite-limits-09",
+          "kind": "choice",
+          "prompt": "Which conclusion about $1/(x-3)$ as $x\\to3$ is correct?",
+          "answer": "Its left and right limits have opposite signs of infinity, so no common signed infinite limit exists.",
+          "hints": [
+            "Track the sign of $x-3$ on each side.",
+            "A claim of $+\\infty$ requires eventually positive large values on both sides."
+          ],
+          "solution": "For $x<3$ the reciprocal tends to $-\\infty$; for $x>3$ it tends to $+\\infty$. Unbounded magnitude alone does not give a common signed infinity. A point assignment does not affect either side.",
+          "concept": "Magnitude growth is not a common signed limit",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "The two-sided limit is $+\\infty$ because the magnitude grows.",
+            "Its left and right limits have opposite signs of infinity, so no common signed infinite limit exists.",
+            "The two-sided limit is $0$ because the denominator approaches $0$.",
+            "Its two-sided limit becomes finite after assigning $f(3)=0$."
+          ]
+        },
+        {
+          "id": "one-sided-and-infinite-limits-10",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to-\\infty}(\\sqrt{x^2+6x}+x)$, using the real domain on the sufficiently negative tail.",
+          "answer": -3,
+          "hints": [
+            "Rationalize the sum before interpreting its large terms.",
+            "Use $\\sqrt{x^2}=|x|=-x$ for negative $x$."
+          ],
+          "solution": "Multiplication by the conjugate gives $6x/(\\sqrt{x^2+6x}-x)$. On the negative tail this is $-6/(\\sqrt{1+6/x}+1)$, whose limit is $-6/2=-3$. Replacing $|x|$ by $x$ would give an incorrect sign.",
+          "concept": "Radical cancellation and the negative tail",
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "limit-laws-and-squeeze-theorem",
+      "title": "Limit laws and squeeze theorem",
+      "summary": "Apply algebraic laws with their hypotheses intact, trap oscillation between convergent bounds, and derive standard trigonometric limits in radians.",
+      "objectives": [
+        "Check finite-limit and nonzero-denominator hypotheses before combining limits.",
+        "Use a two-sided bound when a factor oscillates and has no limit of its own.",
+        "Derive scaled sine and cosine limits without derivatives or power series.",
+        "Distinguish a valid squeeze argument from bounds that converge to different values."
+      ],
+      "sections": [
+        {
+          "heading": "Algebraic laws have hypotheses",
+          "body": "If $f(x)\\to A$ and $g(x)\\to B$ as $x\\to a$, with $A,B$ finite, then sums, products, and constant multiples have the corresponding algebraic limits. The quotient law also needs $B\\ne0$. A denominator approaching zero does not determine the quotient: nearby numerators may create a finite limit, signed blow-up, or oscillation. Likewise, writing a vanishing factor times an oscillatory factor does not justify multiplying their limits when one of those limits does not exist."
+        },
+        {
+          "heading": "A squeeze controls all nearby values",
+          "body": "Suppose $u(x)\\le f(x)\\le v(x)$ at every sufficiently near domain input other than $a$, and both outer functions tend to the same finite $L$. Then $f(x)\\to L$. For $f(x)=x^2\\cos(1/x)$, the inequality $-x^2\\le f(x)\\le x^2$ controls every nonzero $x$, even though $\\cos(1/x)$ has no limit at zero. If the outer limits differ, the inequalities can still give bounds, but the squeeze theorem does not identify one value."
+        },
+        {
+          "heading": "The sine ratio starts with geometry",
+          "body": "Angles must be in radians. Unit-circle area comparisons give $\\sin t<t<\\tan t$ for $0<t<\\pi/2$, and hence $\\cos t<\\sin t/t<1$. The ratio and cosine are even, so the bounds also hold for negative $t$ of small magnitude. The same geometric sine bound gives $0\\le1-\\cos t=2\\sin^2(t/2)\\le t^2/2$, proving $\\cos t\\to1$. Squeezing therefore proves $\\sin t/t\\to1$ without differentiation, a series expansion, or a circular appeal to the derivative of sine."
+        },
+        {
+          "heading": "Rescale and rewrite before combining",
+          "body": "To evaluate $\\sin(kx)/x$ for nonzero constant $k$, rewrite it as $k\\,\\sin(kx)/(kx)$; the inner input $kx$ still tends to zero. For cosine differences, use $1-\\cos(2x)=2\\sin^2x$. A quotient of sine expressions can be expressed using two sine ratios and their scale constants. State why the resulting denominator tends to a nonzero value before invoking the quotient law. These transformations explain coefficients that numerical substitution alone can hide."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find $\\lim_{x\\to0}x^4\\sin(2/x)$ and explain why a product-of-limits argument is insufficient.",
+          "steps": [
+            "The bound $-1\\le\\sin(2/x)\\le1$ holds for every nonzero real $x$.",
+            "Multiplication by the nonnegative number $x^4$ preserves the inequalities and yields $-x^4\\le x^4\\sin(2/x)\\le x^4$.",
+            "Both outer functions tend to $0$ as $x\\to0$. Apply the squeeze theorem to the middle function, without claiming that the sine factor has a limit."
+          ],
+          "result": "The limit is $0$. Its proof uses a bound on the oscillating factor, not a nonexistent limit of that factor."
+        },
+        {
+          "prompt": "Evaluate $\\lim_{x\\to0}(1-\\cos(6x))/x^2$ using radians and the sine ratio.",
+          "steps": [
+            "For nonzero $x$, use the exact identity $1-\\cos(6x)=2\\sin^2(3x)$.",
+            "The quotient becomes $18(\\sin(3x)/(3x))^2$. The geometric sine-ratio limit applies because $3x\\to0$.",
+            "The bracketed ratio tends to $1$. Now the square and constant-multiple laws have finite inputs, so the transformed expression tends to $18\\cdot1^2$."
+          ],
+          "result": "The limit is $18$; no derivative rule or series expansion is required."
+        }
+      ],
+      "questions": [
+        {
+          "id": "limit-laws-and-squeeze-theorem-01",
+          "kind": "number",
+          "prompt": "As $x\\to a$, suppose $f(x)\\to2$ and $g(x)\\to-3$. Find $\\lim_{x\\to a}(3f(x)-2g(x))$.",
+          "answer": 12,
+          "hints": [
+            "Both given limits are finite, so constant multiples and sums are valid.",
+            "Substitute the two limits into $3A-2B$, retaining the negative sign of $B$."
+          ],
+          "solution": "By the finite-limit laws the requested limit is $3\\cdot2-2(-3)=6+6=12$. No assumption about the values assigned at $a$ is needed.",
+          "concept": "Linear combinations of finite limits",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-02",
+          "kind": "number",
+          "prompt": "Evaluate $\\lim_{x\\to0}x^2\\cos(1/x)$.",
+          "answer": 0,
+          "hints": [
+            "The cosine factor stays between $-1$ and $1$.",
+            "Bound the entire expression between $-x^2$ and $x^2$."
+          ],
+          "solution": "For $x\\ne0$, $-x^2\\le x^2\\cos(1/x)\\le x^2$. Both bounding functions tend to $0$, so the squeeze theorem gives limit $0$ even though the cosine factor alone has no limit.",
+          "concept": "Squeezing a vanishing amplitude",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-03",
+          "kind": "number",
+          "prompt": "Angles are in radians. Evaluate $\\lim_{x\\to0}\\sin(5x)/x$.",
+          "answer": 5,
+          "hints": [
+            "Insert the input $5x$ into the standard ratio $\\sin u/u$.",
+            "Rewrite the expression as $5\\sin(5x)/(5x)$."
+          ],
+          "solution": "Let $u=5x$. Then $u\\to0$ and the quotient is $5(\\sin u/u)$. The geometric sine-ratio limit is $1$, giving $5\\cdot1=5$.",
+          "concept": "Rescaling the fundamental sine limit",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-04",
+          "kind": "number",
+          "prompt": "Using radians, evaluate $\\lim_{x\\to0}(1-\\cos(2x))/x^2$.",
+          "answer": 2,
+          "hints": [
+            "Use $1-\\cos(2x)=2\\sin^2x$.",
+            "Group the quotient as $2(\\sin x/x)^2$."
+          ],
+          "solution": "The identity changes the quotient into $2(\\sin x/x)^2$ for nonzero $x$. Since the sine ratio tends to $1$ in radians, the square law yields $2$.",
+          "concept": "A half-angle identity removes an indeterminate form",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-05",
+          "kind": "choice",
+          "prompt": "Suppose $u(x)\\to0$ and $v(x)\\to0$ as $x\\to a$. What does the quotient law alone say about $u(x)/v(x)$?",
+          "answer": "It gives no limit conclusion because the denominator limit is zero.",
+          "hints": [
+            "Recall the additional hypothesis for the quotient law.",
+            "Compare $x/x$, $x^2/x$, and $x/x^2$ near zero."
+          ],
+          "solution": "The quotient law requires a nonzero denominator limit. The forms $x/x$, $x^2/x$, and $x/x^2$ all have vanishing numerator and denominator at zero but behave differently, so $0/0$ is not a value or a conclusion.",
+          "concept": "The nonzero denominator hypothesis",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "It proves the quotient tends to $0$.",
+            "It proves the quotient tends to $1$.",
+            "It proves the quotient tends to $+\\infty$.",
+            "It gives no limit conclusion because the denominator limit is zero."
+          ]
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-06",
+          "kind": "choice",
+          "prompt": "For all $x$ near $1$, suppose $x-x^2\\le h(x)\\le x+x^2$. What do these inequalities force about $\\lim_{x\\to1}h(x)$?",
+          "answer": "They do not force a particular limit; $h(x)=x$ and $h(x)=x+x^2$ satisfy the bounds and have different limits.",
+          "hints": [
+            "Compute the limits of both outer functions.",
+            "Check two candidate middle functions against the inequalities."
+          ],
+          "solution": "The lower and upper limits are $0$ and $2$, so the common-limit hypothesis of squeeze fails. Both $h(x)=x$ and $h(x)=x+x^2$ obey the bounds, since $x^2\\ge0$, and their limits at $1$ are $1$ and $2$.",
+          "concept": "Different outer limits do not squeeze",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "They force the limit to be $1$ by the squeeze theorem.",
+            "They force the limit to be $0$ because the lower bound tends to $0$.",
+            "They do not force a particular limit; $h(x)=x$ and $h(x)=x+x^2$ satisfy the bounds and have different limits.",
+            "They force the limit not to exist."
+          ]
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-07",
+          "kind": "proof",
+          "prompt": "Order a proof of $\\lim_{x\\to0}\\sin x/x=1$ in radians. Use every step; independent prerequisites may be arranged in either valid order.",
+          "answer": [2, 4, 1, 3],
+          "hints": [
+            "The comparison interval must be set before applying its ratio inequalities.",
+            "The squeeze conclusion requires both the inequalities and the common outer limit."
+          ],
+          "solution": "First restrict the inputs so the geometric comparison is valid. Establish the ratio bounds and, independently, the outer limit $\\cos x\\to1$. Only after both facts are available can squeeze produce the target limit. The graph records these prerequisites without imposing an unnecessary order on independent facts.",
+          "concept": "A geometric squeeze proof",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The geometric bound $0\\le1-\\cos x\\le x^2/2$ gives $\\cos x\\to1$; the constant upper bound also tends to $1$.",
+            "Restrict to $0<|x|<\\pi/2$ and use radian angle measure.",
+            "Apply the squeeze theorem to conclude $\\sin x/x\\to1$.",
+            "Unit-circle comparisons for positive angles, extended by evenness, give $\\cos x\\le\\sin x/x\\le1$ in this punctured interval."
+          ],
+          "proof_dependencies": [
+            [2, 4],
+            [4, 3],
+            [1, 3]
+          ],
+          "proof_rationales": {
+            "1": "The geometric cosine estimate follows from the half-angle identity and the elementary sine bound, so it does not assume the desired ratio limit.",
+            "2": "The restricted punctured interval is exactly where the unit-circle comparison and nonzero ratio used next are valid.",
+            "3": "Both bounding functions have the same limit and the middle function lies between them on every sufficiently near nonzero input.",
+            "4": "For positive angles the area comparison yields the ratio bounds, and evenness transfers them to negative inputs without changing the inequality."
+          }
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-08",
+          "kind": "number",
+          "prompt": "Angles are in radians. Evaluate $\\lim_{x\\to0}\\sin(3x)/\\sin(2x)$.",
+          "answer": 1.5,
+          "hints": [
+            "For sufficiently small nonzero $x$, the denominator is nonzero.",
+            "Rewrite as $(3/2)[\\sin(3x)/(3x)]/[\\sin(2x)/(2x)]$."
+          ],
+          "solution": "Both bracketed sine ratios tend to $1$. The denominator ratio has nonzero limit $1$, so the quotient law applies after the rewrite and gives $3/2$.",
+          "concept": "A ratio of rescaled sine limits",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-09",
+          "kind": "number",
+          "prompt": "Using radians, evaluate $\\lim_{x\\to0}(\\sqrt{1+x}-1)/\\sin(2x)$.",
+          "answer": 0.25,
+          "hints": [
+            "Rationalize the numerator to obtain $x/(\\sqrt{1+x}+1)$.",
+            "The remaining ratio $x/\\sin(2x)$ tends to $1/2$."
+          ],
+          "solution": "For sufficiently small nonzero $x$, the expression equals $[x/\\sin(2x)]/[\\sqrt{1+x}+1]$. The two factors tend to $1/2$ and $1/2$, respectively, so the limit is $1/4$. The real radical domain and nonzero sine denominator hold in a small punctured interval.",
+          "concept": "Combining a conjugate with a sine ratio",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "limit-laws-and-squeeze-theorem-10",
+          "kind": "choice",
+          "prompt": "If $\\lim_{x\\to a}f(x)^2=4$, must $\\lim_{x\\to a}f(x)=2$?",
+          "answer": "No; even the constant function $f(x)=-2$ is a counterexample.",
+          "hints": [
+            "The nonnegative square root of $f(x)^2$ is $|f(x)|$, not always $f(x)$.",
+            "Test a constant negative function."
+          ],
+          "solution": "For $f(x)=-2$, the square is constantly $4$, but the function itself tends to $-2$. More complicated functions can also alternate signs. A limit of the square alone does not identify a positive limit of the original function.",
+          "concept": "Squaring loses sign information",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "Yes; a square always preserves the sign of the unsquared function.",
+            "No; even the constant function $f(x)=-2$ is a counterexample.",
+            "Yes; taking a positive square root always recovers $f(x)$.",
+            "No; $f(x)^2$ can never have a limit when $f$ is negative."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "continuity-and-discontinuities",
+      "title": "Continuity and discontinuities",
+      "summary": "Match limits to values, classify holes, jumps and oscillation, and check domains before using continuity of algebraic combinations or compositions.",
+      "objectives": [
+        "Use the value-limit equality to test continuity and choose missing point values.",
+        "Match parameters in piecewise definitions using both one-sided limits.",
+        "Distinguish removable, jump, infinite and oscillatory failures of continuity.",
+        "Apply continuity laws with domain and endpoint conditions made explicit."
+      ],
+      "sections": [
+        {
+          "heading": "Three checks at an interior point",
+          "body": "To be continuous at an interior point $a$, a real-valued function must be defined at $a$, have a finite two-sided limit there, and have that limit equal to $f(a)$. A removable discontinuity has a finite nearby limit but a missing or mismatched point value. It can be repaired by assigning that limit at the point. A jump has unequal finite one-sided limits and cannot be repaired by changing just one value. Infinite divergence and persistent oscillation are other failures; neither supplies a finite value for a one-point repair."
+        },
+        {
+          "heading": "Piecewise matching is a system of conditions",
+          "body": "For a piecewise formula, compute each relevant one-sided limit with its own expression, then equate those limits to the stated point value. This can produce two independent equations for two parameters. A single equation relating the left and right limits is insufficient if the function assigns a third, different value at the join. At an endpoint of an interval domain, continuity uses only the available side: on $[a,b]$, right continuity is required at $a$ and left continuity at $b$."
+        },
+        {
+          "heading": "Algebraic formulas retain their domains",
+          "body": "Polynomials are continuous on the real line; a rational formula is continuous where its denominator is nonzero. Cancellation can reveal a removable hole, but it does not retroactively define the original function at its excluded input. A remaining denominator zero may still be a pole. The floor function illustrates a different phenomenon: at an integer $m$, its left limit is $m-1$, while its right limit and assigned value are $m$. Its jump size is $1$ even though one-sided continuity holds on the right."
+        },
+        {
+          "heading": "Composition needs the inner value to fit",
+          "body": "If $g$ is continuous at $a$ and $f$ is continuous at $g(a)$, and the composite is defined in a suitable domain neighborhood, then $f\\circ g$ is continuous at $a$. The domain clause matters. For $\\ln(g(x))$, the inner value must be positive at the point; continuity then keeps it positive nearby. If $g(a)=0$, the logarithmic composite is not even defined at $a$. Similar care applies to reciprocals and square roots, whose domains cannot be ignored simply because an inner expression is continuous."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $F(x)=3x+a$ for $x<2$, $F(2)=7$, and $F(x)=bx-1$ for $x>2$. Find $a,b$ for continuity at $2$.",
+          "steps": [
+            "The left limit is $6+a$ and must equal the assigned value $7$, giving $a=1$.",
+            "The right limit is $2b-1$ and must also equal $7$, giving $b=4$.",
+            "With these values, both one-sided limits equal $7=F(2)$, so the full value-limit condition is satisfied."
+          ],
+          "result": "Continuity holds exactly for $(a,b)=(1,4)$. Matching the branches without the assigned point value would miss a condition."
+        },
+        {
+          "prompt": "Classify the excluded inputs of $r(x)=(x^2-16)/((x-4)(x+2))$.",
+          "steps": [
+            "The original denominator excludes $x=4$ and $x=-2$. Factor the numerator as $(x-4)(x+4)$.",
+            "For allowed inputs, cancel $x-4$ to obtain $(x+4)/(x+2)$. At $x=4$, this formula has the finite limiting value $8/6=4/3$.",
+            "At $x=-2$, the simplified numerator tends to $2$ and the denominator tends to $0$ with changing sign; no finite extension is possible there."
+          ],
+          "result": "There is a removable hole of height $4/3$ at $4$, and a pole at $-2$. Only the hole can be repaired by assigning a finite point value."
+        }
+      ],
+      "questions": [
+        {
+          "id": "continuity-and-discontinuities-01",
+          "kind": "number",
+          "prompt": "Define $f(x)=(x^2-1)/(x-1)$ for $x\\ne1$, and $f(1)=k$. Which number $k$ makes $f$ continuous at $1$?",
+          "answer": 2,
+          "hints": [
+            "Cancel the common factor away from $1$.",
+            "The assigned point value must equal the limit of $x+1$."
+          ],
+          "solution": "For $x\\ne1$, the expression equals $x+1$ and tends to $2$. Assigning $k=2$ makes the point value equal that finite limit, satisfying continuity.",
+          "concept": "Repairing a removable discontinuity",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "continuity-and-discontinuities-02",
+          "kind": "vector",
+          "prompt": "Let $F(x)=2x+a$ for $x<1$, $F(1)=5$, and $F(x)=bx+1$ for $x>1$. Return $[a,b]$ for continuity at $1$.",
+          "answer": [3, 4],
+          "hints": [
+            "Set the left limit $2+a$ equal to $5$.",
+            "Independently set the right limit $b+1$ equal to $5$."
+          ],
+          "solution": "Continuity requires $2+a=5$ and $b+1=5$. These give $a=3$ and $b=4$. Both one-sided limits then agree with the actual value $F(1)=5$.",
+          "concept": "Two branch conditions and the assigned value",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "continuity-and-discontinuities-03",
+          "kind": "choice",
+          "prompt": "At a point $a$, a function has left limit $1$ and right limit $3$. Can continuity be restored by changing only $f(a)$?",
+          "answer": "No; the unequal one-sided limits form a jump that a point assignment cannot repair.",
+          "hints": [
+            "An interior-point limit must describe both directions.",
+            "A point assignment does not alter either one-sided limit."
+          ],
+          "solution": "The two one-sided limits disagree, so there is no finite two-sided limit to match with a point value. Assigning $1$, $2$, $3$, or any other number cannot change that nearby jump.",
+          "concept": "A jump is not a removable hole",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "No; the unequal one-sided limits form a jump that a point assignment cannot repair.",
+            "Yes; assigning the average $2$ always repairs a jump.",
+            "Yes; assigning the right limit always makes an interior point continuous.",
+            "Yes; deleting $f(a)$ makes the function continuous at $a$."
+          ]
+        },
+        {
+          "id": "continuity-and-discontinuities-04",
+          "kind": "vector",
+          "prompt": "For the original rational function $r(x)=(x^2-9)/((x-3)(x+1))$, return $[\\text{height of its removable hole},\\text{location of its pole}]$.",
+          "answer": [1.5, -1],
+          "hints": [
+            "Record both original denominator zeros before cancellation.",
+            "The simplified formula is $(x+3)/(x+1)$ at allowed inputs."
+          ],
+          "solution": "The excluded input $3$ is removable because the simplified formula tends to $6/4=3/2$. At $-1$, the remaining denominator vanishes while the numerator tends to $2$, giving a pole. The requested vector is $[3/2,-1]$.",
+          "concept": "Distinguishing cancellation from a remaining pole",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "continuity-and-discontinuities-05",
+          "kind": "choice",
+          "prompt": "Which hypotheses justify continuity of $f(g(x))$ at $a$, with the composite defined near $a$?",
+          "answer": "$g$ is continuous at $a$ and $f$ is continuous at $g(a)$.",
+          "hints": [
+            "The inner output approaches $g(a)$.",
+            "The outer function must be continuous at that inner output, not automatically at $a$."
+          ],
+          "solution": "Continuity of $g$ gives $g(x)\\to g(a)$, and continuity of $f$ at that value gives $f(g(x))\\to f(g(a))$. The domain compatibility ensures these expressions are defined in the neighborhood used by the theorem.",
+          "concept": "The correct points in a composition theorem",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "$f$ is continuous at $a$ and $g$ is continuous at $f(a)$, regardless of their domains.",
+            "$g$ has any finite limit at $a$, even if it differs from $g(a)$.",
+            "$g$ is continuous at $a$ and $f$ is continuous at $g(a)$.",
+            "$f$ is bounded and $g$ is defined at $a$, with no other assumptions."
+          ]
+        },
+        {
+          "id": "continuity-and-discontinuities-06",
+          "kind": "choice",
+          "prompt": "Set $h(x)=\\sin(1/x)$ for $x\\ne0$ and $h(0)=0$. Which classification at $0$ is correct?",
+          "answer": "An oscillatory discontinuity that no single reassignment of $h(0)$ can repair.",
+          "hints": [
+            "Boundedness is weaker than convergence.",
+            "Use sequences of phases with sine values $1$ and $-1$."
+          ],
+          "solution": "The oscillation persists arbitrarily near zero, so neither a finite two-sided limit nor the needed one-sided limits exist. Bounded outputs and an assigned value inside their range do not establish continuity.",
+          "concept": "Bounded oscillation need not have a limit",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "A removable discontinuity because the function is bounded.",
+            "An oscillatory discontinuity that no single reassignment of $h(0)$ can repair.",
+            "A jump with two finite one-sided limits.",
+            "A continuous point because the assigned value is between $-1$ and $1$."
+          ]
+        },
+        {
+          "id": "continuity-and-discontinuities-07",
+          "kind": "number",
+          "prompt": "For the floor function $f(x)=\\lfloor x\\rfloor$, find the jump size $\\lim_{x\\to2^+}f(x)-\\lim_{x\\to2^-}f(x)$.",
+          "answer": 1,
+          "hints": [
+            "Immediately below $2$, the greatest integer not exceeding $x$ is $1$.",
+            "Immediately above $2$, that integer is $2$."
+          ],
+          "solution": "The left limit is $1$ and the right limit is $2$. Subtracting in the stated right-minus-left order gives the jump size $2-1=1$.",
+          "concept": "Measuring a floor-function jump",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "continuity-and-discontinuities-08",
+          "kind": "proof",
+          "prompt": "Order a proof that the product of two real functions continuous at an interior point $a$ is continuous there. Both functions are defined in a neighborhood of $a$. Use every step.",
+          "answer": [3, 2, 4, 1],
+          "hints": [
+            "The two component-limit facts are independent.",
+            "The product law needs both component limits before the final value comparison."
+          ],
+          "solution": "Either component continuity fact may be stated first. Once both are known, the product law computes the finite product limit. Comparing it with $(fg)(a)$ then proves continuity. The prerequisite graph accepts both independent-step orders.",
+          "concept": "Continuity via the product limit law",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Since $(fg)(a)=f(a)g(a)$, this limit equals the product function's value at $a$, proving continuity.",
+            "Continuity of $g$ gives $\\lim_{x\\to a}g(x)=g(a)$, a finite real number.",
+            "Continuity of $f$ gives $\\lim_{x\\to a}f(x)=f(a)$, a finite real number.",
+            "The finite product law gives $\\lim_{x\\to a}f(x)g(x)=f(a)g(a)$."
+          ],
+          "proof_dependencies": [
+            [3, 4],
+            [2, 4],
+            [4, 1]
+          ],
+          "proof_rationales": {
+            "1": "The definition of continuity is completed only after the computed product limit has been matched to the product's assigned value.",
+            "2": "The second continuity hypothesis independently supplies the other finite limit needed before the product law can be applied.",
+            "3": "The first continuity hypothesis supplies a finite limit with its value explicitly identified, as required by the product law.",
+            "4": "Both finite component limits must be established before the multiplication law identifies the limit of their product."
+          }
+        },
+        {
+          "id": "continuity-and-discontinuities-09",
+          "kind": "number",
+          "prompt": "Angles are in radians. Define $p(x)=\\sin(7x)/x$ for $x\\ne0$ and $p(0)=k$. Find $k$ for continuity at $0$.",
+          "answer": 7,
+          "hints": [
+            "Rewrite the punctured expression as $7\\sin(7x)/(7x)$.",
+            "The point value must match the resulting finite limit."
+          ],
+          "solution": "The standard radian sine ratio tends to $1$, so the punctured expression tends to $7$. Continuity holds exactly when the assigned value is $k=7$.",
+          "concept": "A continuous extension using a trigonometric limit",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "continuity-and-discontinuities-10",
+          "kind": "choice",
+          "prompt": "Suppose $g$ is continuous at $a$ and $g(a)=0$. What can be said about the real composite $H(x)=\\ln(g(x))$ wherever that formula is defined?",
+          "answer": "It is not defined at $a$, so the formula alone does not give a function continuous at $a$.",
+          "hints": [
+            "The real logarithm is defined only for positive arguments.",
+            "Continuity at a point requires a value there."
+          ],
+          "solution": "Since $g(a)=0$ and the real logarithm is undefined at zero, $H(a)$ is absent from this formula. The composition theorem cannot be applied at $a$. If instead $g(a)>0$, continuity of $g$ would keep its values positive nearby and permit the usual theorem.",
+          "concept": "A domain obstruction in logarithmic composition",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "It is automatically continuous at $a$ with value $0$.",
+            "It is automatically continuous at $a$ because logarithms are continuous on every real input.",
+            "Its value at $a$ is $1$ because $\\ln(0)=1$.",
+            "It is not defined at $a$, so the formula alone does not give a function continuous at $a$."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "intermediate-and-extreme-value-theorems",
+      "title": "Intermediate and extreme value theorems",
+      "summary": "Translate continuity and interval hypotheses into existence guarantees, quantify bisection, and locate extrema through algebra while separating existence from uniqueness.",
+      "objectives": [
+        "Apply the intermediate value theorem to roots and nonzero target levels.",
+        "Update a sign-changing bisection bracket and compute an exact width guarantee.",
+        "Use the extreme value theorem with all of its hypotheses, and construct counterexamples when a hypothesis fails.",
+        "Find attained extrema of quadratic and absolute-value functions without differentiation."
+      ],
+      "sections": [
+        {
+          "heading": "Intermediate values are guaranteed, not located",
+          "body": "If $f$ is continuous on $[a,b]$ and $y$ lies between $f(a)$ and $f(b)$, the intermediate value theorem guarantees some $c\\in[a,b]$ with $f(c)=y$. If $y$ lies strictly between the endpoint values, that $c$ lies in $(a,b)$. For a root, use $y=0$; for another target, apply the same theorem directly or to $g(x)=f(x)-y$. The theorem gives existence, not uniqueness or the midpoint location. A separate monotonicity argument would be needed to prove uniqueness."
+        },
+        {
+          "heading": "Bisection keeps a certified bracket",
+          "body": "Start with a continuous function whose endpoint values have opposite signs. Evaluate the midpoint. If it is exactly zero, a root has been found; otherwise retain the half interval whose endpoint values still have opposite signs. After $n$ exact halvings the width is $(b-a)/2^n$, provided the process has not already found an exact root. A midpoint estimate has error at most half the current width from some bracketed root. A requested width and a requested midpoint error therefore lead to different stopping inequalities."
+        },
+        {
+          "heading": "Extreme values need attainment",
+          "body": "The extreme value theorem states that a real function continuous on a closed bounded interval $[a,b]$ attains a minimum and a maximum there. Boundedness alone is weaker: $f(x)=x$ on $(0,1)$ has lower and upper bounds but attains neither endpoint bound. A closed bounded domain alone is also insufficient without continuity. A discontinuous endpoint assignment can remove the infimum from the attained range. The theorem guarantees the existence of extrema, but an additional argument must locate them."
+        },
+        {
+          "heading": "Locate simple extrema by algebra",
+          "body": "Completing the square writes $x^2-4x+7=(x-2)^2+3$, so its minimum occurs at $2$ if that input lies in the interval. Its maximum on a bounded interval comes from the largest available distance to $2$. For $|x-2|+|x+1|$, split at $-1$ and $2$: the middle segment is constantly $3$, and the outer segments are linear. These exact descriptions identify attained values without derivative rules, which belong to the next stage of the roadmap."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $f(x)=x^3-5$, start bisection on $[1,2]$. Find the next bracket and a width guarantee after four exact halvings if no exact root has been found.",
+          "steps": [
+            "The polynomial is continuous, with $f(1)=-4$ and $f(2)=3$, so the initial bracket contains at least one root by the intermediate value theorem.",
+            "Its midpoint is $3/2$. Evaluating gives $f(3/2)=27/8-5=-13/8<0$, so retain $[3/2,2]$, whose endpoint signs are still opposite.",
+            "The original width is $1$. Each exact halving divides the width by $2$, so four total halvings produce width $1/16$. The corresponding midpoint is within $1/32$ of some retained root."
+          ],
+          "result": "The next bracket is $[3/2,2]$. After four total halvings the width is $1/16$, with midpoint error at most $1/32$."
+        },
+        {
+          "prompt": "Find the minimum and maximum values of $p(x)=x^2-6x+11$ on $[0,7]$.",
+          "steps": [
+            "The polynomial is continuous on the closed bounded interval, so both extrema are attained. Complete the square: $p(x)=(x-3)^2+2$.",
+            "The input $3$ belongs to the interval and makes the square zero. Thus the minimum is $2$, attained at $x=3$.",
+            "Distances from $3$ range from $0$ to $4$ on $[0,7]$. The largest occurs at $x=7$, so the maximum is $4^2+2=18$; the other endpoint gives only $11$."
+          ],
+          "result": "The attained minimum is $2$ and maximum is $18$. Existence and location have both been justified."
+        }
+      ],
+      "questions": [
+        {
+          "id": "intermediate-and-extreme-value-theorems-01",
+          "kind": "choice",
+          "prompt": "A real function $f$ is continuous on $[0,2]$, with $f(0)=-3$ and $f(2)=4$. Which conclusion follows from the intermediate value theorem alone?",
+          "answer": "There is at least one root in $(0,2)$, with no uniqueness guarantee.",
+          "hints": [
+            "Zero lies strictly between the endpoint values.",
+            "The theorem does not impose monotonicity."
+          ],
+          "solution": "Continuity and the strict sign change guarantee some interior input with value zero. The theorem neither counts all roots nor locates one at the midpoint, so uniqueness and an exact location do not follow.",
+          "concept": "Existence does not imply uniqueness",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "There is at least one root in $(0,2)$, with no uniqueness guarantee.",
+            "There is exactly one root in $(0,2)$.",
+            "The root is necessarily at $x=1$.",
+            "Every point of $(0,2)$ is a root."
+          ]
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-02",
+          "kind": "vector",
+          "prompt": "Perform one bisection update for $f(x)=x^3-2$ on $[1,2]$. Return the retained bracket $[\\text{left},\\text{right}]$.",
+          "answer": [1, 1.5],
+          "hints": [
+            "Evaluate the function at the midpoint $3/2$.",
+            "Retain the half whose endpoint signs remain opposite."
+          ],
+          "solution": "The midpoint value is $27/8-2=11/8>0$, while $f(1)=-1<0$. The sign-changing half is therefore $[1,3/2]$, which still contains a root by continuity.",
+          "concept": "Preserving a sign-changing bracket",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-03",
+          "kind": "vector",
+          "prompt": "For $p(x)=x^2-4x+7$ on $[0,5]$, return $[\\text{minimum value},\\text{maximum value}]$.",
+          "answer": [3, 12],
+          "hints": [
+            "Complete the square about $x=2$.",
+            "Find the smallest and largest distances to $2$ permitted by the interval."
+          ],
+          "solution": "Writing $p(x)=(x-2)^2+3$ shows the minimum $3$ at the allowed input $2$. The largest allowed distance from $2$ is $3$, attained at $5$, so the maximum is $9+3=12$.",
+          "concept": "Attained quadratic extrema without derivatives",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-04",
+          "kind": "choice",
+          "prompt": "The function $f(x)=x$ is continuous on $(0,1)$. Which statement about its extreme values is correct?",
+          "answer": "It attains neither a minimum nor a maximum on this domain, despite being bounded.",
+          "hints": [
+            "The endpoint inputs are not part of the domain.",
+            "Every allowed $x$ has both a smaller and a larger allowed neighbor."
+          ],
+          "solution": "The values approach $0$ and $1$ but never equal them. For each $x\\in(0,1)$, the inputs $x/2$ and $(x+1)/2$ give smaller and larger values. Thus no minimum or maximum is attained.",
+          "concept": "An open interval can omit the extremal bounds",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "It attains a minimum of $0$ and a maximum of $1$.",
+            "It attains neither a minimum nor a maximum on this domain, despite being bounded.",
+            "It attains a minimum of $1/2$ because the interval has a midpoint.",
+            "Continuity guarantees both extrema on every bounded interval, including open ones."
+          ]
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-05",
+          "kind": "number",
+          "prompt": "A bisection bracket starts with width $3$. Assuming no exact root is found, what is the smallest number $n$ of exact halvings that guarantees bracket width at most $1/32$?",
+          "answer": 7,
+          "hints": [
+            "After $n$ halvings the width is $3/2^n$.",
+            "Compare powers of two with $96$; the question asks for width, not midpoint error."
+          ],
+          "solution": "The requirement $3/2^n\\le1/32$ is equivalent to $2^n\\ge96$. Since $2^6=64<96$ and $2^7=128\\ge96$, the minimum number of halvings is $7$.",
+          "concept": "An exact bisection stopping count",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-06",
+          "kind": "proof",
+          "prompt": "Suppose $f$ is continuous on $[0,2]$, $f(0)=-1$, and $f(2)=3$. Order a proof that $f(c)=1$ for some $c\\in(0,2)$. Use every step.",
+          "answer": [3, 4, 1, 2],
+          "hints": [
+            "Translate the desired output level to zero.",
+            "The continuity and endpoint-sign facts can be checked independently after defining $g$."
+          ],
+          "solution": "After defining $g=f-1$, establish its continuity and its strict endpoint sign change. Either of those two checks can precede the other. Apply the intermediate value theorem only after both facts, then translate $g(c)=0$ back to $f(c)=1$.",
+          "concept": "An intermediate value proof at a nonzero target",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The endpoint values are $g(0)=-2$ and $g(2)=2$, which have opposite signs.",
+            "The intermediate value theorem gives an interior $c$ with $g(c)=0$; by its definition, $f(c)=1$.",
+            "Define $g(x)=f(x)-1$ on $[0,2]$.",
+            "Subtracting a constant preserves continuity, so $g$ is continuous on $[0,2]$."
+          ],
+          "proof_dependencies": [
+            [3, 4],
+            [3, 1],
+            [4, 2],
+            [1, 2]
+          ],
+          "proof_rationales": {
+            "1": "The stated endpoint data evaluate to strictly opposite signs after the target is subtracted, ensuring that a resulting zero is interior.",
+            "2": "Continuity and the strict sign change together permit the intermediate value theorem, and undoing the definition returns the required target level.",
+            "3": "The auxiliary function translates the target level into a zero and must be defined before its properties are discussed.",
+            "4": "The continuity hypothesis on the original function and the constant subtraction law supply the continuity needed for the theorem."
+          }
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-07",
+          "kind": "choice",
+          "prompt": "On $[0,1]$, define $f(0)=1$ and $f(x)=x$ for $0<x\\le1$. Which statement is correct?",
+          "answer": "Its infimum is $0$ but no minimum is attained; the endpoint discontinuity prevents applying the extreme value theorem.",
+          "hints": [
+            "Inspect the point value at zero and the right-hand limit there.",
+            "For every positive output, a smaller positive output still occurs."
+          ],
+          "solution": "The right limit at $0$ is $0$, while the assigned value is $1$, so the function is discontinuous there. Its outputs are $(0,1]$; their lower bound $0$ is never attained. Closedness and boundedness of the domain alone are insufficient.",
+          "concept": "A closed bounded domain without continuity",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It attains a minimum of $0$ at the left endpoint.",
+            "Every function on a closed bounded interval must attain a minimum.",
+            "Its infimum is $0$ but no minimum is attained; the endpoint discontinuity prevents applying the extreme value theorem.",
+            "It is continuous because every value lies in $[0,1]$."
+          ]
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-08",
+          "kind": "vector",
+          "prompt": "For $f(x)=|x-2|+|x+1|$ on $[-3,4]$, return $[\\text{minimum value},\\text{maximum value}]$.",
+          "answer": [3, 7],
+          "hints": [
+            "Split the interval at $-1$ and $2$.",
+            "Between those two inputs the sum is constant; on the outer pieces it is linear."
+          ],
+          "solution": "For $-1\\le x\\le2$, the sum is $(2-x)+(x+1)=3$. To the left it is $1-2x$, and to the right it is $2x-1$. The two outer endpoints both give $7$, so the attained minimum and maximum are $3$ and $7$.",
+          "concept": "Piecewise linear extrema",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-09",
+          "kind": "number",
+          "prompt": "A function $f$ is continuous on $[0,1]$, with $f(0)=-2$ and $f(1)=3$. How many distinct integer output levels are guaranteed to occur at some interior input in $(0,1)$ by the intermediate value theorem alone?",
+          "answer": 4,
+          "hints": [
+            "List the integers strictly between $-2$ and $3$.",
+            "The endpoint levels themselves need not be reached again inside the interval."
+          ],
+          "solution": "The integers $-1,0,1,2$ lie strictly between the endpoint outputs, so each is attained at an interior input. The endpoint levels are not guaranteed inside: the continuous increasing line $f(x)=-2+5x$ reaches them only at the endpoints. The guaranteed count is $4$.",
+          "concept": "Counting strictly intermediate target levels",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "intermediate-and-extreme-value-theorems-10",
+          "kind": "choice",
+          "prompt": "Let $f(x)=-1$ for $x<0$ and $f(x)=1$ for $x\\ge0$ on $[-1,1]$. Why does the endpoint sign change not guarantee a root?",
+          "answer": "The function is discontinuous at $0$, so the continuity hypothesis of the intermediate value theorem fails.",
+          "hints": [
+            "Check whether the output ever equals zero.",
+            "A root-existence theorem needs its continuity hypothesis, not merely endpoint signs."
+          ],
+          "solution": "The outputs are only $-1$ and $1$, so no root exists. The jump at zero violates continuity on the interval. This demonstrates why opposite endpoint signs alone are insufficient.",
+          "concept": "A sign change without continuity",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "The function is discontinuous at $0$, so the continuity hypothesis of the intermediate value theorem fails.",
+            "The intermediate value theorem requires equal endpoint signs.",
+            "The interval is closed and therefore disallows roots.",
+            "The function has a root at $0$ because its two branches average to zero."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "epsilon-delta-intuition",
+      "title": "Epsilon–delta intuition",
+      "summary": "Turn output tolerances into input guarantees, respect quantifier order, and distinguish a convenient sufficient neighborhood from the largest possible one.",
+      "objectives": [
+        "Read and negate the quantifiers in a finite-limit definition.",
+        "Construct a working delta for linear, quadratic and reciprocal expressions.",
+        "Compute exact integer thresholds from explicitly stated error certificates.",
+        "Explain why smaller neighborhoods preserve a guarantee and why domain restrictions matter."
+      ],
+      "sections": [
+        {
+          "heading": "The output tolerance is announced first",
+          "body": "The finite-limit statement says: for every $\\epsilon>0$, there is a $\\delta>0$ such that every domain input with $0<|x-a|<\\delta$ satisfies $|f(x)-L|<\\epsilon$. The chosen $\\delta$ may depend on $\\epsilon$ and the fixed data, but not on the particular input $x$ that will later be tested. A useful mental picture is a challenge: an output accuracy is requested first, then you supply one input neighborhood that works simultaneously for all allowed inputs inside it."
+        },
+        {
+          "heading": "Linear estimates are exact",
+          "body": "For $f(x)=mx+b$ and candidate limit $ma+b$, the error is exactly $|m||x-a|$. If $m\\ne0$, choose $\\delta=\\epsilon/|m|$; the strict input inequality then makes the output error strictly below $\\epsilon$. If $m=0$, any positive $\\delta$ works. There is usually no unique working neighborhood: every smaller positive $\\delta$ also works. When a problem restricts $\\delta$ to $1/k$ for an integer $k$, solve the inequality exactly and inspect whether the boundary is included or excluded."
+        },
+        {
+          "heading": "First control the extra factor",
+          "body": "For $f(x)=x^2$ at $a=2$, factor the error as $|x-2||x+2|$. Impose $|x-2|<1$, which gives $1<x<3$ and hence $|x+2|<5$. Now $\\delta=\\min(1,\\epsilon/5)$ is sufficient. This bound is convenient, not necessarily the largest working delta. For a reciprocal at $2$, the same cap keeps $x>1$ and gives $|1/x-1/2|=|x-2|/(2|x|)<|x-2|/2$. A domain or denominator cap is part of the proof, not an optional afterthought."
+        },
+        {
+          "heading": "Failure and domain-relative guarantees",
+          "body": "Failure of a proposed finite limit means there exists one $\\epsilon_0>0$ such that every positive $\\delta$ permits some domain input with $0<|x-a|<\\delta$ and output error at least $\\epsilon_0$. The bad input may depend on $\\delta$. For $\\sin(1/x)$ and candidate $0$, choose arbitrarily small inputs where the output is $1$. The definition always quantifies only over the domain: for $\\sqrt{x}$ at $0$, permitted inputs are nonnegative, and $\\delta=\\epsilon^2$ gives $\\sqrt{x}<\\epsilon$ for all $0<x<\\delta$."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $f(x)=5x+2$ at $a=1$, produce a delta for $\\epsilon=0.15$ and show it controls all allowed inputs.",
+          "steps": [
+            "The candidate limit is $f(1)=7$, and the exact error identity is $|f(x)-7|=5|x-1|$.",
+            "Choose $\\delta=0.15/5=0.03$. This number depends on the requested tolerance but not on the later input $x$.",
+            "If $0<|x-1|<0.03$, multiplying the strict inequality by $5$ gives $|f(x)-7|<0.15$, as required for every such input."
+          ],
+          "result": "The neighborhood radius $\\delta=0.03$ works. Every smaller positive radius works for the same tolerance as well."
+        },
+        {
+          "prompt": "Construct a sufficient delta for $\\lim_{x\\to3}x^2=9$ at an arbitrary tolerance $\\epsilon>0$.",
+          "steps": [
+            "Factor $|x^2-9|=|x-3||x+3|$. To control the second factor, first plan to keep $|x-3|<1$.",
+            "This restriction gives $2<x<4$ and $|x+3|<7$. Therefore the error is less than $7|x-3|$ in this neighborhood.",
+            "Set $\\delta=\\min(1,\\epsilon/7)$. Then $0<|x-3|<\\delta$ respects the cap and gives $|x^2-9|<7\\delta\\le\\epsilon$."
+          ],
+          "result": "The choice $\\delta=\\min(1,\\epsilon/7)$ proves the limit. It is a sufficient certificate, without claiming to be the maximal possible radius."
+        }
+      ],
+      "questions": [
+        {
+          "id": "epsilon-delta-intuition-01",
+          "kind": "number",
+          "prompt": "For $f(x)=3x-1$ at $a=2$, let $\\epsilon=0.06$ and restrict $\\delta=1/k$ with positive integer $k$. What is the smallest $k$ such that $0<|x-2|<\\delta$ always implies $|f(x)-5|<\\epsilon$?",
+          "answer": 50,
+          "hints": [
+            "The error is exactly $3|x-2|$.",
+            "Use $3/k\\le0.06$; equality at the excluded neighborhood boundary is allowed."
+          ],
+          "solution": "The error is $3|x-2|<3/k$. A working choice therefore needs $3/k\\le0.06$, or $k\\ge50$. At $k=50$ the strict input inequality supplies the desired strict output inequality. A smaller $k$ permits a distance of $0.02$, whose error equals the forbidden boundary $0.06$.",
+          "concept": "An exact linear epsilon–delta threshold",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "epsilon-delta-intuition-02",
+          "kind": "number",
+          "prompt": "For $0<|x-1|<0.05$, the identity $|(4x+2)-6|=4|x-1|$ yields $|(4x+2)-6|<C$ with $C=4(0.05)$. Compute $C$.",
+          "answer": 0.2,
+          "hints": [
+            "Multiply the neighborhood radius by the absolute slope.",
+            "The strict input inequality remains strict after multiplying by $4$."
+          ],
+          "solution": "The exact error is $4|x-1|$. Since the distance is strictly below $0.05$, the error is strictly below $4(0.05)=0.2$. Thus the stated certificate uses $C=0.2$.",
+          "concept": "Reading a linear error certificate",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "epsilon-delta-intuition-03",
+          "kind": "choice",
+          "prompt": "Which quantifier order expresses the finite-limit condition $\\lim_{x\\to a}f(x)=L$? Here every $x$ is required to lie in the domain.",
+          "answer": "For every $\\epsilon>0$ there exists $\\delta>0$ such that for every $x$, $0<|x-a|<\\delta$ implies $|f(x)-L|<\\epsilon$.",
+          "hints": [
+            "The requested tolerance comes before the chosen neighborhood.",
+            "One delta must control all allowed inputs in that neighborhood, not just a selected sample."
+          ],
+          "solution": "The limit definition has order $\\forall\\epsilon>0\\,\\exists\\delta>0\\,\\forall x$ with the punctured-neighborhood implication. The neighborhood may depend on the tolerance, and its guarantee must hold for every permitted input, not merely one convenient point.",
+          "concept": "The neighborhood must work for every later input",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "There exists $\\delta>0$ such that for every $\\epsilon>0$ and every nearby $x$, the same guarantee holds.",
+            "For every nearby $x$ there exists a positive $\\epsilon$ that exceeds its output error.",
+            "For every $\\epsilon>0$ there exists one nearby $x$ whose output error is below $\\epsilon$.",
+            "For every $\\epsilon>0$ there exists $\\delta>0$ such that for every $x$, $0<|x-a|<\\delta$ implies $|f(x)-L|<\\epsilon$."
+          ]
+        },
+        {
+          "id": "epsilon-delta-intuition-04",
+          "kind": "number",
+          "prompt": "For $x^2$ at $2$, use only the sufficient certificate $|x^2-4|<5\\delta$ when $0<|x-2|<\\delta\\le1$. Let $\\epsilon=3/20$ and $\\delta=1/k$ for positive integer $k$. What is the smallest $k$ certified by the stated bound, requiring $5/k\\le3/20$? Do not optimize the actual quadratic error.",
+          "answer": 34,
+          "hints": [
+            "Solve the stated certificate inequality, not the exact nonlinear inequality.",
+            "The condition is $100\\le3k$; check the two adjacent integers."
+          ],
+          "solution": "The sufficient bound is certified when $5/k\\le3/20$, equivalently $k\\ge100/3$. The least integer is $34$, and its delta also respects the cap $\\delta\\le1$. This answers the specified certificate question without asserting that this radius is optimal for the actual function.",
+          "concept": "A sufficient bound versus the largest valid radius",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "epsilon-delta-intuition-05",
+          "kind": "proof",
+          "prompt": "Order an epsilon–delta proof that $\\lim_{x\\to3}(2x+1)=7$. Use every step.",
+          "answer": [3, 2, 4, 1],
+          "hints": [
+            "Follow the order of the definition: tolerance, neighborhood, arbitrary input, output bound.",
+            "The identity $|(2x+1)-7|=2|x-3|$ explains the choice of radius."
+          ],
+          "solution": "The tolerance is chosen first, then $\\delta=\\epsilon/2$. For an arbitrary input in that punctured neighborhood, the exact error is less than $2\\delta=\\epsilon$. This establishes the universal nearby-input guarantee with the correct dependence of delta.",
+          "concept": "A complete linear limit proof",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Then $|(2x+1)-7|=2|x-3|<2\\delta=\\epsilon$, proving the required guarantee for every such $x$.",
+            "Choose $\\delta=\\epsilon/2$, which is positive and depends only on the requested tolerance.",
+            "Let an arbitrary $\\epsilon>0$ be given.",
+            "Take any real $x$ with $0<|x-3|<\\delta$."
+          ],
+          "proof_dependencies": [
+            [3, 2],
+            [2, 4],
+            [4, 1]
+          ],
+          "proof_rationales": {
+            "1": "The exact error identity and the assumed strict distance bound give the requested strict output inequality for all inputs under consideration.",
+            "2": "The chosen radius is positive because the tolerance is positive, and its factor compensates for the exact error slope of two.",
+            "3": "An arbitrary positive output tolerance must be fixed before selecting an input neighborhood that is allowed to depend on it.",
+            "4": "Only after the neighborhood is fixed can an arbitrary permitted input be tested; the radius must not be chosen separately for that input."
+          }
+        },
+        {
+          "id": "epsilon-delta-intuition-06",
+          "kind": "choice",
+          "prompt": "Which argument correctly disproves the candidate limit $\\lim_{x\\to0}\\sin(1/x)=0$?",
+          "answer": "Fix $\\epsilon_0=1/2$; for every $\\delta>0$, choose large enough $n$ so that $x=1/(\\pi/2+2\\pi n)<\\delta$, giving error $1$.",
+          "hints": [
+            "A failure needs one fixed positive tolerance that defeats every neighborhood.",
+            "The bad input may move closer to zero as delta becomes smaller."
+          ],
+          "solution": "The stated sequence has positive terms approaching zero and sine values exactly $1$. For any delta a sufficiently late term lies in the punctured neighborhood, with error $1\\ge1/2$. This supplies the required fixed tolerance and a violating input for every neighborhood.",
+          "concept": "The quantifiers in failure of a proposed limit",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For each selected $x$, choose an epsilon larger than its error.",
+            "Fix $\\epsilon_0=1/2$; for every $\\delta>0$, choose large enough $n$ so that $x=1/(\\pi/2+2\\pi n)<\\delta$, giving error $1$.",
+            "Choose one fixed nonzero input and claim it lies within every positive delta.",
+            "Show one large delta contains an input with error at least $1/2$."
+          ]
+        },
+        {
+          "id": "epsilon-delta-intuition-07",
+          "kind": "number",
+          "prompt": "For $f(x)=1/x$ at $2$, use only the certificate $|1/x-1/2|<\\delta/2$ when $0<|x-2|<\\delta\\le1$. Let $\\epsilon=1/20$ and $\\delta=1/k$ for positive integer $k$. Find the smallest $k$ certified by $1/(2k)\\le1/20$, without optimizing the exact reciprocal error.",
+          "answer": 10,
+          "hints": [
+            "The cap on delta keeps $x>1$, validating the stated bound.",
+            "Solve the certificate inequality $20\\le2k$."
+          ],
+          "solution": "The cap keeps the input away from the pole and supports the given estimate. The inequality $1/(2k)\\le1/20$ is equivalent to $k\\ge10$. Hence the least certified integer is $10$, which also satisfies $1/k\\le1$. The question explicitly asks for this sufficient bound, not the optimal radius.",
+          "concept": "Keeping a denominator away from zero",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "epsilon-delta-intuition-08",
+          "kind": "choice",
+          "prompt": "For a fixed $\\epsilon>0$, suppose $\\delta_0>0$ satisfies the limit guarantee. What is necessarily true?",
+          "answer": "Every $\\delta$ with $0<\\delta\\le\\delta_0$ also satisfies the same guarantee.",
+          "hints": [
+            "Compare the sets of inputs tested by the two radii.",
+            "A smaller positive neighborhood introduces no new inputs."
+          ],
+          "solution": "If $0<|x-a|<\\delta\\le\\delta_0$, the input already lies in the neighborhood where the original guarantee holds. Thus every smaller positive radius works as well. This does not require any particular point value at $a$.",
+          "concept": "A smaller neighborhood preserves a guarantee",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Every larger positive delta also works.",
+            "There is exactly one working delta for this epsilon.",
+            "The point value $f(a)$ must equal the limit because a delta works.",
+            "Every $\\delta$ with $0<\\delta\\le\\delta_0$ also satisfies the same guarantee."
+          ]
+        },
+        {
+          "id": "epsilon-delta-intuition-09",
+          "kind": "number",
+          "prompt": "A nonnegative output error $E(x)$ obeys $E(x)\\le3|x-a|+|x-a|^2$. Use the cap $0<|x-a|<\\delta\\le1$ to certify $E(x)<4\\delta$. For $\\epsilon=1/50$ and $\\delta=1/k$ with positive integer $k$, find the smallest $k$ certified by $4/k\\le1/50$.",
+          "answer": 200,
+          "hints": [
+            "Under the cap, the squared distance is at most the distance, and the strict radius bound gives the desired strictness.",
+            "Solve $4\\cdot50\\le k$ exactly."
+          ],
+          "solution": "Writing $t=|x-a|$, the cap gives $0<t<\\delta\\le1$, so $E(x)\\le3t+t^2\\le4t<4\\delta$. To make this strictly less than epsilon it is sufficient that $4/k\\le1/50$. The least certified positive integer is $200$.",
+          "concept": "A nonlinear error estimate with an exact integer certificate",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "epsilon-delta-intuition-10",
+          "kind": "choice",
+          "prompt": "For the real function $f(x)=\\sqrt{x}$ on $[0,\\infty)$, which delta choice proves the domain-relative limit $\\lim_{x\\to0}f(x)=0$ for every $\\epsilon>0$?",
+          "answer": "$\\delta=\\epsilon^2$, since permitted $0<x<\\delta$ implies $\\sqrt{x}<\\epsilon$.",
+          "hints": [
+            "Only domain inputs are tested in the definition.",
+            "For positive numbers, squaring the requested output bound gives the input threshold."
+          ],
+          "solution": "For any epsilon greater than zero, delta equal to its square is positive. Every domain input with $0<|x|<\\epsilon^2$ is positive and has square root below epsilon. Excluded negative inputs are irrelevant to the domain-relative limit; a delta linear in epsilon is not valid uniformly for small tolerances.",
+          "concept": "Domain-relative epsilon–delta control",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "$\\delta=\\epsilon$, which works for every positive epsilon without any further restriction.",
+            "$\\delta=1$, independent of the requested epsilon.",
+            "$\\delta=\\epsilon^2$, since permitted $0<x<\\delta$ implies $\\sqrt{x}<\\epsilon$.",
+            "No choice works because negative nearby real inputs are outside the domain."
+          ]
+        }
+      ]
+    }
+  ]
+}
