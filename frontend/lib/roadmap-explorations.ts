@@ -1,6 +1,8 @@
-import { RELATIONS_LAB_TOPICS } from "@/lib/relations-lab";
-import { LIMIT_TOPIC_MODES } from "@/lib/limits-lab";
-import { ROW_REDUCTION_TOPICS } from "@/lib/row-reduction-lab";
+import {
+  RELATIONS_LAB_TOPICS,
+  LIMIT_TOPIC_MODES,
+  ROW_REDUCTION_TOPICS,
+} from "@/lib/roadmap-exploration-connections";
 import { LAB_LESSONS, LAB_MODES, type LabMode } from "@/lib/linear-algebra-lab-types";
 import { COUNTING_LESSONS, COUNTING_MODES, type CountingMode } from "@/lib/counting-lab-types";
 import { FUNCTION_LESSONS, FUNCTION_MODES, type FunctionMode } from "@/lib/function-lab-types";
@@ -83,6 +85,24 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       ],
     },
   ];
+
+export type PublicExploration = {
+  roadmapSlug: string;
+  baseHref: string;
+  href: string;
+  label: string;
+  topicSlugs: string[];
+};
+/** A defensive metadata-only view: changing a caller's copy cannot alter lesson discovery. */
+export function publicExplorations(): PublicExploration[] {
+  return EXPLORATIONS.map((item) => ({
+    roadmapSlug: item.slug,
+    baseHref: item.href,
+    href: item.subject ? `${item.href}?subject=${item.subject}` : item.href,
+    label: item.label,
+    topicSlugs: [...item.topics],
+  }));
+}
 
 export function experimentForTopic(topic: unknown): LabMode {
   return LAB_MODES.find((mode) => LAB_LESSONS[mode].topic === topic) ?? "combinations";

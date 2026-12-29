@@ -1,4 +1,7 @@
 /** Public fixed families. No private questions, executable expressions or owned data. */
+import { LIMIT_TOPIC_MODES } from "@/lib/roadmap-exploration-connections";
+export { LIMIT_TOPIC_MODES } from "@/lib/roadmap-exploration-connections";
+
 type Rational = { readonly n: bigint; readonly d: bigint };
 const gcd = (a: bigint, b: bigint): bigint => {
   let x = a < 0n ? -a : a,
@@ -66,14 +69,6 @@ export const LIMIT_MODE_TITLES: Record<LimitsMode, string> = {
   "one-sided": "Nearby limits and a point value",
   "epsilon-delta": "Epsilon–delta certificates",
 };
-export const LIMIT_TOPIC_MODES = [
-  { topic: "numerical-graphical-and-algebraic-limits", mode: "one-sided" },
-  { topic: "one-sided-and-infinite-limits", mode: "one-sided" },
-  { topic: "limit-laws-and-squeeze-theorem", mode: "one-sided" },
-  { topic: "continuity-and-discontinuities", mode: "one-sided" },
-  { topic: "intermediate-and-extreme-value-theorems", mode: "bisection" },
-  { topic: "epsilon-delta-intuition", mode: "epsilon-delta" },
-] as const;
 export function limitsModeForTopic(topic: unknown): LimitsMode {
   return LIMIT_TOPIC_MODES.find((item) => item.topic === topic)?.mode ?? "one-sided";
 }

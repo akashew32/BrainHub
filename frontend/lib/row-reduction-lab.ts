@@ -219,13 +219,7 @@ export const SYSTEM_PRESETS = [
   },
 ] as const;
 
-export const ROW_REDUCTION_TOPICS = [
-  "gaussian-and-gauss-jordan-elimination",
-  "row-echelon-and-reduced-row-echelon-form",
-  "pivot-and-free-variables",
-  "homogeneous-and-nonhomogeneous-systems",
-  "rank-and-consistency",
-] as const;
+export { ROW_REDUCTION_TOPICS } from "@/lib/roadmap-exploration-connections";
 export function rowReductionPresetForTopic(topic: unknown): number {
   switch (topic) {
     case "row-echelon-and-reduced-row-echelon-form":

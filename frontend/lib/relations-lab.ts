@@ -3,14 +3,7 @@ export type Relation = readonly (readonly boolean[])[];
 export type Pair = [number, number];
 export type RelationProperty = "reflexive" | "symmetric" | "antisymmetric" | "transitive";
 export type ClosureMode = "reflexive" | "transitive" | "reflexive-transitive";
-export const RELATIONS_LAB_TOPICS = [
-  "set-operations-and-identities",
-  "cartesian-products-and-power-sets",
-  "injective-surjective-and-bijective-maps",
-  "equivalence-relations-and-partitions",
-  "partial-orders-and-hasse-diagrams",
-  "closures-and-transitive-reduction",
-] as const;
+export { RELATIONS_LAB_TOPICS } from "@/lib/roadmap-exploration-connections";
 /** Only canonical string topics select an initial experiment; arrays are ignored. */
 export function relationExperimentForTopic(topic: unknown): {
   preset: number;

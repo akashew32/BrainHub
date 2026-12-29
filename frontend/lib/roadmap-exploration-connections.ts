@@ -1,0 +1,26 @@
+/** Public curriculum connections only. Keep discovery independent of lab arithmetic models. */
+export const RELATIONS_LAB_TOPICS = [
+  "set-operations-and-identities",
+  "cartesian-products-and-power-sets",
+  "injective-surjective-and-bijective-maps",
+  "equivalence-relations-and-partitions",
+  "partial-orders-and-hasse-diagrams",
+  "closures-and-transitive-reduction",
+] as const;
+
+export const ROW_REDUCTION_TOPICS = [
+  "gaussian-and-gauss-jordan-elimination",
+  "row-echelon-and-reduced-row-echelon-form",
+  "pivot-and-free-variables",
+  "homogeneous-and-nonhomogeneous-systems",
+  "rank-and-consistency",
+] as const;
+
+export const LIMIT_TOPIC_MODES = [
+  { topic: "numerical-graphical-and-algebraic-limits", mode: "one-sided" },
+  { topic: "one-sided-and-infinite-limits", mode: "one-sided" },
+  { topic: "limit-laws-and-squeeze-theorem", mode: "one-sided" },
+  { topic: "continuity-and-discontinuities", mode: "one-sided" },
+  { topic: "intermediate-and-extreme-value-theorems", mode: "bisection" },
+  { topic: "epsilon-delta-intuition", mode: "epsilon-delta" },
+] as const;
