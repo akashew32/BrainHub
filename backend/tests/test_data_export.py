@@ -234,6 +234,7 @@ def test_archive_preserves_all_owned_learning_sections_and_completed_public_proo
         answers=1,
         progress=1,
         reflections=1,
+        profile_lesson_notes=0,
         bookmarks=1,
         saved_bookmarks=0,
         game_attempts=1,

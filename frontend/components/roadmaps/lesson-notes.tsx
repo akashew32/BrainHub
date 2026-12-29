@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { NotebookPen } from "lucide-react";
+import { ProfileLessonNotes } from "@/components/roadmaps/profile-lesson-notes";
 
 const MAX_NOTES_LENGTH = 4_000;
 
@@ -245,6 +246,13 @@ function NotesEditor({ lessonId, accent }: { lessonId: string; accent: string })
           {downloadMessage}
         </p>
       ) : null}
+      <ProfileLessonNotes
+        lessonId={lessonId}
+        browserText={notes}
+        browserReady={status !== "loading"}
+        getBrowserText={() => currentText.current}
+        onCopy={updateNotes}
+      />
       {conflict ? (
         <section className="mt-5 rounded-xl border border-[#705933] p-4" aria-labelledby={`${uid}-conflict`}>
           <h3 id={`${uid}-conflict`} className="text-lg font-semibold">

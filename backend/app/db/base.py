@@ -124,6 +124,25 @@ class RoadmapBookmark(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
 
+class RoadmapLessonNote(Base):
+    __tablename__ = "roadmap_lesson_notes"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "roadmap_slug", "topic_slug", name="uq_lesson_note_owner_topic"
+        ),
+        CheckConstraint("length(text) <= 4000", name="ck_lesson_note_text_length"),
+        CheckConstraint("revision >= 1 AND revision <= 2147483647", name="ck_lesson_note_revision"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
+    roadmap_slug: Mapped[str] = mapped_column(String(80))
+    topic_slug: Mapped[str] = mapped_column(String(160))
+    text: Mapped[str] = mapped_column(Text, default="", server_default="")
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+
 class RoadmapAssessmentSession(Base):
     __tablename__ = "roadmap_assessment_sessions"
     __table_args__ = (

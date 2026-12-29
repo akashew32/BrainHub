@@ -46,7 +46,7 @@ def test_fresh_all_migrations_create_empty_profile_then_initialize_atomically(po
     postgres_db.migrate()
     factory = factory_for(postgres_db)
     with factory() as db:
-        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0010"
+        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0011"
         assert db.scalar(select(func.count()).select_from(User)) == 0
         assert db.scalar(select(func.count()).select_from(LocalProfile)) == 0
     owner = owner_for(factory)

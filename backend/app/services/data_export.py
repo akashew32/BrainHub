@@ -19,6 +19,7 @@ from app.db.base import (
     GameSession,
     RoadmapAssessmentSession,
     RoadmapBookmark,
+    RoadmapLessonNote,
     RoadmapQuestionAttempt,
     RoadmapQuestionNote,
     RoadmapTopicProgress,
@@ -296,6 +297,12 @@ def _build_export(db: Session, user_id: int, now: datetime) -> dict[str, Any]:
                 ),
             )
             for row in owned(RoadmapTopicProgress, RoadmapTopicProgress.id)
+        ],
+        "profile_lesson_notes": [
+            _columns(
+                row, ("roadmap_slug", "topic_slug", "text", "revision", "created_at", "updated_at")
+            )
+            for row in owned(RoadmapLessonNote, RoadmapLessonNote.id)
         ],
         "reflections": [
             _columns(

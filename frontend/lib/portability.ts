@@ -6,6 +6,7 @@ export type LearningExportCounts = {
   answers: number;
   progress: number;
   reflections: number;
+  profile_lesson_notes?: number;
   bookmarks: number;
   saved_bookmarks: number;
   game_attempts: number;
@@ -26,6 +27,7 @@ export type LearningDataExport = {
     answers: Array<Record<string, unknown>>;
     progress: Array<Record<string, unknown>>;
     reflections: Array<Record<string, unknown>>;
+    profile_lesson_notes?: Array<Record<string, unknown>>;
     game_attempts: Array<Record<string, unknown>>;
     game_sessions: Array<Record<string, unknown>>;
     game_stats: Array<Record<string, unknown>>;
