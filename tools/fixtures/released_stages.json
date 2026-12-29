@@ -12,6 +12,10 @@
     {
       "roadmap_slug": "calculus",
       "stage_index": 1
+    },
+    {
+      "roadmap_slug": "real-analysis",
+      "stage_index": 1
     }
   ]
 }

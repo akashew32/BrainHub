@@ -1,0 +1,1519 @@
+{
+  "version": 1,
+  "roadmap_slug": "real-analysis",
+  "stage_index": 1,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare 18.100A: ordered fields, completeness and Archimedean consequences",
+      "url": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/mit18_100af20_lec_full.pdf"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.S190: completion and constructions of the real numbers",
+      "url": "https://ocw.mit.edu/courses/18-s190-introduction-to-metric-spaces-january-iap-2023/mit18_s190iap23_lec5.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "ordered-field-properties",
+      "title": "Ordered-field properties",
+      "summary": "Track the hypotheses behind algebraic inequalities, signs, reciprocals and absolute-value estimates before invoking completeness.",
+      "objectives": [
+        "Use field and order axioms to justify cancellation, sign changes and positive squaring.",
+        "Solve rational inequalities while excluding denominator zeros and respecting sign changes.",
+        "Derive sharp absolute-value bounds and distinguish universal bounds from unattained estimates."
+      ],
+      "sections": [
+        {
+          "heading": "Algebra and order are compatible",
+          "body": "A field permits addition, subtraction, multiplication, and division by nonzero elements. An ordered field also has a total order preserved by addition: $a<b$ implies $a+c<b+c$. Multiplication preserves a strict inequality when its multiplier is positive, and reverses it when its multiplier is negative. Cancellation in $ac=bc$ requires $c\\ne0$. These hypotheses belong in the argument; dividing by an expression of unknown sign requires a case split."
+        },
+        {
+          "heading": "Signs explain squares",
+          "body": "Every square is nonnegative: if $x\\ge0$, multiply nonnegative quantities; if $x<0$, use $x^2=(-x)^2$ with $-x>0$. A nonzero square is positive. For $0<a<b$, the factorization $b^2-a^2=(b-a)(b+a)>0$ proves $a^2<b^2$. Without the sign restriction, squaring need not preserve order: $-3<2$ but $9>4$. Positive and negative elements cannot be treated as interchangeable multipliers."
+        },
+        {
+          "heading": "Reciprocals and rational inequalities",
+          "body": "For $0<a<b$, divide $b-a>0$ by the positive number $ab$ to obtain $1/a-1/b>0$. Thus reciprocals reverse order within the positive numbers. This statement does not justify multiplying a rational inequality by an unknown-sign denominator. Instead, locate zeros of numerator and denominator, test signs on each resulting interval, include numerator zeros only for a non-strict inequality, and always exclude denominator zeros."
+        },
+        {
+          "heading": "Absolute values convert order to error bounds",
+          "body": "Define $|x|=\\max(x,-x)$. The inequalities $-|x|\\le x\\le|x|$, added for two numbers, give $|x+y|\\le|x|+|y|$. Applying this to $x=(x-y)+y$ and then interchanging x and y yields the reverse triangle inequality $\\bigl||x|-|y|\\bigr|\\le|x-y|$. A bound is sharp only if a permitted configuration attains it or approaches it arbitrarily closely; a convenient estimate is not automatically the smallest one."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Solve $(x+1)/(x-2)\\ge0$ over the reals.",
+          "steps": [
+            "The numerator vanishes at $x=-1$, and the denominator vanishes at $x=2$; the latter point is never allowed.",
+            "For $x<-1$, both numerator and denominator are negative, so their ratio is positive. At $x=-1$, the ratio is zero.",
+            "For $-1<x<2$, the numerator is positive and denominator negative, so the ratio is negative.",
+            "For $x>2$, both factors are positive. Combine these cases and include only the allowed equality point."
+          ],
+          "result": "The solution is $(-\\infty,-1]\\cup(2,\\infty)$. Multiplying by $x-2$ without splitting its sign would lose a branch."
+        },
+        {
+          "prompt": "Assume $|x-2|<1/10$ and $|y+1|<1/5$. Bound the errors in the sum $x+y$ and product $xy$.",
+          "steps": [
+            "Write $x+y-1=(x-2)+(y+1)$. The triangle inequality gives $|x+y-1|<1/10+1/5=3/10$.",
+            "From $|y+1|<1/5$, the triangle inequality gives $|y|<6/5$.",
+            "Factor the product error as $xy+2=(x-2)y+2(y+1)$.",
+            "Therefore $|xy+2|\\le|x-2||y|+2|y+1|<(1/10)(6/5)+2/5=13/25$."
+          ],
+          "result": "The sum error is less than $3/10$, and the product error is less than $13/25$. The latter estimate explicitly controls the changing factor y."
+        }
+      ],
+      "questions": [
+        {
+          "id": "ordered-field-properties-01",
+          "kind": "number",
+          "prompt": "The inequality $-3x+5<14$ has solution $x>c$. Enter c.",
+          "answer": -3,
+          "concept": "division by a negative coefficient",
+          "hints": [
+            "First subtract 5 from both sides.",
+            "Dividing by $-3$ reverses the inequality."
+          ],
+          "solution": "We obtain $-3x<9$, hence $x>-3$. The boundary c is -3; equality does not satisfy the strict inequality.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-02",
+          "kind": "vector",
+          "prompt": "For $2\\le x\\le5$, enter the sharp lower and upper bounds of $1/x$ as [lower, upper].",
+          "answer": [0.2, 0.5],
+          "concept": "positive reciprocal order",
+          "hints": [
+            "All values of x are positive.",
+            "The reciprocal is largest at the smallest permitted positive x."
+          ],
+          "solution": "Positive reciprocals reverse order, so $1/5\\le1/x\\le1/2$. Both bounds are attained, at x=5 and x=2 respectively.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-03",
+          "kind": "choice",
+          "prompt": "If a and b are arbitrary real numbers with $a<b$, which conclusion is always valid?",
+          "answer": "$a+7<b+7$",
+          "concept": "hypotheses for order transformations",
+          "hints": [
+            "Adding the same real number preserves order.",
+            "Squaring and taking reciprocals require extra sign restrictions."
+          ],
+          "solution": "Translation preserves every ordered-field inequality. The other conclusions fail for suitable signs or multipliers: for example a=-3,b=2 disproves the square claim.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "$a+7<b+7$",
+            "$a^2<b^2$",
+            "$1/a>1/b$ and both reciprocals always exist",
+            "$ac<bc$ for every real c"
+          ]
+        },
+        {
+          "id": "ordered-field-properties-04",
+          "kind": "number",
+          "prompt": "Assume $|x-2|\\le1/10$ and $|y+1|\\le1/5$. What is the smallest universal B such that $|x+y-1|\\le B$?",
+          "answer": 0.3,
+          "concept": "sharp sum error bound",
+          "hints": [
+            "Write the sum error using $x-2$ and $y+1$.",
+            "To prove smallest, check whether both errors can have the same extreme sign."
+          ],
+          "solution": "The triangle inequality gives B=1/10+1/5=3/10. It is attained by x=21/10 and y=-4/5, whose two errors are both positive. Thus a smaller universal B fails.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-05",
+          "kind": "number",
+          "prompt": "Among real u and v satisfying $|u|=3$ and $|v|=5$, what is the smallest possible value of $|u-v|$?",
+          "answer": 2,
+          "concept": "attainment in the reverse triangle inequality",
+          "hints": [
+            "The reverse triangle inequality gives a lower bound.",
+            "Choose u and v with the same sign to test attainment."
+          ],
+          "solution": "The lower bound is ||u|-|v||=2. Taking u=3,v=5 attains |u-v|=2, so the smallest possible value is exactly 2.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-06",
+          "kind": "choice",
+          "prompt": "What is the complete solution of $(x-3)/(x+1)<0$?",
+          "answer": "$(-1,3)$",
+          "concept": "strict rational inequality sign chart",
+          "hints": [
+            "Split the real line at -1 and 3.",
+            "The numerator and denominator must have opposite signs."
+          ],
+          "solution": "Only -1<x<3 gives a negative numerator and positive denominator. At x=3 the ratio is zero, and x=-1 is undefined, so both endpoints are excluded.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "$(-1,3)$",
+            "$[-1,3]$",
+            "$(-\\infty,-1)\\cup(3,\\infty)$",
+            "$(-\\infty,3)$"
+          ]
+        },
+        {
+          "id": "ordered-field-properties-07",
+          "kind": "proof",
+          "prompt": "Let $0<a<b$. Order a proof that $a^2<b^2$.",
+          "answer": [1, 4, 2, 3],
+          "concept": "positive squaring through factorization",
+          "hints": [
+            "Prove positivity of each factor in $b^2-a^2$.",
+            "The two factor-positivity facts can be established independently."
+          ],
+          "solution": "Both b-a and b+a are positive. Their product is positive, and it equals b squared minus a squared. The two initial positivity steps may be interchanged.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Because $a<b$, the difference $b-a$ is positive.",
+            "The product $(b-a)(b+a)$ is therefore positive.",
+            "The identity $b^2-a^2=(b-a)(b+a)$ now gives $a^2<b^2$.",
+            "Because $a>0$ and $b>a$, the sum $b+a$ is positive."
+          ],
+          "proof_dependencies": [
+            [1, 2],
+            [4, 2],
+            [2, 3]
+          ],
+          "proof_rationales": {
+            "1": "Translating the strict inequality by -a establishes positivity of the first factor independently of the sum.",
+            "2": "The ordered-field multiplication axiom applies once positivity of both factors has been established.",
+            "3": "Factoring the difference of squares converts the positive product into the desired strict inequality.",
+            "4": "Both a and b are positive, so addition gives positivity of the second factor independently of their difference."
+          }
+        },
+        {
+          "id": "ordered-field-properties-08",
+          "kind": "number",
+          "prompt": "A real number a satisfies $a^2=16$ and $a<0$. Enter a.",
+          "answer": -4,
+          "concept": "sign selection after squaring",
+          "hints": [
+            "Factor $a^2-16$ as $(a-4)(a+4)$.",
+            "The negative sign condition selects only one root."
+          ],
+          "solution": "The zero-product property gives a=4 or a=-4. Since a is negative, only a=-4 is permitted. Squaring alone would not choose its sign.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-09",
+          "kind": "vector",
+          "prompt": "For $3\\le x\\le4$ and $1\\le y\\le2$, enter the sharp lower and upper bounds of $(x-y)/(x+y)$ as [lower, upper].",
+          "answer": [0.2, 0.6],
+          "concept": "sharp ratio bounds using a positive denominator",
+          "hints": [
+            "The denominator x+y is positive, so cross multiplication preserves inequalities.",
+            "For the lower bound compare $5(x-y)$ with $x+y$; for the upper compare it with $3(x+y)$."
+          ],
+          "solution": "The lower bound 1/5 is equivalent to 2x>=3y, true from x>=3,y<=2 and attained at (3,2). The upper bound 3/5 is equivalent to x<=4y, true from x<=4,y>=1 and attained at (4,1).",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "ordered-field-properties-10",
+          "kind": "choice",
+          "prompt": "Why can the complex numbers, with their usual field operations, not be made an ordered field?",
+          "answer": "Every square in an ordered field is nonnegative, but $i^2=-1<0$.",
+          "concept": "incompatibility of complex multiplication with field order",
+          "hints": [
+            "The square of every nonzero ordered-field element is positive.",
+            "Apply that requirement to the element i."
+          ],
+          "solution": "An ordered field has 1>0 and hence -1<0. But the nonzero element i has square -1, contradicting the positivity of every nonzero square.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "Every square in an ordered field is nonnegative, but $i^2=-1<0$.",
+            "An ordered field must contain only finitely many elements.",
+            "Complex addition fails to be commutative.",
+            "An ordered field cannot contain negative numbers."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "completeness-axiom",
+      "title": "Completeness axiom",
+      "summary": "Use the least-upper-bound axiom as an existence principle and derive infima, positive square roots, and suprema of independent sums.",
+      "objectives": [
+        "State the exact hypotheses of completeness without confusing a supremum with a maximum.",
+        "Use order and perturbations to explain the rational gap and the existence of real square roots.",
+        "Build supremum proofs with epsilon witnesses and independent choices from two sets."
+      ],
+      "sections": [
+        {
+          "heading": "Completeness supplies a real least upper bound",
+          "body": "The completeness axiom says that every nonempty subset of the reals that is bounded above has a real supremum. An upper bound lies above all elements; the supremum is the least such bound. It need not belong to the set. Once s is a supremum, every $\\varepsilon>0$ has a witness $x$ in the set with $s-\\varepsilon<x\\le s$, because otherwise $s-\\varepsilon$ would be a smaller upper bound. The axiom supplies existence; the witness characterization proves a proposed value is correct."
+        },
+        {
+          "heading": "Infima follow by reflection",
+          "body": "If S is nonempty and bounded below, then $-S=\\{-x:x\\in S\\}$ is nonempty and bounded above. Completeness supplies $t=\\sup(-S)$. The inequalities $-x\\le t$ give $-t\\le x$ for every x in S. If l is any lower bound of S, then -l is an upper bound of -S, so $t\\le-l$, or $l\\le-t$. Therefore $\\inf S=-\\sup(-S)$. This is a consequence of the stated upper-bound axiom, rather than a second independent completeness assumption."
+        },
+        {
+          "heading": "Square roots come from a gap argument",
+          "body": "For $c>0$, set $S=\\{x\\ge0:x^2<c\\}$. This set has positive elements (take $\\min(c/2,1/2)$) and is bounded above by $c+1$, so $s=\\sup S>0$ exists. If $s^2<c$, choose $0<h<\\min(1,(c-s^2)/(2s+1))$; then $(s+h)^2<c$, contradicting the upper bound. If $s^2>c$, put $h=(s^2-c)/(2s)$ and $t=s-h>0$. Then $t^2=c+h^2>c$, so t is a smaller upper bound, another contradiction. Hence $s^2=c$. Over the rationals the supremum may be missing; this is a structural gap, not a rounding error."
+        },
+        {
+          "heading": "Independent sums need independent witnesses",
+          "body": "For nonempty bounded-above sets A and B, write $\\alpha=\\sup A$ and $\\beta=\\sup B$. Every sum $a+b$ is at most $\\alpha+\\beta$. Given $\\varepsilon>0$, choose a with $a>\\alpha-\\varepsilon/2$ and, independently, b with $b>\\beta-\\varepsilon/2$. Then $a+b>\\alpha+\\beta-\\varepsilon$. Thus $\\sup(A+B)=\\alpha+\\beta$, where $A+B=\\{a+b:a\\in A,b\\in B\\}$. Tying two sequences to the same index can change the set and invalidate this formula for that different set."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Explain why $S_{\\mathbb Q}=\\{q\\in\\mathbb Q:q\\ge0,\\ q^2<2\\}$ has no rational least upper bound.",
+          "steps": [
+            "The set contains 1 and has upper bound 2. A rational upper bound u must therefore satisfy u>=1.",
+            "If $u^2<2$, let $h=(2-u^2)/(2u+3)$. Then 0<h<1 and $2uh+h^2<(2u+1)h<2-u^2$, so u+h is a larger member, contradicting that u is an upper bound.",
+            "Equality $u^2=2$ is impossible for rational u: a reduced fraction with square 2 would have both numerator and denominator even.",
+            "If $u^2>2$, set $h=(u^2-2)/(2u)$ and v=u-h. Then 0<v<u and $v^2=2+h^2>2$. Every nonnegative q with q squared below 2 is less than v, so v is a smaller rational upper bound."
+          ],
+          "result": "No rational upper bound is least. For instance $3/2$ can be lowered to $17/12$, whose square $289/144$ still exceeds 2, but the general perturbation argument handles every candidate."
+        },
+        {
+          "prompt": "Find the supremum of $A+B$ for $A=(0,2)$ and $B=[-1,1)$, and decide whether it is attained.",
+          "steps": [
+            "Every a in A is below 2 and every b in B is below 1, so every sum is strictly below 3.",
+            "For arbitrary epsilon>0, set $\\delta=\\min(\\varepsilon/3,1/2)>0$. Then a=2-delta belongs to A and b=1-delta belongs to B.",
+            "The sum is $3-2\\delta>3-\\varepsilon$, since $2\\delta\\le2\\varepsilon/3<\\varepsilon$.",
+            "An upper bound with sums arbitrarily close from below is the supremum; the strict individual bounds show no sum equals it."
+          ],
+          "result": "The supremum is 3 and is not attained. The two summands can be chosen independently, as required by the definition of A+B."
+        }
+      ],
+      "questions": [
+        {
+          "id": "completeness-axiom-01",
+          "kind": "number",
+          "prompt": "What is $\\sup\\{x\\in\\mathbb R:x\\ge0,\\ x^2<5\\}$? Enter its numerical value.",
+          "answer": 2.23606797749979,
+          "concept": "square-root existence from completeness",
+          "hints": [
+            "The positive real square root is an upper bound.",
+            "Every smaller nonnegative candidate can be increased while its square remains below 5."
+          ],
+          "solution": "The square-root construction from completeness yields the unique positive s with s squared equal to 5. It is an upper bound, and elements with square below 5 approach it from below, so the supremum is sqrt(5).",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "completeness-axiom-02",
+          "kind": "choice",
+          "prompt": "Which statement correctly distinguishes completeness from the existence of a maximum?",
+          "answer": "Completeness gives a real supremum, which may lie outside the set.",
+          "concept": "supremum versus membership",
+          "hints": [
+            "Test the claim on the interval (0,1).",
+            "A supremum is defined among upper bounds, not required to be a member."
+          ],
+          "solution": "The interval (0,1) is nonempty and bounded above, with supremum 1 but no maximum. Completeness guarantees the real least upper bound, not its membership in the set.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Completeness gives a real supremum, which may lie outside the set.",
+            "Every bounded nonempty real set contains its supremum.",
+            "Only finite sets have real suprema.",
+            "Completeness makes every upper bound a maximum."
+          ]
+        },
+        {
+          "id": "completeness-axiom-03",
+          "kind": "proof",
+          "prompt": "Let S be a nonempty real set bounded below. Order a proof that $\\inf S=-\\sup(-S)$.",
+          "answer": [1, 3, 4, 2],
+          "concept": "deriving infima from the upper-bound axiom",
+          "hints": [
+            "Reflect both the set and its inequalities through zero.",
+            "After introducing t, the lower-bound and greatest-bound arguments are independent."
+          ],
+          "solution": "Completeness first supplies t=sup(-S). Negating its upper-bound inequalities makes -t a lower bound of S. Reflecting any competing lower bound shows it is no greater than -t. These two properties characterize the infimum.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The set -S is nonempty and bounded above; let $t=\\sup(-S)$.",
+            "The lower bound -t is greater than or equal to every lower bound of S, so it is the infimum.",
+            "For every x in S, $-x\\le t$, so $-t\\le x$; thus -t is a lower bound.",
+            "If l is any lower bound of S, then -l bounds -S above, so $t\\le-l$ and $l\\le-t$."
+          ],
+          "proof_dependencies": [
+            [1, 3],
+            [1, 4],
+            [3, 2],
+            [4, 2]
+          ],
+          "proof_rationales": {
+            "1": "Reflection turns a lower-bound hypothesis into an upper-bound hypothesis, permitting the completeness axiom to introduce t.",
+            "2": "Both the lower-bound property and domination of every other lower bound are needed to identify an infimum.",
+            "3": "The defining upper-bound inequalities for t reverse when multiplied by -1 and establish a lower bound for the original set.",
+            "4": "An arbitrary competing lower bound reflects to an upper bound of -S, so the least property of t compares it with -t."
+          }
+        },
+        {
+          "id": "completeness-axiom-04",
+          "kind": "number",
+          "prompt": "Let $A=\\{4-1/n:n\\ge1\\}$ and $B=\\{-3+2/m:m\\ge1\\}$, where n and m are positive integers chosen independently. Find $\\sup\\{a+b:a\\in A,b\\in B\\}$.",
+          "answer": 3,
+          "concept": "independent-index supremum of a sum",
+          "hints": [
+            "The first set approaches 4 from below.",
+            "The second set has its largest member when m=1."
+          ],
+          "solution": "The supremum of A is 4, whereas B has maximum -1 at m=1. Independent sums have supremum 4+(-1)=3, approached by fixing m=1 and increasing n. Tying m to n would define a different set.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "completeness-axiom-05",
+          "kind": "choice",
+          "prompt": "Which hypotheses are exactly sufficient for the least-upper-bound axiom to apply directly to a set S of real numbers?",
+          "answer": "S is nonempty and bounded above.",
+          "concept": "correct completeness hypotheses",
+          "hints": [
+            "An empty set has no real least upper bound.",
+            "A lower bound alone does not control how far upward a set extends."
+          ],
+          "solution": "The axiom applies to nonempty real subsets bounded above. Neither finiteness nor membership of a candidate bound is required; being bounded below is a different condition.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "S is nonempty and bounded above.",
+            "S is nonempty and bounded below only.",
+            "S is empty and bounded above.",
+            "S contains at least two elements, with no boundedness condition."
+          ]
+        },
+        {
+          "id": "completeness-axiom-06",
+          "kind": "proof",
+          "prompt": "For $c>0$, let $s=\\sup\\{x\\ge0:x^2<c\\}$. Suppose $s^2<c$. Order the contradiction proving this case impossible.",
+          "answer": [1, 4, 3, 2],
+          "concept": "upward perturbation in the square-root construction",
+          "hints": [
+            "A small positive h keeps the increment in the square controlled.",
+            "The contradiction is an element of the set strictly larger than its upper bound."
+          ],
+          "solution": "Choose h below both 1 and (c-s squared)/(2s+1). The h squared term is below h, so (s+h) squared remains below c. The resulting set member s+h exceeds s, contradicting the supremum upper-bound property.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Choose $0<h<\\min(1,(c-s^2)/(2s+1))$.",
+            "But $s+h>s$, contradicting that s is an upper bound of that set.",
+            "Therefore $(s+h)^2<c$ and $s+h\\ge0$, so s+h belongs to the defining set.",
+            "Since $h^2<h$, we have $2sh+h^2<(2s+1)h<c-s^2$."
+          ],
+          "proof_dependencies": [
+            [1, 4],
+            [4, 3],
+            [3, 2]
+          ],
+          "proof_rationales": {
+            "1": "The assumed positive gap c-s squared permits a positive perturbation satisfying both required strict bounds.",
+            "2": "A member larger than s contradicts its already-established upper-bound property, rejecting the assumed gap.",
+            "3": "Expanding the square and applying the increment estimate verifies every condition for membership in the set.",
+            "4": "The bound h<1 controls the quadratic term, while the second bound on h controls the total square increment."
+          }
+        },
+        {
+          "id": "completeness-axiom-07",
+          "kind": "choice",
+          "prompt": "For $S_{\\mathbb Q}=\\{q\\in\\mathbb Q:q\\ge0,\\ q^2<2\\}$, which statement is correct?",
+          "answer": "Its real supremum is $\\sqrt2$, but it has no rational least upper bound.",
+          "concept": "ambient number system matters",
+          "hints": [
+            "Real completeness does not assert that a supremum of rationals is rational.",
+            "The rational perturbation argument rules out every rational candidate."
+          ],
+          "solution": "Real completeness supplies sqrt(2). The rational gap argument shows no rational upper bound is least. The set does have rational upper bounds, such as 2, so the issue is leastness rather than absence of bounds.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Its real supremum is $\\sqrt2$, but it has no rational least upper bound.",
+            "It has no rational upper bounds.",
+            "Its rational least upper bound is 3/2.",
+            "Its real supremum is its largest rational member."
+          ]
+        },
+        {
+          "id": "completeness-axiom-08",
+          "kind": "vector",
+          "prompt": "Let $s=\\sup\\{x\\ge0:x^2<3\\}$. Find the consecutive integers [k, k+1] for which $k/100<s<(k+1)/100$.",
+          "answer": [173, 174],
+          "concept": "exact square bracketing of a completeness-defined root",
+          "hints": [
+            "Compare integer squares with 30000 rather than rounding a decimal root.",
+            "Positive squaring preserves order."
+          ],
+          "solution": "The construction gives s squared equal to 3. Since 173 squared is 29929<30000 and 174 squared is 30276>30000, positive squaring gives 173/100<s<174/100. These are consecutive integers.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "completeness-axiom-09",
+          "kind": "proof",
+          "prompt": "Let A and B be nonempty bounded-above real sets, with $\\alpha=\\sup A$ and $\\beta=\\sup B$. Order a proof that $\\sup(A+B)=\\alpha+\\beta$.",
+          "answer": [2, 1, 4, 3],
+          "concept": "upper bounds and epsilon witnesses for Minkowski sums",
+          "hints": [
+            "The upper-bound calculation does not require an epsilon witness.",
+            "Choose the two summands independently, each within epsilon/2 of its own supremum."
+          ],
+          "solution": "All sums lie below alpha+beta. Independently chosen epsilon/2 witnesses give sums above alpha+beta-epsilon. The upper-bound and approximation properties together identify the supremum; the upper-bound step may be done before or after constructing witnesses.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "Given $\\varepsilon>0$, choose $a\\in A$ with $a>\\alpha-\\varepsilon/2$ and $b\\in B$ with $b>\\beta-\\varepsilon/2$.",
+            "Every $a\\in A,b\\in B$ satisfies $a+b\\le\\alpha+\\beta$, giving an upper bound.",
+            "The upper bound and arbitrary-epsilon approximation prove that $\\alpha+\\beta$ is the supremum of A+B.",
+            "These independent choices satisfy $a+b>\\alpha+\\beta-\\varepsilon$."
+          ],
+          "proof_dependencies": [
+            [2, 3],
+            [1, 4],
+            [4, 3]
+          ],
+          "proof_rationales": {
+            "1": "The supremum characterization supplies one witness from each set, with the errors allocated separately.",
+            "2": "The individual upper bounds add to an upper bound on all permitted sums, independently of any witness construction.",
+            "3": "An upper bound approached from below within every positive error is the least upper bound.",
+            "4": "Adding the two strict witness inequalities places a permitted sum within epsilon of the proposed bound."
+          }
+        },
+        {
+          "id": "completeness-axiom-10",
+          "kind": "choice",
+          "prompt": "Which set fails the bounded-above hypothesis of the real least-upper-bound axiom?",
+          "answer": "$[0,\\infty)$",
+          "concept": "distinguishing upper and lower bounds",
+          "hints": [
+            "Being bounded below is not enough.",
+            "The countable sequence in the alternatives stays below 1."
+          ],
+          "solution": "The half-line [0,infinity) has elements exceeding any proposed real upper bound. Each other set is nonempty and bounded above, regardless of whether its supremum is attained.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "$[0,\\infty)$",
+            "$(0,1)$",
+            "$\\{-2,5\\}$",
+            "$\\{1-1/n:n\\ge1\\}$"
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "archimedean-property",
+      "title": "Archimedean property",
+      "summary": "Derive unbounded natural numbers from completeness, then use exact integer thresholds to control small errors and integer parts.",
+      "objectives": [
+        "Prove that the natural numbers are unbounded above in the reals.",
+        "Find least integer thresholds with the correct treatment of strict inequalities.",
+        "Use Archimedean reasoning to rule out positive infinitesimals and establish integer parts."
+      ],
+      "sections": [
+        {
+          "heading": "Completeness forces the naturals to be unbounded",
+          "body": "Write $\\mathbb N_+=\\{1,2,3,\\ldots\\}$. If it were bounded above, completeness would provide $s=\\sup\\mathbb N_+$. The supremum characterization gives an integer n with $n>s-1$. Then the natural number $n+1>s$ contradicts the upper-bound property. Therefore for every real x there exists a positive integer n>x. The integer may depend on x; the statement does not assert one integer exceeding every real number."
+        },
+        {
+          "heading": "Scaling converts large integers into small errors",
+          "body": "For $a>0$ and any real b, choose a positive integer n>b/a. Multiplying by a gives $na>b$. In particular, for every $\\varepsilon>0$ there is n with $1/n<\\varepsilon$. For a positive rational target T, the least positive integer strictly greater than T is $\\lfloor T\\rfloor+1$, even when T is an integer. A non-strict inequality needs a ceiling instead. Exact fractions prevent a rounded boundary from shifting the answer by one."
+        },
+        {
+          "heading": "There is no positive real infinitesimal",
+          "body": "If h were positive and $h\\le1/n$ for every positive integer n, choose n>1/h. Positivity of the denominators would imply $1/n<h$, a contradiction. Thus no positive real number is smaller than or equal to every reciprocal integer. This is a theorem about the real number system derived from completeness; an informal claim that n becomes infinitely large is not a proof. A threshold for all later n also requires a monotonicity argument."
+        },
+        {
+          "heading": "Integer parts exist and are unique",
+          "body": "For x>=0, choose an integer N>x. Among the finitely many integers k with $0\\le k\\le N$ and $k\\le x$, take the largest m; the set contains 0. Since N>x, maximality forces $x<m+1$, so $m\\le x<m+1$. Two such integers cannot differ by at least one, proving uniqueness. For arbitrary x, choose a positive integer j with x+j>=0, find its integer part m, and subtract j. This gives the floor of negative numbers as well, rather than truncation toward zero."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the least positive integer N with $1/N<3/200$.",
+          "steps": [
+            "All denominators are positive, so the inequality is equivalent to $3N>200$, or $N>200/3$.",
+            "The integer 66 fails because $3(66)=198\\le200$.",
+            "The integer 67 succeeds because $3(67)=201>200$.",
+            "Every smaller positive integer is at most 66 and therefore also fails; this proves minimality rather than only finding one working value."
+          ],
+          "result": "The least N is 67. With the target $1/40$, strictness would instead force N=41, because N=40 gives equality."
+        },
+        {
+          "prompt": "Find the least positive integer N such that $5/(n+2)<1/10$ for every integer $n\\ge N$.",
+          "steps": [
+            "For positive n, cross multiplication by $10(n+2)>0$ gives $50<n+2$.",
+            "Thus an individual n works exactly when n>48; n=48 gives equality and fails.",
+            "The smallest working n is 49, and the expression $5/(n+2)$ decreases as n increases.",
+            "Therefore choosing N=49 makes every later term work. Any smaller positive N includes the failing index 48 in its tail."
+          ],
+          "result": "The least tail threshold is N=49. Monotonicity and a failing boundary index establish the all-later-indices claim."
+        }
+      ],
+      "questions": [
+        {
+          "id": "archimedean-property-01",
+          "kind": "number",
+          "prompt": "What is the least positive integer n satisfying $n>17.4$?",
+          "answer": 18,
+          "concept": "integer threshold above a noninteger",
+          "hints": [
+            "Locate 17.4 between consecutive integers.",
+            "The requested integer must lie strictly above it."
+          ],
+          "solution": "Since 17<17.4<18, the least positive integer strictly greater than 17.4 is 18. Every smaller positive integer is at most 17.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-02",
+          "kind": "number",
+          "prompt": "What is the least positive integer n satisfying $(7/100)n>2$?",
+          "answer": 29,
+          "concept": "scaled Archimedean threshold",
+          "hints": [
+            "Multiply both sides by the positive number 100.",
+            "Check the two integers surrounding 200/7."
+          ],
+          "solution": "The inequality is 7n>200. At n=28 the left side is 196 and fails; at n=29 it is 203 and succeeds. Positivity makes the condition increasing in n.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-03",
+          "kind": "number",
+          "prompt": "What is the least positive integer n such that $1/n<1/64$?",
+          "answer": 65,
+          "concept": "strict reciprocal threshold",
+          "hints": [
+            "Reciprocation reverses an inequality between positive numbers.",
+            "Equality at the boundary does not satisfy a strict inequality."
+          ],
+          "solution": "The condition is n>64, not n>=64. Therefore the least integer is 65; n=64 gives equality and fails.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-04",
+          "kind": "choice",
+          "prompt": "Which quantifier statement is the Archimedean property for the real numbers?",
+          "answer": "For every real x there exists a positive integer n with n>x.",
+          "concept": "dependence of Archimedean witnesses",
+          "hints": [
+            "The integer is allowed to depend on the real number.",
+            "No single integer can exceed its own successor."
+          ],
+          "solution": "Unboundedness of the naturals says that each proposed real bound is exceeded by some integer. Reversing the quantifiers would demand a single largest integer, which is impossible.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For every real x there exists a positive integer n with n>x.",
+            "There exists a positive integer n such that n>x for every real x.",
+            "For every positive integer n, every real x satisfies n>x.",
+            "For every real x there exists a positive integer n with n<x and n>x."
+          ]
+        },
+        {
+          "id": "archimedean-property-05",
+          "kind": "number",
+          "prompt": "Given only $2<a<3$, what is the least positive integer N that guarantees $Na>10$ for every such real a?",
+          "answer": 5,
+          "concept": "uniform multiplier over an open parameter interval",
+          "hints": [
+            "The same N must work for all a in the interval, including values arbitrarily close to 2.",
+            "The lower endpoint is excluded: N=5 gives 5a>10, whereas a=9/4 defeats every N<=4."
+          ],
+          "solution": "N=5 works because a>2 implies 5a>10. For every positive integer N<=4, the permitted value a=9/4 gives Na<=9<10, so no smaller N works. The open lower endpoint allows equality in the limiting bound 2N=10.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-06",
+          "kind": "proof",
+          "prompt": "Order a completeness-based proof that the positive integers are unbounded above in the reals.",
+          "answer": [2, 3, 4, 1],
+          "concept": "Archimedean property from a supremum contradiction",
+          "hints": [
+            "Assume boundedness so completeness can be used.",
+            "The supremum witness must be within one unit of the proposed bound."
+          ],
+          "solution": "Boundedness would give a supremum s. A positive integer n>s-1 exists by the supremum characterization, but its successor exceeds s, contradicting that s bounds all positive integers.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "This contradicts the upper-bound property of s, so the positive integers are unbounded above.",
+            "Assume the positive integers are bounded above; by completeness let s be their real supremum.",
+            "Because s-1 is below the supremum, choose a positive integer n>s-1.",
+            "Then n+1 is a positive integer and n+1>s."
+          ],
+          "proof_dependencies": [
+            [2, 3],
+            [3, 4],
+            [4, 1]
+          ],
+          "proof_rationales": {
+            "1": "The constructed integer contradicts the assumed upper bound, so the original boundedness assumption is false.",
+            "2": "The nonempty bounded set would have a supremum under the assumption being tested for contradiction.",
+            "3": "No number strictly below a supremum can be an upper bound, providing an integer within one unit of s.",
+            "4": "Closure of positive integers under successor constructs a member exceeding the alleged upper bound."
+          }
+        },
+        {
+          "id": "archimedean-property-07",
+          "kind": "choice",
+          "prompt": "Can a positive real h satisfy $h\\le1/n$ for every positive integer n?",
+          "answer": "No; choose n>1/h to obtain 1/n<h.",
+          "concept": "exclusion of positive infinitesimals",
+          "hints": [
+            "The reciprocal of h exists because h is positive.",
+            "Apply the Archimedean property to that reciprocal."
+          ],
+          "solution": "Choose an integer n>1/h. Both sides are positive, so taking reciprocals yields 1/n<h, contradicting the assumed inequality for that n. The case h=0 is different because 1/h is undefined.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "No; choose n>1/h to obtain 1/n<h.",
+            "Yes; h=1/1000000 works for every positive integer n.",
+            "Yes; every sufficiently small positive real h works.",
+            "No; because the reciprocals 1/n eventually become negative."
+          ]
+        },
+        {
+          "id": "archimedean-property-08",
+          "kind": "vector",
+          "prompt": "Enter [floor(x), ceiling(x)] for $x=-11/4$.",
+          "answer": [-3, -2],
+          "concept": "integer parts of a negative number",
+          "hints": [
+            "Locate -11/4 between two consecutive integers.",
+            "Floor lies below, whereas ceiling lies above."
+          ],
+          "solution": "Since -3<=-11/4<-2, the floor is -3. The least integer at least -11/4 is -2, so its ceiling is -2. Truncation toward zero would not give the floor.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-09",
+          "kind": "number",
+          "prompt": "What is the least positive integer N for which $7/(2n-1)<1/15$ holds for every integer $n\\ge N$?",
+          "answer": 54,
+          "concept": "minimal tail threshold with an affine denominator",
+          "hints": [
+            "For n>=1, the denominator 2n-1 is positive.",
+            "After solving the strict inequality, use monotonicity and test the boundary integer."
+          ],
+          "solution": "Cross multiplication gives 105<2n-1, equivalently n>53. Thus N=54 works for every later index. At n=53 there is equality, so every smaller positive tail threshold fails.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "archimedean-property-10",
+          "kind": "proof",
+          "prompt": "For $x\\ge0$, order an Archimedean proof that there is a unique integer m satisfying $m\\le x<m+1$.",
+          "answer": [2, 3, 1, 4],
+          "concept": "existence and uniqueness of a nonnegative integer part",
+          "hints": [
+            "First bound x above by an integer.",
+            "A nonempty finite set of integer candidates has a largest member."
+          ],
+          "solution": "Choose N>x and maximize the integers from 0 to N that do not exceed x. The maximal integer m has x<m+1, since otherwise its successor is an allowed candidate. Two integers in such a unit interval cannot both work.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "We have m<=x; since N>x, m<N, and maximality implies x<m+1.",
+            "Choose a positive integer N>x by the Archimedean property.",
+            "The finite nonempty set of integers k with 0<=k<=N and k<=x has a largest member m.",
+            "If another integer l satisfied l<=x<l+1, neither l>=m+1 nor m>=l+1 is possible, so l=m."
+          ],
+          "proof_dependencies": [
+            [2, 3],
+            [3, 1],
+            [1, 4]
+          ],
+          "proof_rationales": {
+            "1": "The strict upper choice N>x ensures the successor would remain in the candidate range if x were at least m+1.",
+            "2": "An integer above x restricts the search to a finite range rather than assuming an infinite set has a maximum.",
+            "3": "The range contains zero because x is nonnegative, so finite maximization is justified.",
+            "4": "Distinct integers differ by at least one, contradicting one of the two unit-interval inequalities."
+          }
+        }
+      ]
+    },
+    {
+      "topic_slug": "density-of-rationals-and-irrationals",
+      "title": "Density of rationals and irrationals",
+      "summary": "Construct witnesses in arbitrary intervals with a strict rational mesh, then separate density from arithmetic closure and cardinality.",
+      "objectives": [
+        "Construct a rational in an arbitrary open real interval using Archimedean and floor arguments.",
+        "Construct irrational witnesses without relying on rounded decimal approximations.",
+        "Explain why density gives infinitely many witnesses but says nothing by itself about countability."
+      ],
+      "sections": [
+        {
+          "heading": "A rational witness from a fine enough grid",
+          "body": "Given a<b, choose a positive integer N with $1/N<b-a$. Set $k=\\lfloor Na\\rfloor+1$. Then $Na<k\\le Na+1$, so $a<k/N\\le a+1/N<b$. This gives a rational strictly inside the interval. Both ingredients matter: the integer part moves strictly past the left endpoint, and the strict mesh inequality keeps the witness below the right endpoint. This proof is a consequence of the Archimedean property, not an assumption about decimal expansions."
+        },
+        {
+          "heading": "Endpoints and negative numbers need care",
+          "body": "The floor of a negative noninteger is the integer below it, not the integer obtained by removing its fractional part. A mesh of exactly the interval width can place the proposed point at the excluded right endpoint, so $1/N<b-a$ is the safe uniform condition. When both endpoints are rational, their midpoint is already a rational witness. There is no nearest rational on one side of a real number: inserting a rational into the smaller intervening interval always gives a closer one."
+        },
+        {
+          "heading": "Irrational witnesses by rational translation",
+          "body": "The positive number $\\sqrt2$ is irrational by the parity argument for a reduced fraction. Apply rational density to $(a-\\sqrt2,b-\\sqrt2)$ to find rational q there. Then $q+\\sqrt2$ lies in (a,b) and is irrational, because subtracting q from a rational result would make sqrt(2) rational. More generally, a nonzero rational multiple of an irrational plus a rational is irrational. In contrast, the sum or product of two arbitrary irrational numbers can be rational."
+        },
+        {
+          "heading": "Density is about intervals, not size of a set",
+          "body": "A set is dense in the reals when every nonempty open interval contains one of its elements. Repeatedly choose disjoint smaller open intervals inside (a,b); rational density and irrational density each give a different witness in every such interval. Hence every open interval contains infinitely many of each type. Density alone does not decide countability: the rationals are countable and dense, while the irrationals are uncountable and dense. Neither type occupies an open interval by itself."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Use the grid construction to find a rational in $(-42/100,-41/100)$.",
+          "steps": [
+            "The interval width is 1/100. Taking N=100 does not meet the strict condition 1/N<1/100.",
+            "In fact that choice gives k=floor(-42)+1=-41 and k/N=-41/100, the excluded right endpoint.",
+            "Take N=1000 instead. Then Na=-420 and k=floor(-420)+1=-419.",
+            "The rational -419/1000 satisfies -420/1000<-419/1000<-410/1000 and is therefore strictly inside the interval."
+          ],
+          "result": "A valid witness is $-419/1000$. An equal-width grid can fail even though the interval contains infinitely many rationals."
+        },
+        {
+          "prompt": "Prove that $\\sqrt2/3$ is an irrational number in $(2/5,1/2)$.",
+          "steps": [
+            "If sqrt(2)/3 were rational, multiplying it by the nonzero rational 3 would make sqrt(2) rational, a contradiction.",
+            "All three comparison quantities are positive, so their order can be checked by squaring.",
+            "The lower comparison is $2/9>4/25$, equivalent to $50>36$.",
+            "The upper comparison is $2/9<1/4$, equivalent to $8<9$. These exact comparisons establish both strict endpoints without a decimal approximation."
+          ],
+          "result": "The number $\\sqrt2/3$ is irrational and strictly between 2/5 and 1/2. Positive squaring makes the interval certificate exact."
+        }
+      ],
+      "questions": [
+        {
+          "id": "density-of-rationals-and-irrationals-01",
+          "kind": "number",
+          "prompt": "Apply the rational grid construction to $(a,b)=(3/10,7/20)$ with N=100. Enter the integer $k=\\lfloor Na\\rfloor+1$.",
+          "answer": 31,
+          "concept": "integer numerator of a rational grid witness",
+          "hints": [
+            "Compute Na exactly.",
+            "The construction uses one more than its floor."
+          ],
+          "solution": "Here Na=30, so k=31. The rational witness 31/100 lies strictly between 3/10 and 7/20, and the mesh 1/100 is smaller than the interval width 1/20.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-02",
+          "kind": "vector",
+          "prompt": "Apply the grid construction to $(a,b)=(-7/10,-2/3)$ with N=60. Enter [k, N], where $k=\\lfloor Na\\rfloor+1$.",
+          "answer": [-41, 60],
+          "concept": "negative grid witness with exact floors",
+          "hints": [
+            "The product Na is exactly -42.",
+            "The resulting rational must exceed -7/10 but remain below -2/3."
+          ],
+          "solution": "We obtain k=-42+1=-41. Thus -41/60 lies between -42/60 and -40/60. The mesh 1/60 is strictly smaller than the gap 1/30, so the witness is interior.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-03",
+          "kind": "choice",
+          "prompt": "For every irrational real x, which expression is guaranteed to be irrational?",
+          "answer": "$x+1$",
+          "concept": "rational translation preserves irrationality",
+          "hints": [
+            "If x+1 were rational, subtracting 1 would make x rational.",
+            "Two irrational factors or summands can cancel their irrationality."
+          ],
+          "solution": "Rational translation preserves irrationality. The expression x-x is 0 and x/x is 1 because an irrational is nonzero; x squared can be rational, as for sqrt(2).",
+          "difficulty": "core",
+          "exam": false,
+          "choices": ["$x+1$", "$x-x$", "$x^2$", "$x/x$"]
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-04",
+          "kind": "number",
+          "prompt": "What is the least positive integer n such that $\\sqrt2/n<1/100$?",
+          "answer": 142,
+          "concept": "exact squared threshold for an irrational quantity",
+          "hints": [
+            "Both sides are positive, so squaring preserves order.",
+            "Compare n squared with 20000 and check consecutive integers."
+          ],
+          "solution": "The inequality is equivalent to n squared>20000. Since 141 squared=19881 and 142 squared=20164, the least positive integer is 142. Exact squares avoid rounding sqrt(2).",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-05",
+          "kind": "choice",
+          "prompt": "Which rational number lies strictly in $(\\sqrt2,3/2)$?",
+          "answer": "$29/20$",
+          "concept": "exact rational comparison with a square root",
+          "hints": [
+            "Compare the square of a positive candidate with 2.",
+            "The right endpoint is excluded because the interval is open."
+          ],
+          "solution": "The square of 29/20 is 841/400>2, and 29/20<30/20=3/2. The number 7/5 has square below 2; 3/2 is an excluded endpoint; 8/5 exceeds that endpoint.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": ["$29/20$", "$7/5$", "$3/2$", "$8/5$"]
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-06",
+          "kind": "proof",
+          "prompt": "Given real numbers a<b, order a construction of a rational strictly between them.",
+          "answer": [3, 2, 4, 1],
+          "concept": "rational density from a strict mesh",
+          "hints": [
+            "First make the mesh smaller than the interval width.",
+            "The floor-plus-one numerator is strictly above Na."
+          ],
+          "solution": "Choose a fine grid by the Archimedean property. Its first grid point after a lies no farther than one mesh step above a, which remains below b. The point is rational because its numerator and denominator are integers.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Since k and N are integers with N nonzero, k/N is the required rational in (a,b).",
+            "Set $k=\\lfloor Na\\rfloor+1$, so $Na<k\\le Na+1$.",
+            "Choose a positive integer N such that $1/N<b-a$.",
+            "Dividing by N gives $a<k/N\\le a+1/N<b$."
+          ],
+          "proof_dependencies": [
+            [3, 2],
+            [2, 4],
+            [4, 1]
+          ],
+          "proof_rationales": {
+            "1": "The numerator and nonzero denominator are integers, so the already interior witness is a rational number.",
+            "2": "The floor inequalities establish the position of the first integer strictly to the right of Na for the chosen N.",
+            "3": "The positive interval width permits an Archimedean choice of a reciprocal mesh strictly smaller than that width.",
+            "4": "Dividing the floor bounds by a positive denominator and applying the strict mesh bound places the point inside both endpoints."
+          }
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-07",
+          "kind": "choice",
+          "prompt": "What does irrational density imply about the number of irrationals in any nonempty open real interval?",
+          "answer": "There are infinitely many.",
+          "concept": "infinitely many witnesses from disjoint subintervals",
+          "hints": [
+            "Place infinitely many pairwise disjoint smaller open intervals inside the original one.",
+            "A density witness in each disjoint interval must be a different number."
+          ],
+          "solution": "Choose countably many disjoint nonempty open subintervals. Irrational density supplies an irrational in each, and disjointness makes them distinct. Thus one witness can always be extended to infinitely many.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "There are infinitely many.",
+            "There is exactly one.",
+            "There are finitely many, with the number determined by the interval length.",
+            "There are none whenever the endpoints are rational."
+          ]
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-08",
+          "kind": "number",
+          "prompt": "Using the midpoint construction, enter the rational halfway between $7/12$ and $5/8$.",
+          "answer": 0.6041666666666666,
+          "concept": "rational midpoint as an interior witness",
+          "hints": [
+            "Add the two fractions with denominator 24.",
+            "Divide the sum by 2."
+          ],
+          "solution": "The endpoints are 14/24 and 15/24, so their midpoint is (29/24)/2=29/48. It lies strictly between them since they are distinct.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-09",
+          "kind": "choice",
+          "prompt": "Let a<b and choose rational $q\\in(a-\\sqrt2,b-\\sqrt2)$. Which conclusion follows?",
+          "answer": "$q+\\sqrt2$ is irrational and lies in (a,b).",
+          "concept": "irrational density by translating a rational witness",
+          "hints": [
+            "Add sqrt(2) to both interval inequalities.",
+            "A rational sum would make sqrt(2) rational after subtracting q."
+          ],
+          "solution": "Translating the inequalities places q+sqrt(2) strictly between a and b. It is irrational because q is rational and sqrt(2) is irrational. A sum of these two different types cannot be rational.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "$q+\\sqrt2$ is irrational and lies in (a,b).",
+            "$q+\\sqrt2$ is rational and lies in (a,b).",
+            "$q-\\sqrt2$ must lie in (a,b).",
+            "$q+\\sqrt2$ must be an endpoint of (a,b)."
+          ]
+        },
+        {
+          "id": "density-of-rationals-and-irrationals-10",
+          "kind": "vector",
+          "prompt": "For $(a,b)=(11/20,14/25)$, choose the smallest positive integer N with $1/N<b-a$, then set $k=\\lfloor Na\\rfloor+1$. Enter [N, k].",
+          "answer": [101, 56],
+          "concept": "minimal strict mesh and its first interior point",
+          "hints": [
+            "The interval width is exactly 1/100.",
+            "After finding N, compute the floor of 11N/20 exactly."
+          ],
+          "solution": "The mesh condition is N>100, so the smallest N is 101. Then Na=1111/20=55.55 and k=56. The witness 56/101 is strictly inside the interval by the construction.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-9
+        }
+      ]
+    },
+    {
+      "topic_slug": "nested-intervals",
+      "title": "Nested intervals",
+      "summary": "Prove existence by completeness, distinguish uniqueness from existence, and use exact bisection certificates without assuming a later continuity theorem.",
+      "objectives": [
+        "Prove that nested nonempty closed bounded intervals have a common point.",
+        "Identify which hypotheses ensure existence and which ensure uniqueness.",
+        "Compute exact bisection brackets and explain the infinite argument beyond any finite approximation."
+      ],
+      "sections": [
+        {
+          "heading": "Completeness yields a point in every interval",
+          "body": "Let $I_n=[a_n,b_n]$ be nonempty closed bounded intervals with $I_{n+1}\\subseteq I_n$. The left endpoints form a nonempty set bounded above by $b_1$, so $s=\\sup\\{a_n:n\\ge1\\}$ exists. For fixed m, every $a_n\\le b_m$: if n>=m use $I_n\\subseteq I_m$, and if n<m use $a_n\\le a_m\\le b_m$. Thus $a_m\\le s\\le b_m$ for every m. Closedness includes the endpoint possibilities, and s belongs to every interval. No shrinking-length assumption was needed for existence."
+        },
+        {
+          "heading": "Shrinking widths add uniqueness",
+          "body": "If, in addition, the interval widths tend to zero, the common point is unique. Indeed, if x<y were two common points, then $y-x\\le b_n-a_n$ for every n. A sufficiently small width less than y-x gives a contradiction. Here widths tending to zero means that for every positive epsilon there is N such that all n>=N have $b_n-a_n<\\varepsilon$. The finite observation that several initial widths are small is not this quantified condition."
+        },
+        {
+          "heading": "Every hypothesis has a role",
+          "body": "The nested open intervals $(0,1/n)$ have empty intersection: zero is excluded and any positive x eventually exceeds 1/n. The nested closed but unbounded intervals $[n,\\infty)$ also have empty intersection by the Archimedean property. Shrinking widths without nesting do not suffice; intervals alternating near 0 and 2 can miss one another. Conversely, $[0,2+1/n]$ are nested closed bounded intervals whose intersection is [0,2], showing that existence alone does not promise a single point."
+        },
+        {
+          "heading": "Bisection creates exact finite certificates",
+          "body": "For a positive-root problem, retain the half interval whose endpoint powers bracket the target. Rational midpoints and exact integer power comparisons preserve this invariant. After k halvings, the width is the starting width divided by $2^k$. The nested-interval theorem then gives a unique common point. To identify its power with the target, bound the difference of endpoint powers by a constant times the width on the fixed bounded interval. This additional argument identifies the limit; finitely many correct bisection steps do not by themselves establish the infinite theorem."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the intersection of $I_n=[2-1/n,2+2/n]$ for positive integers n.",
+          "steps": [
+            "The left endpoints increase and the right endpoints decrease, so the intervals are nested, nonempty, closed and bounded.",
+            "The number 2 lies between both endpoints for every n and is therefore a common point.",
+            "The width is 3/n. The Archimedean property makes this less than any given positive epsilon for all sufficiently large n.",
+            "Two different common points would have a fixed positive distance no greater than every width 3/n, which is impossible."
+          ],
+          "result": "The intersection is the singleton {2}. Exhibiting 2 establishes existence here, while shrinking widths establish uniqueness."
+        },
+        {
+          "prompt": "Bisect [1,2] three times to bracket the positive solution of $x^2=3$, always keeping endpoint squares on opposite sides of 3.",
+          "steps": [
+            "The midpoint 3/2 has square 9/4<3, so keep [3/2,2].",
+            "The next midpoint 7/4 has square 49/16>3, so keep [3/2,7/4].",
+            "The next midpoint 13/8 has square 169/64<3, so keep [13/8,7/4], with width 1/8.",
+            "Continuing gives nested brackets of width $2^{-k}$. If c is their common point, then the target 3 and $c^2$ lie between the endpoint squares. On [1,2], their difference is at most $b^2-a^2=(b-a)(b+a)\\le4(b-a)$, which tends to zero."
+          ],
+          "result": "The third bracket is $[13/8,7/4]$. The infinite nested argument and the square-difference estimate establish that the common point has square 3 without presupposing the intermediate value theorem."
+        }
+      ],
+      "questions": [
+        {
+          "id": "nested-intervals-01",
+          "kind": "vector",
+          "prompt": "For $I_n=[3-2/n,3+1/n]$ with n a positive integer, enter the endpoints [lower, upper] of $\\bigcap_{n\\ge1}I_n$.",
+          "answer": [3, 3],
+          "concept": "a singleton nested intersection",
+          "hints": [
+            "The number 3 belongs to every interval.",
+            "The width is 3/n and can be made arbitrarily small."
+          ],
+          "solution": "The intervals are nested and contain 3. Their widths 3/n tend to zero by the Archimedean property, so no distinct point can belong to all of them. The intersection is [3,3].",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "nested-intervals-02",
+          "kind": "number",
+          "prompt": "For $I_n=[-1/n,2/n]$, what is the interval width when n=12?",
+          "answer": 0.25,
+          "concept": "width rather than an endpoint",
+          "hints": [
+            "Width is the upper endpoint minus the lower endpoint.",
+            "Subtracting -1/n adds 1/n."
+          ],
+          "solution": "The width is 2/n-(-1/n)=3/n. At n=12 it is 3/12=1/4; the width is positive even though one endpoint is negative.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "nested-intervals-03",
+          "kind": "choice",
+          "prompt": "Which hypotheses guarantee a nonempty intersection by the nested-interval theorem, without needing widths to tend to zero?",
+          "answer": "A nested sequence of nonempty closed bounded real intervals.",
+          "concept": "existence hypotheses for nested intervals",
+          "hints": [
+            "The existence proof takes the supremum of left endpoints.",
+            "Closedness keeps a possible endpoint limit in every interval."
+          ],
+          "solution": "Nonempty closed bounded nested intervals have a common point by completeness. Widths tending to zero add uniqueness but are unnecessary for existence; the other proposed hypotheses omit essential conditions.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "A nested sequence of nonempty closed bounded real intervals.",
+            "Any sequence of open intervals whose widths tend to zero.",
+            "Any sequence of closed intervals whose widths tend to zero, without nesting.",
+            "A nested sequence of nonempty closed unbounded intervals."
+          ]
+        },
+        {
+          "id": "nested-intervals-04",
+          "kind": "number",
+          "prompt": "For $I_n=[1-2^{-n},1+2^{-n}]$ with n a positive integer, what is the least n for which the width is strictly less than 1/100?",
+          "answer": 8,
+          "concept": "strict exponential width threshold",
+          "hints": [
+            "The width is twice 2 to the power -n.",
+            "Test the two powers of two surrounding the threshold."
+          ],
+          "solution": "The width is 2^(1-n). At n=7 it is 1/64, which exceeds 1/100; at n=8 it is 1/128, which is smaller. Widths decrease in n, so 8 is minimal.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "nested-intervals-05",
+          "kind": "choice",
+          "prompt": "What is the intersection of the nested intervals $[0,2+1/n]$ over all positive integers n?",
+          "answer": "$[0,2]$",
+          "concept": "nonshrinking intervals need not have a unique common point",
+          "hints": [
+            "Every point in [0,2] lies in all the intervals.",
+            "If x>2, choose n with 1/n<x-2."
+          ],
+          "solution": "All points from 0 through 2 are retained. A point above 2 eventually exceeds 2+1/n, and a negative point is excluded from every interval. Thus the intersection is [0,2], not a singleton.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": ["$[0,2]$", "$\\{2\\}$", "$[0,3]$", "$\\varnothing$"]
+        },
+        {
+          "id": "nested-intervals-06",
+          "kind": "proof",
+          "prompt": "Let $[a_n,b_n]$ be nonempty closed bounded intervals nested by inclusion. Order the supremum proof that their intersection is nonempty.",
+          "answer": [2, 4, 1, 3],
+          "concept": "nested-interval existence from completeness",
+          "hints": [
+            "Use all left endpoints as the set to which completeness applies.",
+            "For each fixed m, every left endpoint is at most b_m, including indices smaller than m."
+          ],
+          "solution": "The left endpoints have a supremum s. Each right endpoint bounds every left endpoint, so s does not exceed any right endpoint; it also lies above every left endpoint. Closed intervals therefore all contain s.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Thus a_m<=s<=b_m for every m, since b_m bounds all the left endpoints.",
+            "The left endpoints form a nonempty set bounded above by b_1; let s be their supremum.",
+            "Each closed interval [a_m,b_m] contains s, so the intersection is nonempty.",
+            "For fixed m, nesting gives a_n<=b_m for every n, using I_n subset I_m if n>=m and a_n<=a_m if n<m."
+          ],
+          "proof_dependencies": [
+            [2, 1],
+            [4, 1],
+            [1, 3]
+          ],
+          "proof_rationales": {
+            "1": "The supremum is at least each left endpoint and no greater than any upper bound of all left endpoints.",
+            "2": "The first interval bounds every later interval, so completeness applies to the nonempty collection of left endpoints.",
+            "3": "Both weak endpoint inequalities place s in every closed interval, establishing a common point.",
+            "4": "The comparison with a fixed right endpoint needs both index orders; nesting supplies the required inequalities independently of s."
+          }
+        },
+        {
+          "id": "nested-intervals-07",
+          "kind": "choice",
+          "prompt": "The intervals $(0,1/n)$ are nested and bounded, but have empty intersection. Which missing hypothesis of the closed nested-interval theorem does this illustrate?",
+          "answer": "The intervals are not closed.",
+          "concept": "why endpoint inclusion matters",
+          "hints": [
+            "Zero would be the only possible common point, but it is excluded.",
+            "Every positive x is eventually larger than 1/n."
+          ],
+          "solution": "The intervals are open, so their limiting endpoint 0 is absent. A positive candidate fails for large n, and nonpositive candidates fail immediately. This shows why the theorem requires closed intervals.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The intervals are not closed.",
+            "The intervals are not nested.",
+            "The intervals have negative widths.",
+            "The intervals are unbounded."
+          ]
+        },
+        {
+          "id": "nested-intervals-08",
+          "kind": "choice",
+          "prompt": "The intervals $[n,\\infty)$ are closed, nested and nonempty, but their intersection is empty. Which hypothesis is missing?",
+          "answer": "The intervals are not bounded.",
+          "concept": "why a bounded starting interval matters",
+          "hints": [
+            "Every proposed real point is below some positive integer.",
+            "There is no finite right endpoint bounding the left endpoints."
+          ],
+          "solution": "Each interval is unbounded above. By the Archimedean property, any fixed real x fails membership once n>x. Without boundedness the supremum argument has no bounded set of left endpoints.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The intervals are not bounded.",
+            "The intervals are not closed.",
+            "The intervals are not nested.",
+            "The intervals are individually empty."
+          ]
+        },
+        {
+          "id": "nested-intervals-09",
+          "kind": "vector",
+          "prompt": "To bracket the positive root of $x^3=2$, start with [1,2] and perform three midpoint bisections, retaining the half whose endpoint cubes bracket 2. Enter the final [lower, upper] endpoints.",
+          "answer": [1.25, 1.375],
+          "concept": "exact cubic bisection invariant",
+          "hints": [
+            "The first midpoint 3/2 has cube greater than 2.",
+            "Compare the exact cubes of 5/4 and then 11/8 with 2."
+          ],
+          "solution": "The cube of 3/2 is 27/8>2, leaving [1,3/2]. The cube of 5/4 is 125/64<2, leaving [5/4,3/2]. The cube of 11/8 is 1331/512>2, leaving [5/4,11/8].",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "nested-intervals-10",
+          "kind": "proof",
+          "prompt": "Order a proof that nested nonempty closed bounded intervals whose widths tend to zero have exactly one common point.",
+          "answer": [4, 2, 1, 3],
+          "concept": "separating existence from uniqueness",
+          "hints": [
+            "Obtain at least one point from the nested-interval theorem.",
+            "Two distinct common points would have a positive distance bounded by every width."
+          ],
+          "solution": "Existence comes from the closed bounded nested-interval theorem. If two common points x<y existed, some width would be smaller than y-x even though both points lie in that interval, a contradiction. Existence and at-most-one then give exactly one.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "Both points lie in [a_N,b_N], forcing y-x<=b_N-a_N<y-x, a contradiction.",
+            "If two common points x<y existed, choose N with b_N-a_N<y-x because the widths tend to zero.",
+            "There is at least one common point and at most one, so there is exactly one.",
+            "The nested-interval theorem supplies at least one common point."
+          ],
+          "proof_dependencies": [
+            [2, 1],
+            [4, 3],
+            [1, 3]
+          ],
+          "proof_rationales": {
+            "1": "Two points inside the same interval cannot be farther apart than its width, contradicting the chosen strict bound.",
+            "2": "A positive distance between distinct points can be used as the error threshold in the definition of widths tending to zero.",
+            "3": "The existence result and the contradiction excluding two points together yield exactly one common point.",
+            "4": "The nonempty closed bounded nested hypotheses supply existence independently of the shrinking-width uniqueness argument."
+          }
+        }
+      ]
+    },
+    {
+      "topic_slug": "construction-of-the-reals-overview",
+      "title": "Construction of the reals overview",
+      "summary": "Compare Dedekind cuts with equivalence classes of rational Cauchy sequences, including representation pitfalls and a proved least-upper-bound step.",
+      "objectives": [
+        "State the conditions for a Dedekind cut and represent rational and irrational boundaries correctly.",
+        "Explain rational Cauchy sequences, equivalence, and why nonzero terms need not represent a nonzero real.",
+        "Prove selected well-definedness and completeness steps while identifying what a full construction still requires."
+      ],
+      "sections": [
+        {
+          "heading": "Dedekind cuts record everything below a boundary",
+          "body": "A Dedekind cut is a nonempty proper subset D of the rationals that is downward closed and has no greatest member. Rational r corresponds to $D_r=\\{q\\in\\mathbb Q:q<r\\}$; cuts are ordered by inclusion. The irrational square-root boundary can be encoded without assuming a real square root by $D=\\{q\\in\\mathbb Q:q<0\\text{ or }q^2<2\\}$. The negative branch matters: $\\{q:q^2<2\\}$ alone omits -2 while containing 1, so it is not downward closed. Defining cut arithmetic, verifying field laws and proving completeness are further construction steps, not consequences of a picture."
+        },
+        {
+          "heading": "Cauchy classes avoid assuming real limits",
+          "body": "A rational sequence $(a_n)$ is Cauchy if for every positive rational epsilon there is N such that $|a_n-a_m|<\\varepsilon$ for all n,m>=N. Two rational Cauchy sequences are equivalent when $|a_n-b_n|<\\varepsilon$ eventually for every positive rational epsilon. These definitions use only rational arithmetic and integer indices, not limits already assumed to exist in the reals. A constructed real is an equivalence class. The relation needs reflexivity, symmetry and transitivity proofs; the triangle inequality with epsilon/2 gives transitivity."
+        },
+        {
+          "heading": "Operations must respect the chosen representation",
+          "body": "Addition and multiplication are defined term by term and must give the same class for equivalent representatives. Rational Cauchy sequences are bounded, and those bounds control product errors. Reciprocals require a nonzero class, whose representatives are eventually bounded away from zero; finitely many initial terms can be assigned arbitrarily where a reciprocal is undefined. The sequence 1/n has nonzero terms but represents zero, and its termwise reciprocal n is not Cauchy. This shows why a condition on individual terms is insufficient."
+        },
+        {
+          "heading": "Completeness and nonunique names",
+          "body": "The union of a nonempty family of cuts bounded above by a cut is again a cut and is the least upper bound under inclusion. This proves the order-completeness step for cuts; a complete ordered-field construction still needs carefully defined operations and their laws. The cut and Cauchy constructions ultimately yield isomorphic complete ordered fields, not identical encodings. For example the rational sequence $1-10^{-n}$ represents the same real as the constant sequence 1, since their difference becomes smaller than every positive rational error. No finite decimal 0.99...9 equals 1; the equality concerns the completed representation."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Compare the cut for rational 3/2 with the cut describing the positive square-root-of-2 boundary.",
+          "steps": [
+            "The rational cut is all q<3/2. If q belongs, the rational midpoint (q+3/2)/2 is larger than q and still below 3/2, proving no greatest member.",
+            "For the square-root boundary use D={q rational: q<0 or q squared<2}. All negative rationals belong, including -2, although its square exceeds 2.",
+            "The rational 7/5 belongs because its square is 49/25<2. The rational 3/2 does not belong because it is positive and its square 9/4 exceeds 2.",
+            "Downward closure follows by treating a negative smaller q immediately, and using positive squaring when both compared rationals are nonnegative. For no greatest member, negative q can be increased to 0, while a nonnegative member can be increased by the same rational perturbation used in the gap argument."
+          ],
+          "result": "The cuts encode lower rational information rather than containing their boundary as a largest element. The negative branch and the no-greatest-member condition are essential."
+        },
+        {
+          "prompt": "Compare the rational Cauchy representatives $a_n=1+1/n$ and $b_n=1-1/n$, and estimate their product error from 1.",
+          "steps": [
+            "Each differs from the constant sequence 1 by 1/n, eventually smaller than every positive rational epsilon by the Archimedean property.",
+            "Their mutual difference is 2/n, which also becomes smaller than every positive rational epsilon. Thus both represent the same class as 1.",
+            "The pointwise product is $(1+1/n)(1-1/n)=1-1/n^2$, whose error from 1 is exactly 1/n squared.",
+            "The strict error bound 1/n squared<1/100 first holds at n=11; n=10 gives equality. Decreasing errors make it hold at every later index."
+          ],
+          "result": "The two sequences and the constant sequence 1 represent the same real, and their product also represents 1. Exact tail errors justify the representation claim without defining it by an already-existing real limit."
+        }
+      ],
+      "questions": [
+        {
+          "id": "construction-of-the-reals-overview-01",
+          "kind": "choice",
+          "prompt": "Which list gives the defining conditions for a Dedekind cut D in the rationals?",
+          "answer": "D is nonempty, proper, downward closed, and has no greatest member.",
+          "concept": "the four cut conditions",
+          "hints": [
+            "Being proper excludes the whole rational set.",
+            "The boundary must not appear as a greatest rational member."
+          ],
+          "solution": "A cut is nonempty and not all rationals, includes every rational below any of its members, and has no greatest member. These conditions describe a lower boundary without demanding a rational maximum.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "D is nonempty, proper, downward closed, and has no greatest member.",
+            "D is any nonempty finite set of rationals.",
+            "D is upward closed and contains its greatest member.",
+            "D is all the rationals, with no further conditions."
+          ]
+        },
+        {
+          "id": "construction-of-the-reals-overview-02",
+          "kind": "number",
+          "prompt": "For the rational sequence $a_n=1-10^{-n}$, enter the exact error $|a_3-1|$.",
+          "answer": 0.001,
+          "concept": "finite decimal error in a completed representation",
+          "hints": [
+            "Subtract the constant value 1 before taking the absolute value.",
+            "At n=3 the missing amount is 10 to the power -3."
+          ],
+          "solution": "The third term is 999/1000, so its error from 1 is 1/1000. This finite term is not equal to 1 even though the whole Cauchy sequence represents the same real class.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "construction-of-the-reals-overview-03",
+          "kind": "choice",
+          "prompt": "Why is $D=\\{q\\in\\mathbb Q:q^2<2\\}$ not a Dedekind cut?",
+          "answer": "It contains 1 but omits the smaller rational -2, so it is not downward closed.",
+          "concept": "the negative branch in a square-root cut",
+          "hints": [
+            "Test the defining condition for every rational below a member.",
+            "The square condition excludes very negative numbers as well as large positive numbers."
+          ],
+          "solution": "The rational 1 is in D since its square is below 2. But -2<1 and its square is 4, so -2 is omitted. This violates downward closure; adding all negative rationals repairs this specific defect.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It contains 1 but omits the smaller rational -2, so it is not downward closed.",
+            "It is empty.",
+            "It is the whole rational set.",
+            "It contains the irrational sqrt(2)."
+          ]
+        },
+        {
+          "id": "construction-of-the-reals-overview-04",
+          "kind": "number",
+          "prompt": "Let $a_n=2+1/n$ and $b_n=2-3/n$. What is the least positive integer N such that $|a_n-b_n|<1/100$ for every integer $n\\ge N$?",
+          "answer": 401,
+          "concept": "exact equivalence threshold for two representatives",
+          "hints": [
+            "The constant terms cancel when subtracting the sequences.",
+            "Preserve strictness when solving 4/n<1/100."
+          ],
+          "solution": "The difference is 4/n, so the condition is n>400. The least tail threshold is 401. At 400 there is equality, and decreasing 4/n establishes every later index.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "construction-of-the-reals-overview-05",
+          "kind": "proof",
+          "prompt": "For rational r, order a proof that $D_r=\\{q\\in\\mathbb Q:q<r\\}$ has no greatest member.",
+          "answer": [4, 1, 3, 2],
+          "concept": "no greatest member of a rational cut",
+          "hints": [
+            "Begin with an arbitrary member rather than a proposed decimal boundary.",
+            "The midpoint between that member and r is still rational."
+          ],
+          "solution": "For any member q, its rational midpoint with r is strictly larger than q but still below r. Thus each member has a larger member and no greatest member can exist.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Set p=(q+r)/2, which is rational.",
+            "Every member has a larger member, so D_r has no greatest member.",
+            "The strict inequality q<r gives q<p<r, so p belongs to D_r and exceeds q.",
+            "Take any q in D_r, so q and r are rational and q<r."
+          ],
+          "proof_dependencies": [
+            [4, 1],
+            [1, 3],
+            [3, 2]
+          ],
+          "proof_rationales": {
+            "1": "Closure of rational arithmetic makes the midpoint a permissible candidate for membership in a rational cut.",
+            "2": "A greatest member would lack a larger member, so the arbitrary-member construction excludes any greatest one.",
+            "3": "The strict midpoint inequalities simultaneously establish membership and strict improvement over the chosen member.",
+            "4": "The claim concerns every member, so an arbitrary rational q below r supplies the input for a larger-member construction."
+          }
+        },
+        {
+          "id": "construction-of-the-reals-overview-06",
+          "kind": "choice",
+          "prompt": "In the rational Cauchy-sequence construction, why is it invalid to declare the class of $(1/n)$ nonzero merely because every term is nonzero?",
+          "answer": "The sequence is equivalent to zero, and its termwise reciprocal n is not Cauchy.",
+          "concept": "nonzero terms versus a nonzero equivalence class",
+          "hints": [
+            "Equivalence depends on eventual errors, not equality at individual indices.",
+            "The reciprocal sequence grows without bound instead of becoming Cauchy."
+          ],
+          "solution": "The terms 1/n become smaller than every positive rational error, so the class is zero. Reciprocating gives n, which is not Cauchy: arbitrarily late consecutive terms stay one unit apart. A reciprocal class requires a nonzero class, not just nonzero terms.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The sequence is equivalent to zero, and its termwise reciprocal n is not Cauchy.",
+            "Every rational Cauchy sequence has a zero term.",
+            "The expression 1/n is irrational for all n.",
+            "Every sequence with nonzero terms represents a nonzero class."
+          ]
+        },
+        {
+          "id": "construction-of-the-reals-overview-07",
+          "kind": "number",
+          "prompt": "What is the least positive integer n for which the product $(1+1/n)(1-1/n)$ differs from 1 by strictly less than 1/100?",
+          "answer": 11,
+          "concept": "product representation and strict squared error",
+          "hints": [
+            "Expand the product before measuring its error.",
+            "The error is 1/n squared, not 2/n."
+          ],
+          "solution": "The product is 1-1/n squared, so its error is 1/n squared. The strict condition is n squared>100. The least positive integer is 11; n=10 gives equality.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-9
+        },
+        {
+          "id": "construction-of-the-reals-overview-08",
+          "kind": "proof",
+          "prompt": "For rational Cauchy sequences, write a~b when their termwise difference is eventually smaller than every positive rational error. Order a proof that a~b and b~c imply a~c.",
+          "answer": [3, 5, 4, 2, 1],
+          "concept": "transitivity of Cauchy-representative equivalence",
+          "hints": [
+            "Split a rational error into two positive rational halves.",
+            "The two eventual bounds have separate thresholds whose maximum works for both."
+          ],
+          "solution": "For an arbitrary positive rational epsilon, equivalence supplies two epsilon/2 thresholds. Beyond their maximum the triangle inequality makes the a-to-c difference less than epsilon. The two threshold choices are independent and may be interchanged.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Since every positive rational epsilon has such a threshold, a~c.",
+            "For n>=max(N_1,N_2), the triangle inequality gives |a_n-c_n|<epsilon.",
+            "Fix an arbitrary positive rational epsilon.",
+            "From b~c choose N_2 such that |b_n-c_n|<epsilon/2 for every n>=N_2.",
+            "From a~b choose N_1 such that |a_n-b_n|<epsilon/2 for every n>=N_1."
+          ],
+          "proof_dependencies": [
+            [3, 5],
+            [3, 4],
+            [5, 2],
+            [4, 2],
+            [2, 1]
+          ],
+          "proof_rationales": {
+            "1": "The arbitrary-error estimate is precisely the equivalence definition for the first and third sequences.",
+            "2": "The maximum threshold makes both inequalities available at once, allowing their errors to add under the triangle inequality.",
+            "3": "Transitivity must meet the definition for an arbitrary positive rational error, so its size is fixed before thresholds are chosen.",
+            "4": "Equivalence of the second pair supplies the other eventual bound at half the same error, independent of the first pair.",
+            "5": "Equivalence of the first pair supplies one eventual bound at half the fixed error, independent of the second pair."
+          }
+        },
+        {
+          "id": "construction-of-the-reals-overview-09",
+          "kind": "choice",
+          "prompt": "Which rational sequence is Cauchy and represents the same real as the constant sequence 1?",
+          "answer": "$a_n=1+1/n$",
+          "concept": "recognizing a class by eventual rational errors",
+          "hints": [
+            "Test the difference from 1 against an arbitrary positive rational epsilon.",
+            "An alternating sequence with a fixed nonzero jump is not Cauchy."
+          ],
+          "solution": "The difference between 1+1/n and 1 is 1/n, which becomes arbitrarily small. The other nonalternating choices approach the classes -1 and 0 respectively; (-1)^n is not Cauchy.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "$a_n=1+1/n$",
+            "$a_n=-1+1/n$",
+            "$a_n=10^{-n}$",
+            "$a_n=(-1)^n$"
+          ]
+        },
+        {
+          "id": "construction-of-the-reals-overview-10",
+          "kind": "proof",
+          "prompt": "Let F be a nonempty family of Dedekind cuts, all contained in a cut B. Order a proof that $U=\\bigcup_{D\\in F}D$ is the least upper bound of F under inclusion.",
+          "answer": [1, 5, 3, 2, 4],
+          "concept": "order completeness of cuts via a bounded union",
+          "hints": [
+            "Check the cut properties before calling the union a least upper bound among cuts.",
+            "Each downward-closure or no-greatest-member witness comes from one member cut."
+          ],
+          "solution": "The union is nonempty and proper because the family is nonempty and bounded by the proper cut B. Downward closure and the absence of a greatest member are inherited using a member cut containing the chosen rational. Thus U is a cut containing all family members, and every other upper cut contains their union.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "The union U is nonempty and U is contained in B, so U is proper in the rationals.",
+            "These properties make U a cut, and each D in F is contained in U, so U is an upper bound among cuts.",
+            "If q is in U, a member cut containing q has a larger member, which also lies in U; hence U has no greatest member.",
+            "Any upper cut C contains every D in F and therefore their union U; thus U is the least upper bound.",
+            "If q is in U and p<q is rational, some member cut contains q and therefore p; hence U is downward closed."
+          ],
+          "proof_dependencies": [
+            [1, 2],
+            [5, 2],
+            [3, 2],
+            [2, 4]
+          ],
+          "proof_rationales": {
+            "1": "A member of the nonempty family supplies a rational in U, and containment in the proper upper cut prevents U from being all rationals.",
+            "2": "The three independently checked cut conditions ensure U belongs to the ordered collection, where its union definition makes it an upper bound.",
+            "3": "The no-greatest-member property of an individual witnessing cut supplies a larger rational still inside the union, independently of other properties.",
+            "4": "Containment of every family member forces containment of their union, which proves leastness among all upper cuts.",
+            "5": "An individual cut witnessing membership of q carries all smaller rationals into the union, establishing downward closure independently."
+          }
+        }
+      ]
+    }
+  ]
+}
