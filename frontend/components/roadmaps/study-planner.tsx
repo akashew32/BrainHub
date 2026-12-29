@@ -9,6 +9,8 @@ import { learningRoadmaps, roadmapMap } from "@/lib/roadmaps";
 import { AssessmentPanel, type AssessmentPhase } from "@/components/roadmaps/assessment-panel";
 import { StudyPreferencesEditor } from "@/components/roadmaps/study-preferences-editor";
 import { DailyStudyGoalCard, recordedDuration } from "@/components/roadmaps/daily-study-goal";
+import { StudyStageGuidance } from "@/components/roadmaps/study-stage-guidance";
+import { validStudyGuidance } from "@/lib/study-guidance";
 
 type Choice = { version: 1; id: string; roadmapSlug: string; budgetMinutes: number };
 type Options = { subject: string; budget: string };
@@ -98,6 +100,11 @@ function StudyPlannerWorkspace() {
   const visiblePlan = loadedKey === queryKey ? plan : null;
   const recommendation = !loading && !error && !optionsChanged ? visiblePlan?.recommendation : null;
   const canChoose = !choice || phase === "idle" || phase === "closed" || phase === "completed";
+  const guidanceSubject =
+    visiblePlan?.recommendation?.roadmap_slug ||
+    applied.subject ||
+    visiblePlan?.preferences.preferred_roadmap_slug;
+  const subjectGuidance = visiblePlan?.subjects.find((subject) => subject.slug === guidanceSubject)?.guidance;
   function choose() {
     if (!recommendation || !canChoose || !roadmapMap[recommendation.roadmap_slug]) return;
     const next: Choice = {
@@ -135,9 +142,9 @@ function StudyPlannerWorkspace() {
           </button>
         </div>
         <p className="mt-3 text-sm leading-7 text-[#9baec6]">
-          Choose a short session budget. Selection prioritizes due questions, then weak concepts, then the
-          next foundation practice. Estimates help bound a set; actual solving time varies. Study sets do not
-          complete lessons or unlock exams.
+          Choose a short session budget. Selection prioritizes due recall across stages, then new practice
+          toward the earliest authored stages where full lesson practice is still needed. Estimates help bound
+          a set; actual solving time varies. Study sets do not complete lessons or unlock exams.
         </p>
         <div className="mt-5 flex flex-wrap items-end gap-4">
           <label className="text-sm">
@@ -239,6 +246,14 @@ function StudyPlannerWorkspace() {
                 set.
               </p>
             )}
+            {guidanceSubject ? (
+              <StudyStageGuidance
+                subject={guidanceSubject}
+                guidance={subjectGuidance}
+                loading={loading}
+                onRetry={refresh}
+              />
+            ) : null}
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
               {visiblePlan.subjects.map((subject) => (
                 <div
@@ -250,6 +265,13 @@ function StudyPlannerWorkspace() {
                   </p>
                   <p>
                     {subject.due} due · {subject.weak} weak · {subject.unseen} available skills
+                  </p>
+                  <p className="mt-1">
+                    {validStudyGuidance(subject.guidance, subject.slug)
+                      ? subject.guidance.focus_stage_index === null
+                        ? "All authored stages have verified lesson practice."
+                        : `Roadmap practice focus: Stage ${subject.guidance.focus_stage_index + 1}.`
+                      : "Stage guidance unconfirmed."}
                   </p>
                 </div>
               ))}

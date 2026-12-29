@@ -179,7 +179,30 @@ export type StudyPlan = {
     reason_counts: StudyReasonCounts;
     reason: string;
   } | null;
-  subjects: Array<{ slug: string; due: number; weak: number; unseen: number }>;
+  subjects: Array<{ slug: string; due: number; weak: number; unseen: number; guidance?: StudyGuidance }>;
+};
+
+export type StudyGuidance = {
+  version: 1;
+  basis: "owned_current_full_practice";
+  pass_score: 75;
+  focus_stage_index: number | null;
+  notice: string;
+  stages: Array<{
+    stage_index: number;
+    ready_lessons: number;
+    required_lessons: number;
+    stage_url: string;
+    readiness_url: string;
+    lessons: Array<{
+      topic_slug: string;
+      title: string;
+      status: "practice_needed" | "independent_needed" | "untracked" | "outdated";
+      reason: string;
+      study_url: string;
+      best_independent_score: number | null;
+    }>;
+  }>;
 };
 
 export type MistakeQueue = {

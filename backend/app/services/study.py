@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import HTTPException
 from sqlalchemy import select, update
@@ -14,7 +15,8 @@ from sqlalchemy.orm import Session
 
 from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, StudyPreferences
 from app.services.assessment_sessions import frozen_entries, semantic_fingerprint
-from app.services.curriculum import curriculum, grade, questions_for
+from app.services.curriculum import PASS_SCORE, curriculum, grade, questions_for, stages_for
+from app.services.exam_readiness import readiness_for_stage
 from app.services.question_forms import family_id
 from app.services.recorded_time import daily_recording_totals
 from app.services.spaced_review import STATUS_ORDER, ReviewEvidence, schedule_history, utc_naive
@@ -26,6 +28,7 @@ REASONS = {
     "weak": "Try an unattempted practice form from a lesson with an incorrect, assisted, or untracked answer.",
     "next": "Practice an unattempted form in your authored learning sequence. Alternate forms revisit an existing skill.",
 }
+GUIDANCE_NOTICE = "Readiness comes from your current complete lesson practice with recorded assistance. Short study, review and diagnostic sets do not establish it. This follows roadmap order and leaves every lesson available to browse."
 
 
 def preferences_for(db: Session, user_id: int) -> dict[str, Any]:
@@ -154,10 +157,70 @@ def _compatible(
         return False
 
 
-def _candidates(
+def guidance_for_subject(
     db: Session, user_id: int, roadmap_slug: str, *, now: datetime
+) -> dict[str, Any]:
+    """Advisory roadmap order, using the same owned evidence as exam readiness.
+
+    No progress-cache value, short-set score or client readiness assertion is
+    accepted as a full independent lesson pass. Outages propagate as unavailable
+    evidence rather than being presented as zero progress or confirmed gaps.
+    """
+    stages = []
+    for stage in stages_for(roadmap_slug):
+        index = stage["stage_index"]
+        readiness = readiness_for_stage(db, user_id, roadmap_slug, stage_index=index, now=now)
+        subject_url = f"/roadmaps/{quote(roadmap_slug, safe='')}"
+        stages.append(
+            {
+                "stage_index": index,
+                "ready_lessons": readiness["ready_lessons"],
+                "required_lessons": readiness["required_lessons"],
+                "stage_url": f"{subject_url}#stage-{index + 1}",
+                "readiness_url": f"{subject_url}/exam" + (f"?stage={index + 1}" if index else ""),
+                "lessons": [
+                    {
+                        key: lesson[key]
+                        for key in (
+                            "topic_slug",
+                            "title",
+                            "status",
+                            "reason",
+                            "study_url",
+                            "best_independent_score",
+                        )
+                    }
+                    for lesson in readiness["lessons"]
+                    if lesson["status"] != "ready"
+                ],
+            }
+        )
+    return {
+        "version": 1,
+        "basis": "owned_current_full_practice",
+        "pass_score": PASS_SCORE,
+        "focus_stage_index": next(
+            (stage["stage_index"] for stage in stages if stage["lessons"]), None
+        ),
+        "notice": GUIDANCE_NOTICE,
+        "stages": stages,
+    }
+
+
+def _candidates(
+    db: Session,
+    user_id: int,
+    roadmap_slug: str,
+    *,
+    now: datetime,
+    guidance: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     data = curriculum()[roadmap_slug]
+    guidance = (
+        guidance
+        if guidance is not None
+        else guidance_for_subject(db, user_id, roadmap_slug, now=now)
+    )
     bank = {
         qid: question
         for qid, question in questions_for(roadmap_slug).items()
@@ -228,17 +291,31 @@ def _candidates(
             qid,
         ),
     )
-    weak = [qid for qid in unseen if bank[qid]["topic_slug"] in weak_topics]
-    remaining = [qid for qid in unseen if bank[qid]["topic_slug"] not in weak_topics]
-    # Teach unattempted skills before filling the set with another form of an
-    # already attempted skill. Due recalls retain their precise physical form.
-    ordered = (
-        [(qid, "due") for _, _, qid in due]
-        + [(qid, "weak") for qid in weak if family_id(bank[qid]) not in seen_families]
-        + [(qid, "next") for qid in remaining if family_id(bank[qid]) not in seen_families]
-        + [(qid, "weak") for qid in weak if family_id(bank[qid]) in seen_families]
-        + [(qid, "next") for qid in remaining if family_id(bank[qid]) in seen_families]
+    gap_stages = {
+        lesson["topic_slug"]: stage["stage_index"]
+        for stage in guidance["stages"]
+        for lesson in stage["lessons"]
+    }
+    # Due physical forms come first across every stage. New learning follows
+    # actual lesson gaps in authored stage order; it is guidance, not a gate.
+    # Within a stage, teach unseen skills before another form of a seen skill.
+    ordered_unseen = sorted(
+        unseen,
+        key=lambda qid: (
+            bank[qid]["topic_slug"] not in gap_stages,
+            gap_stages.get(bank[qid]["topic_slug"], bank[qid].get("stage_index", 0)),
+            family_id(bank[qid]) in seen_families,
+            bank[qid]["topic_slug"] not in weak_topics,
+            topic_order[bank[qid]["topic_slug"]],
+            {"foundation": 0, "core": 1, "stretch": 2}.get(bank[qid]["difficulty"], 3),
+            qid != family_id(bank[qid]),
+            qid,
+        ),
     )
+    ordered = [(qid, "due") for _, _, qid in due] + [
+        (qid, "weak" if bank[qid]["topic_slug"] in weak_topics else "next")
+        for qid in ordered_unseen
+    ]
     selected_families: set[str] = set()
     distinct = []
     for qid, code in ordered:
@@ -266,8 +343,15 @@ def study_assignment(
     db: Session, user_id: int, roadmap_slug: str, *, budget_minutes: int | None, now: datetime
 ) -> tuple[list[str], dict[str, Any]]:
     preferences = preferences_for(db, user_id)
-    budget = preferences["session_minutes"] if budget_minutes is None else budget_minutes
     candidates, _ = _candidates(db, user_id, roadmap_slug, now=utc_naive(now))
+    return _selection(candidates, preferences, budget_minutes=budget_minutes)
+
+
+def _selection(
+    candidates: list[dict[str, Any]], preferences: dict[str, Any], *, budget_minutes: int | None
+) -> tuple[list[str], dict[str, Any]]:
+    """Build immutable assignment metadata without re-reading preview evidence."""
+    budget = preferences["session_minutes"] if budget_minutes is None else budget_minutes
     selected: list[dict[str, Any]] = []
     estimated = 0
     for candidate in candidates:
@@ -307,10 +391,13 @@ def study_plan(
     if roadmap_slug is not None and roadmap_slug not in curriculum():
         raise HTTPException(422, "Choose one of the five authored roadmap subjects.")
     preferences = preferences_for(db, user_id)
-    subjects: list[dict[str, Any]] = [
-        {"slug": slug, **_candidates(db, user_id, slug, now=utc_naive(now))[1]}
-        for slug in sorted(curriculum())
-    ]
+    subjects: list[dict[str, Any]] = []
+    candidates_by_subject: dict[str, list[dict[str, Any]]] = {}
+    for slug in sorted(curriculum()):
+        guidance = guidance_for_subject(db, user_id, slug, now=utc_naive(now))
+        candidates, counts = _candidates(db, user_id, slug, now=utc_naive(now), guidance=guidance)
+        candidates_by_subject[slug] = candidates
+        subjects.append({"slug": slug, **counts, "guidance": guidance})
     preferred = roadmap_slug or preferences["preferred_roadmap_slug"]
     ordered = sorted(
         subjects,
@@ -321,8 +408,8 @@ def study_plan(
         if roadmap_slug is not None and subject["slug"] != roadmap_slug:
             continue
         try:
-            _, metadata = study_assignment(
-                db, user_id, subject["slug"], budget_minutes=budget_minutes, now=now
+            _, metadata = _selection(
+                candidates_by_subject[subject["slug"]], preferences, budget_minutes=budget_minutes
             )
         except HTTPException as error:
             if error.status_code != 409:
@@ -339,7 +426,7 @@ def study_plan(
                     "reason_counts",
                 )
             },
-            "reason": "Due recall comes first, followed by unattempted skills in weak lessons and the authored learning sequence, then alternate forms of attempted skills. Each set covers distinct skills.",
+            "reason": "Due recall from any authored stage comes first. New practice then follows the earliest authored stages where independent lesson practice is still needed and unattempted forms are available; within a stage, unattempted skills precede alternate forms. This follows roadmap order and leaves advanced lessons available to browse.",
         }
         break
     return {
