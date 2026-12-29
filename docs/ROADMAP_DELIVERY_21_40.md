@@ -4,9 +4,9 @@ User request: repeat the completed twenty-cycle improvement process. Each additi
 
 Starting release: `57b81712c0c787b847c01350c2f7d906f9782015`, with a clean worktree and matching `origin/main`. The previous baseline and cycles 1–20 remain recorded in [ROADMAP_DELIVERY.md](ROADMAP_DELIVERY.md) and [ROADMAP_RELEASE_AUDIT.md](ROADMAP_RELEASE_AUDIT.md).
 
-The next releases prioritize deeper teaching beyond the first authored stage. Existing user records, question identities, frozen assignments, private answers, independent mastery and truthful outline labels remain invariants. Planned batches below may adapt to actual findings, but all twenty cycles still require implementation, review, verification and a push.
+These releases deepen teaching beyond the first authored stage. Existing user records, question identities, frozen assignments, private answers, independent mastery and truthful outline labels remain invariants. All twenty substantive cycles below were implemented, reviewed, verified and pushed, with successful remote checks for every source release.
 
-| Cycle | Planned focus | State | Source commit and verification |
+| Cycle | Delivered focus | State | Source commit and verification |
 | --- | --- | --- | --- |
 | 21 | Stage-aware learning and a complete probability-conditioning stage | Complete | `33daa90` + correction `8214dd3`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52452777854) |
 | 22 | A second authored linear-algebra stage | Complete | `0190d0b`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52454123972) |
@@ -27,7 +27,7 @@ The next releases prioritize deeper teaching beyond the first authored stage. Ex
 | 37 | More independently verified alternate exercises | Complete | `27822ed`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52601699047) |
 | 38 | Durable personal study notes and recovery | Complete | `d166cc9`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52603530277) |
 | 39 | Accessible exploration directory and public metadata isolation | Complete | `b3977cd`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52604267740) |
-| 40 | Stepwise worked examples and independent release integration | In progress | All local release checks passed; source push and remote CI pending |
+| 40 | Stepwise worked examples and independent release integration | Complete | `f9549ff`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52605174518) |
 
 ## Cycle 21 — stage-aware teaching and probability conditioning
 
@@ -171,4 +171,10 @@ Review improved partial retry and named result semantics, and strengthened perma
 
 The final backend source audit verifies all 744 public questions and 24 frozen variants against injected private helper fields, checks owned profile-note export projections with foreign-owner fixtures, and confirms scope/null-stage versus legacy archive-zero compatibility without opening a database connection. Migration 0011 matches ORM columns, types, nullability, foreign-key restriction, unique/check constraints, index and defaults. All 29 independent mathematics mutation cases pass, including predictable-choice-position rejection; all 6,604 mathematical fragments and 53 proof graphs validate. All ten original foundation curriculum/alternate bank files remain exactly unchanged from the starting release.
 
-Browser verification confirms one-step reasoning, a still-hidden result, independent second-example state, partial hide without exposing the remaining solution, full result access, keyboard focus restoration and unchanged personal notes. The conditional example retains exact 5/7 and 15/56 results. At 390px there is no horizontal page overflow, no KaTeX error and all buttons exceed 44px. A final database comparison after browser checks confirms every existing row in thirteen owned tables matches the fresh pre38 backup exactly, with only the expected schema-head change and an empty added notes table. The actual API and production frontend remain running. Temporary authoring work and SQLite journals are ignored rather than included in the release. Source push and remote CI evidence are pending.
+Browser verification confirms one-step reasoning, a still-hidden result, independent second-example state, partial hide without exposing the remaining solution, full result access, keyboard focus restoration and unchanged personal notes. The conditional example retains exact 5/7 and 15/56 results. At 390px there is no horizontal page overflow, no KaTeX error and all buttons exceed 44px. A final database comparison after browser checks confirms every existing row in thirteen owned tables matches the fresh pre38 backup exactly, with only the expected schema-head change and an empty added notes table. The actual API and production frontend remain running. Temporary authoring work and SQLite journals are ignored rather than included in the release. Source `f9549ff5919be3b10f6098e60c3f6a3057717928` was pushed and all five jobs passed in [run 52605174518](https://github.com/akashew32/BrainHub/actions/runs/52605174518): backend, frontend, PostgreSQL 16, PostgreSQL 17 and production container/pages/assets. Cycle 40 is complete.
+
+## Delivery closeout
+
+Cycles 21–40 are complete. A separate ledger audit confirmed exactly twenty ordered cycle entries, substantive ancestral source changes for each, and matching full source/CI references. The SQLAlchemy compatibility correction remains part of cycle 21; this evidence closeout does not count as another improvement cycle.
+
+The release now contains sixty authored lessons across ten stages, 120 public worked examples, 600 original questions, 144 alternate forms, 120 reserved exam items and 53 proof graphs. The remaining 240 topics retain truthful outline labels. All five subjects have a second fully authored stage, five additional exact exploration labs expand the directory to nine pages, and the later cycles improve stage navigation, independent study guidance, focused retrieval, saved-attempt comparison, topic collections, structured answer entry, durable notes and stepwise teaching. Final aggregate local verification passes 945 backend tests, 1,450 frontend tests, 29 mathematics mutation audits, static checks and the 557-page build. No live download success is claimed for the interrupted cycle35 browser check; automated export/import coverage and the concrete limitation are recorded there.
