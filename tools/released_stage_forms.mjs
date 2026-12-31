@@ -309,6 +309,93 @@ export function auditStageForms(
   return result;
 }
 
+// Deliberate reviewed releases only. A manifest cannot authorize another subject,
+// stage, family selection, numeric balance or model path by editing itself.
+const AUDITED_FORM_RELEASES = Object.freeze(
+  [
+    {
+      roadmap_slug: "probability",
+      stage_index: 1,
+      form_count: 24,
+      numeric_count: 17,
+      choice_count: 7,
+      families: [
+        "sample-spaces-and-sigma-algebra-intuition-01",
+        "sample-spaces-and-sigma-algebra-intuition-03",
+        "sample-spaces-and-sigma-algebra-intuition-04",
+        "sample-spaces-and-sigma-algebra-intuition-07",
+        "kolmogorov-axioms-01",
+        "kolmogorov-axioms-04",
+        "kolmogorov-axioms-05",
+        "kolmogorov-axioms-07",
+        "event-algebra-and-continuity-02",
+        "event-algebra-and-continuity-03",
+        "event-algebra-and-continuity-04",
+        "event-algebra-and-continuity-06",
+        "conditional-probability-03",
+        "conditional-probability-04",
+        "conditional-probability-05",
+        "conditional-probability-07",
+        "bayes-theorem-and-odds-02",
+        "bayes-theorem-and-odds-03",
+        "bayes-theorem-and-odds-06",
+        "bayes-theorem-and-odds-07",
+        "independence-and-conditional-independence-03",
+        "independence-and-conditional-independence-06",
+        "independence-and-conditional-independence-07",
+        "independence-and-conditional-independence-08",
+      ],
+      bank_file: "probability-stage-2.json",
+      model_file: "probability-stage-2-forms.mjs",
+    },
+    {
+      roadmap_slug: "linear-algebra",
+      stage_index: 1,
+      form_count: 24,
+      numeric_count: 16,
+      choice_count: 8,
+      families: [
+        "gaussian-and-gauss-jordan-elimination-01",
+        "gaussian-and-gauss-jordan-elimination-02",
+        "gaussian-and-gauss-jordan-elimination-04",
+        "gaussian-and-gauss-jordan-elimination-05",
+        "row-echelon-and-reduced-row-echelon-form-01",
+        "row-echelon-and-reduced-row-echelon-form-03",
+        "row-echelon-and-reduced-row-echelon-form-05",
+        "row-echelon-and-reduced-row-echelon-form-07",
+        "pivot-and-free-variables-01",
+        "pivot-and-free-variables-02",
+        "pivot-and-free-variables-04",
+        "pivot-and-free-variables-05",
+        "homogeneous-and-nonhomogeneous-systems-01",
+        "homogeneous-and-nonhomogeneous-systems-03",
+        "homogeneous-and-nonhomogeneous-systems-04",
+        "homogeneous-and-nonhomogeneous-systems-06",
+        "rank-and-consistency-01",
+        "rank-and-consistency-02",
+        "rank-and-consistency-03",
+        "rank-and-consistency-06",
+        "lu-factorization-01",
+        "lu-factorization-02",
+        "lu-factorization-05",
+        "lu-factorization-06",
+      ],
+      bank_file: "linear-algebra-stage-2.json",
+      model_file: "linear-algebra-stage-2-forms.mjs",
+    },
+  ].map((release) =>
+    Object.freeze({
+      ...release,
+      families: Object.freeze(release.families),
+    }),
+  ),
+);
+const exactFamilies = (actual, expected) =>
+  Array.isArray(actual) &&
+  actual.length === expected.length &&
+  new Set(actual).size === expected.length &&
+  expected.every((family) => actual.includes(family));
+
 /** Actual later-form files must equal this explicit independently audited manifest. */
 export async function auditStageFormReleases({
   root,
@@ -340,11 +427,19 @@ export async function auditStageFormReleases({
   );
   if (!record(manifest) || !Array.isArray(manifest.releases))
     return { releases: 0, forms: 0, numeric: 0, choices: 0 };
+  const manifestedKeys = manifest.releases.map((release) =>
+    record(release)
+      ? release.roadmap_slug + ":" + release.stage_index
+      : "invalid",
+  );
+  const auditedKeys = AUDITED_FORM_RELEASES.map(
+    (release) => release.roadmap_slug + ":" + release.stage_index,
+  );
   assert(
-    manifest.releases.length === 1 &&
-      manifest.releases[0]?.roadmap_slug === "probability" &&
-      manifest.releases[0]?.stage_index === 1,
-    "Only the explicitly audited probability stage-2 forms release is authorized",
+    manifestedKeys.length === auditedKeys.length &&
+      new Set(manifestedKeys).size === auditedKeys.length &&
+      manifestedKeys.every((key) => auditedKeys.includes(key)),
+    "Only explicitly audited later-stage form releases are authorized",
   );
   const directory = join(
     root,
@@ -382,11 +477,26 @@ export async function auditStageFormReleases({
       release.numeric_count + release.choice_count === 24;
     assert(valid, "Invalid later-stage form release entry");
     if (!valid) continue;
-    const key = `${release.roadmap_slug}:${release.stage_index}`,
-      name = `${release.roadmap_slug}-stage-${release.stage_index + 1}`;
+    const audited = AUDITED_FORM_RELEASES.find(
+      (entry) =>
+        entry.roadmap_slug === release.roadmap_slug &&
+        entry.stage_index === release.stage_index,
+    );
+    const authorized =
+      audited &&
+      ["form_count", "numeric_count", "choice_count"].every(
+        (key) => release[key] === audited[key],
+      ) &&
+      exactFamilies(release.families, audited.families);
+    assert(
+      Boolean(authorized),
+      "Only explicitly audited later-stage form releases are authorized: exact reviewed counts and families are required",
+    );
+    if (!authorized) continue;
+    const key = audited.roadmap_slug + ":" + audited.stage_index;
     assert(!entries.has(key), `${key}: duplicate later-form release entry`);
     entries.add(key);
-    expected.push(name + ".json");
+    expected.push(audited.bank_file);
     const stage = stages.get(key);
     assert(
       Boolean(stage),
@@ -395,10 +505,10 @@ export async function auditStageFormReleases({
     if (!stage) continue;
     try {
       const bank = JSON.parse(
-        readFileSync(join(directory, name + ".json"), "utf8"),
+        readFileSync(join(directory, audited.bank_file), "utf8"),
       );
       const { numericModels, choiceModels } = await import(
-        pathToFileURL(join(root, "tools", "stages", name + "-forms.mjs")).href
+        pathToFileURL(join(root, "tools", "stages", audited.model_file)).href
       );
       const known = [...knownQuestions.entries()]
         .filter(([key]) => key.startsWith(release.roadmap_slug + ":"))

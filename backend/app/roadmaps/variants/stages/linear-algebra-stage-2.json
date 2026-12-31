@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "roadmap_slug": "linear-algebra",
+  "forms": [
+    {
+      "id": "gaussian-and-gauss-jordan-elimination-01--alt-01",
+      "family_id": "gaussian-and-gauss-jordan-elimination-01",
+      "kind": "vector",
+      "prompt": "An augmented row log records $R_2\\leftarrow R_2+3R_1$. The unchanged row is $R_1=(1,2,-1,4)$ and the resulting row is $(2,-1,7,5)$, with the last entry the right-hand side. Recover the original four-entry $R_2$.",
+      "answer": [-1, -7, 10, -7],
+      "hints": [
+        "Reverse the logged row replacement rather than applying it again.",
+        "The right-hand side belongs to the augmented row and must be reversed too."
+      ],
+      "solution": "Undo the entire augmented operation by subtracting $3R_1$ from the recorded result. This gives $(2,-1,7,5)-3(1,2,-1,4)=(-1,-7,10,-7)$. The right-hand-side entry is reconstructed by the same subtraction.",
+      "concept": "complete augmented row replacement",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "gaussian-and-gauss-jordan-elimination-02--alt-01",
+      "family_id": "gaussian-and-gauss-jordan-elimination-02",
+      "kind": "number",
+      "prompt": "A pivot row is $R_1=(4,-2,6)$. A log says $R_{2,\\mathrm{new}}=R_{2,\\mathrm{old}}-\\ell R_1=(0,5,-1)$. The second entry of $R_{2,\\mathrm{old}}$ was $-1$. Find the elimination multiplier $\\ell$.",
+      "answer": 3,
+      "hints": [
+        "Use the second entry, whose old and new values are both supplied.",
+        "Keep the subtraction sign in front of the multiplier separate from the negative pivot-row entry."
+      ],
+      "solution": "The second-entry equation is $5=-1-\\ell(-2)=-1+2\\ell$, so $\\ell=3$. This also implies an original first entry of $12$, consistent with clearing it using the pivot $4$. The multiplier can be recovered from a recorded nonpivot entry.",
+      "concept": "elimination multiplier",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "gaussian-and-gauss-jordan-elimination-04--alt-01",
+      "family_id": "gaussian-and-gauss-jordan-elimination-04",
+      "kind": "matrix",
+      "prompt": "A forward-elimination log applies $R_2\\leftarrow R_2-2R_1$ and $R_3\\leftarrow R_3+R_1$, both using the unchanged first augmented row. Its output is $\\begin{pmatrix}1&-1&2&3\\\\0&3&-2&1\\\\0&4&1&-5\\end{pmatrix}$. Recover the entire original three-by-four augmented matrix.",
+      "answer": [
+        [1, -1, 2, 3],
+        [2, 1, 2, 7],
+        [-1, 5, -1, -8]
+      ],
+      "hints": [
+        "Invert each logged operation using the unchanged first row.",
+        "Recover all four entries of each affected row, not only the coefficients."
+      ],
+      "solution": "Keep the first row. Reverse the second-row replacement by adding twice that first row, giving $(2,1,2,7)$. Reverse the third-row replacement by subtracting the first row, giving $(-1,5,-1,-8)$. Both reversals include the final augmented column.",
+      "concept": "one forward-elimination stage",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "gaussian-and-gauss-jordan-elimination-05--alt-01",
+      "family_id": "gaussian-and-gauss-jordan-elimination-05",
+      "kind": "choice",
+      "prompt": "The equations are $x+y=3$ and $x-y=1$. A learner subtracts the first coefficient row from the second, obtaining $(0,-2)$, but keeps the second right-hand side equal to $1$. Why is this not a solution-preserving augmented row replacement?",
+      "answer": "The right-hand side must also change to $-2$; leaving it at $1$ changes the system.",
+      "hints": [
+        "Carry out the subtraction on the entire equation.",
+        "Test the original solution against the learner's recorded final row."
+      ],
+      "solution": "Subtracting complete augmented rows gives $(1,-1,1)-(1,1,3)=(0,-2,-2)$. The original solution $(2,1)$ satisfies that complete row but not the learner's row $(0,-2,1)$. Reversibility applies to a whole equation, including its right-hand side.",
+      "concept": "reversibility of elementary operations",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "Any row replacement involving a negative coefficient destroys reversibility.",
+        "Right-hand sides are never involved in row operations.",
+        "The right-hand side must also change to $-2$; leaving it at $1$ changes the system.",
+        "Subtracting two different rows always removes every solution."
+      ]
+    },
+    {
+      "id": "row-echelon-and-reduced-row-echelon-form-01--alt-01",
+      "family_id": "row-echelon-and-reduced-row-echelon-form-01",
+      "kind": "choice",
+      "prompt": "Consider $\\begin{pmatrix}0&2&-4\\\\0&0&3\\\\0&0&0\\end{pmatrix}$. Which description of its echelon status is correct?",
+      "answer": "It is in REF but not RREF: its leading entries are not all one, and column 3 has a nonzero entry above its pivot.",
+      "hints": [
+        "Check the zero-row placement and strict movement of leading columns first.",
+        "Then test the additional pivot-normalization and pivot-column conditions."
+      ],
+      "solution": "The two nonzero rows lead in columns 2 and 3, with zeros below their leading entries and the zero row at the bottom, so REF holds. RREF fails because the pivots are 2 and 3 and the entry above the second pivot is -4.",
+      "concept": "recognizing REF versus RREF",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "It is in REF but not RREF: its leading entries are not all one, and column 3 has a nonzero entry above its pivot.",
+        "It is RREF because zeros below leading entries are the only reduced conditions.",
+        "It is not REF because its first column is entirely zero.",
+        "It is not REF because any zero row is forbidden."
+      ]
+    },
+    {
+      "id": "row-echelon-and-reduced-row-echelon-form-03--alt-01",
+      "family_id": "row-echelon-and-reduced-row-echelon-form-03",
+      "kind": "matrix",
+      "prompt": "An unknown two-by-three matrix A is obtained from $B=\\begin{pmatrix}1&2&1\\\\0&1&3\\end{pmatrix}$ by a finite sequence of valid elementary row operations. Without knowing that sequence, enter the RREF of A.",
+      "answer": [
+        [1, 0, -5],
+        [0, 1, 3]
+      ],
+      "hints": [
+        "The unknown operation sequence does not change the canonical reduced form.",
+        "Clear the entry above the second pivot in B."
+      ],
+      "solution": "Row-equivalent matrices have the same unique RREF, so reduce B instead of reconstructing the log. Subtract twice its second row from the first to get $(1,0,-5)$, while the second row remains $(0,1,3)$. These rows already satisfy every reduced condition.",
+      "concept": "rectangular reduced form",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "row-echelon-and-reduced-row-echelon-form-05--alt-01",
+      "family_id": "row-echelon-and-reduced-row-echelon-form-05",
+      "kind": "vector",
+      "prompt": "A real three-by-five coefficient matrix has an RREF whose free columns are exactly columns 1 and 4. List all its pivot-column indices in increasing order, using indices starting at 1.",
+      "answer": [2, 3, 5],
+      "hints": [
+        "Use the complete set of five coefficient-column indices.",
+        "Pivot and free columns partition those indices."
+      ],
+      "solution": "Every coefficient column is either a pivot column or a free column. Removing columns 1 and 4 from the five indices leaves columns 2, 3 and 5. This reverse inference identifies the leading columns without needing the unknown nonpivot entries.",
+      "concept": "locating pivots in skipped columns",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "row-echelon-and-reduced-row-echelon-form-07--alt-01",
+      "family_id": "row-echelon-and-reduced-row-echelon-form-07",
+      "kind": "choice",
+      "prompt": "Two logs claim to reduce the same two-by-three matrix completely to $R=\\begin{pmatrix}1&0&2\\\\0&1&-1\\end{pmatrix}$ and $S=\\begin{pmatrix}1&0&3\\\\0&1&-1\\end{pmatrix}$. What can be concluded without knowing the original matrix?",
+      "answer": "Both displayed matrices are RREF, but they cannot both be valid final RREF reductions of the same input.",
+      "hints": [
+        "First check that each alleged final matrix is actually reduced.",
+        "Use uniqueness for a fixed input, not uniqueness of the operation sequence."
+      ],
+      "solution": "Each displayed matrix meets the reduced conditions, yet they differ in their first row's final entry. Uniqueness of RREF rules out two different valid canonical outputs for one starting matrix. At least one log must therefore fail its claimed valid complete reduction.",
+      "concept": "uniqueness of the canonical reduced form",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "Both logs must be valid, because different pivot choices always give different RREF matrices.",
+        "The original matrix must have been square and invertible.",
+        "The two different canonical outputs show that RREF is not unique.",
+        "Both displayed matrices are RREF, but they cannot both be valid final RREF reductions of the same input."
+      ]
+    },
+    {
+      "id": "pivot-and-free-variables-01--alt-01",
+      "family_id": "pivot-and-free-variables-01",
+      "kind": "number",
+      "prompt": "A consistent real linear system has six unknowns and exactly two free coordinates. How many coefficient pivots must it have?",
+      "answer": 4,
+      "hints": [
+        "Every unknown is either pivot or free.",
+        "Use the coefficient columns, without counting a right-hand-side column."
+      ],
+      "solution": "The unknown count is the number of pivot variables plus the number of free variables. Therefore the coefficient pivot count is $6-2=4$. This infers pivot information from the given freedom rather than counting augmented pivots.",
+      "concept": "free-coordinate count",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "pivot-and-free-variables-02--alt-01",
+      "family_id": "pivot-and-free-variables-02",
+      "kind": "vector",
+      "prompt": "A reduced system is $x_1+2x_2-x_4=5$ and $x_3+3x_4=2$. You are told that a solution has pivot coordinates $x_1=2$ and $x_3=-1$. Recover the full vector $[x_1,x_2,x_3,x_4]$.",
+      "answer": [2, 2, -1, 1],
+      "hints": [
+        "Substitute the known pivot coordinates to get two equations for the free ones.",
+        "Return the full vector in its original coordinate order."
+      ],
+      "solution": "The supplied pivot values give equations $2x_2-x_4=3$ and $3x_4=3$ for the free coordinates. The second equation gives $x_4=1$, then the first gives $x_2=2$. In the required coordinate order the full vector is $(2,2,-1,1)$.",
+      "concept": "recovering pivot coordinates",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "pivot-and-free-variables-04--alt-01",
+      "family_id": "pivot-and-free-variables-04",
+      "kind": "matrix",
+      "prompt": "A homogeneous solution space is spanned by $u=(0,2,1,1)$ and $v=(-3,1,2,2)$. Its free coordinates are columns 2 and 4. Return the canonical special directions as rows: first the vector with free-coordinate pattern $(1,0)$, then the vector with pattern $(0,1)$.",
+      "answer": [
+        [1, 1, 0, 0],
+        [-2, 0, 1, 1]
+      ],
+      "hints": [
+        "Use the entries in columns 2 and 4 to solve for combination coefficients.",
+        "Normalize the free patterns before reporting any spanning basis."
+      ],
+      "solution": "A combination $a u+b v$ has free pattern $(2a+b,a+2b)$. For pattern $(1,0)$ solve $(a,b)=(2/3,-1/3)$, giving $(1,1,0,0)$. For $(0,1)$ solve $(a,b)=(-1/3,2/3)$, giving $(-2,0,1,1)$. The stated order and unit free patterns remove basis ambiguity.",
+      "concept": "a canonical list of special directions",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "pivot-and-free-variables-05--alt-01",
+      "family_id": "pivot-and-free-variables-05",
+      "kind": "choice",
+      "prompt": "A consistent real reduced system is $x_1-2x_4=1$, $x_2+x_4=0$, $x_3=2$. A learner lists the solutions with $x_4=0$ and $x_4=1$ and claims that these are the only two. Which conclusion is correct?",
+      "answer": "The two vectors are valid examples, but there are infinitely many solutions because the free coordinate x4 ranges over all real numbers.",
+      "hints": [
+        "Identify which coordinate is not a leading variable.",
+        "The system is over the reals, not over a two-element parameter set."
+      ],
+      "solution": "The coefficient pivots are in columns 1, 2 and 3; column 4 is free. Each real value of $x_4$ determines one solution $(1+2x_4,-x_4,2,x_4)$. Restricting that real parameter to two chosen values gives examples rather than the full solution set.",
+      "concept": "free parameters and cardinality",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "There are exactly two solutions because three pivots leave two permitted choices.",
+        "The two vectors are valid examples, but there are infinitely many solutions because the free coordinate x4 ranges over all real numbers.",
+        "The system has no solutions because one coefficient column has no pivot.",
+        "The two displayed choices exhaust the solutions because all free coordinates must be zero or one."
+      ]
+    },
+    {
+      "id": "homogeneous-and-nonhomogeneous-systems-01--alt-01",
+      "family_id": "homogeneous-and-nonhomogeneous-systems-01",
+      "kind": "choice",
+      "prompt": "For a real matrix A and a right-hand side b, substituting the zero vector into $Ax=b$ succeeds. What must be true about this system?",
+      "answer": "The right-hand side is zero, so the system is homogeneous.",
+      "hints": [
+        "Evaluate the product of any matrix with the zero vector.",
+        "Infer the right-hand side rather than assuming a matrix shape."
+      ],
+      "solution": "Every real matrix sends the zero vector to zero. Thus $A0=b$ forces $b=0$, which is exactly the homogeneous right-hand side. This does not determine whether other solutions exist or whether A is square.",
+      "concept": "the zero solution",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "The right-hand side is zero, so the system is homogeneous.",
+        "A must be square and invertible.",
+        "Every vector necessarily solves the system.",
+        "The system must have a nonzero right-hand side."
+      ]
+    },
+    {
+      "id": "homogeneous-and-nonhomogeneous-systems-03--alt-01",
+      "family_id": "homogeneous-and-nonhomogeneous-systems-03",
+      "kind": "vector",
+      "prompt": "For $A=\\begin{pmatrix}1&1&0\\\\0&1&1\\end{pmatrix}$ and $b=(3,1)$, two solutions are $p=(2,1,0)$ and $q=(3,0,1)$. Starting at p, move twice by the displacement from p to q. Enter the resulting solution vector.",
+      "answer": [4, -1, 2],
+      "hints": [
+        "The difference between the two known solutions is a homogeneous direction.",
+        "Add twice that direction to the specified starting point."
+      ],
+      "solution": "The displacement is $q-p=(1,-1,1)$, and its image under A is zero because both endpoints have image b. Therefore $p+2(q-p)=(4,-1,2)$ is another solution. Direct multiplication gives the same right-hand side $(3,1)$.",
+      "concept": "adding a null direction to a particular solution",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "homogeneous-and-nonhomogeneous-systems-04--alt-01",
+      "family_id": "homogeneous-and-nonhomogeneous-systems-04",
+      "kind": "choice",
+      "prompt": "Two vectors satisfy $Ax=b$ and $Ay=b$ for a nonzero real vector b. A learner claims x+y solves the homogeneous equation because both vectors solve the original system. Which correction is valid?",
+      "answer": "The sum solves $Az=2b$, while $x-y$ solves $Az=0$; use the difference for a homogeneous solution.",
+      "hints": [
+        "Apply A to each proposed combination using linearity.",
+        "The condition that b is nonzero distinguishes a doubled right-hand side from zero."
+      ],
+      "solution": "Linearity gives $A(x+y)=b+b=2b$, which is nonzero over the reals because b is nonzero. In contrast, $A(x-y)=b-b=0$. Adding nonhomogeneous solutions and subtracting them have different right-hand-side effects.",
+      "concept": "differences of nonhomogeneous solutions",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "The sum and the difference always solve the homogeneous equation, even for nonzero b.",
+        "The sum solves $Az=0$, while the difference solves $Az=2b$.",
+        "The sum solves $Az=2b$, while $x-y$ solves $Az=0$; use the difference for a homogeneous solution.",
+        "No linear combination of the two vectors can solve a homogeneous equation."
+      ]
+    },
+    {
+      "id": "homogeneous-and-nonhomogeneous-systems-06--alt-01",
+      "family_id": "homogeneous-and-nonhomogeneous-systems-06",
+      "kind": "vector",
+      "prompt": "Solve the homogeneous equations $x_1-2x_2+x_3=0$ and $x_2-3x_3=0$, with the additional specified value $x_1-2x_3=12$. Enter all three coordinates.",
+      "answer": [20, 12, 4],
+      "hints": [
+        "Parameterize the homogeneous equations before using the extra measurement.",
+        "The measurement fixes a linear combination of coordinates, not x3 directly."
+      ],
+      "solution": "The homogeneous equations give $x_2=3t$ and $x_1=5t$ when $x_3=t$. The additional value becomes $5t-2t=12$, so $t=4$. This selects the unique vector $(20,12,4)$ from the homogeneous family.",
+      "concept": "a specified homogeneous parameter value",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "rank-and-consistency-01--alt-01",
+      "family_id": "rank-and-consistency-01",
+      "kind": "number",
+      "prompt": "A matrix has three rows $r_1=2r_3$ and $r_2=-r_3$, where $r_3$ is nonzero. What is its rank?",
+      "answer": 1,
+      "hints": [
+        "Compare the entire row family with the span of r3.",
+        "A nonzero generating row gives the matching lower bound on rank."
+      ],
+      "solution": "Every row is in the one-dimensional span of the nonzero row $r_3$, so the rank is at most one. Because the matrix has that nonzero row, its rank is at least one. Therefore it is exactly one, even though all three rows can be nonzero.",
+      "concept": "rank from an exact row dependence",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "rank-and-consistency-02--alt-01",
+      "family_id": "rank-and-consistency-02",
+      "kind": "choice",
+      "prompt": "Valid elimination of a real augmented system produces a row with all coefficient entries zero and a nonzero right-hand side. Which relationship between the two ranks is forced?",
+      "answer": "The augmented rank is exactly one larger than the coefficient rank.",
+      "hints": [
+        "The contradictory row certifies inconsistency.",
+        "Adding a single column can increase rank by at most one."
+      ],
+      "solution": "The contradiction means the right-hand-side column is not in the span of the coefficient columns, so adding it increases rank. Since there is just one added column, the increase is exactly one, not two or an arbitrary amount.",
+      "concept": "rank mismatch and inconsistency",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "The augmented rank is one smaller than the coefficient rank.",
+        "The two ranks must be equal because row operations preserve rank.",
+        "The augmented rank must be at least two larger than the coefficient rank.",
+        "The augmented rank is exactly one larger than the coefficient rank."
+      ]
+    },
+    {
+      "id": "rank-and-consistency-03--alt-01",
+      "family_id": "rank-and-consistency-03",
+      "kind": "vector",
+      "prompt": "The first two coefficient rows of a three-equation, two-unknown real system are $(1,0)$ and $(0,1)$. An exact audit says its consistent right-hand-side triples $(s,t,u)$ are precisely those satisfying $-2s+3t+u=0$. Recover the third coefficient row, listing its two entries.",
+      "answer": [2, -3],
+      "hints": [
+        "The first two equations force the unknown vector to be (s,t).",
+        "Use the given compatibility plane to infer how the third row acts on every such vector."
+      ],
+      "solution": "The first two equations give $x=s,y=t$. The compatibility plane requires the third right-hand side to be $u=2s-3t$. Therefore the missing equation is $2x-3y=u$ and its coefficient row is $(2,-3)$. Testing the independent coordinate inputs $(s,t)=(1,0)$ and $(0,1)$ uniquely determines both entries.",
+      "concept": "a right-hand-side compatibility relation",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "rank-and-consistency-06--alt-01",
+      "family_id": "rank-and-consistency-06",
+      "kind": "vector",
+      "prompt": "The coefficient rows of a four-equation system are $(1,2)$, $(0,1)$, $(1,3)$ and $(2,3)$. The last two right-hand sides are 5 and 1. Recover the first two right-hand sides $[b_1,b_2]$ required for consistency.",
+      "answer": [2, 3],
+      "hints": [
+        "Write each later row as a combination of the first two rows.",
+        "Recover the missing data by solving the resulting two compatibility equations."
+      ],
+      "solution": "The third coefficient row is the sum of the first two, so $b_1+b_2=5$. The fourth is twice the first minus the second, so $2b_1-b_2=1$. Solving these two data relations gives $b_1=2,b_2=3$, which do produce a consistent full system.",
+      "concept": "compatibility of redundant equations",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "lu-factorization-01--alt-01",
+      "family_id": "lu-factorization-01",
+      "kind": "number",
+      "prompt": "Without exchanges or row rescaling, a forward-elimination log clears the first entry below a pivot using $R_2\\leftarrow R_2+(3/2)R_1$. What entry $\\ell_{21}$ is stored in the unit-lower factor L?",
+      "answer": -1.5,
+      "hints": [
+        "Rewrite the logged addition in the standard subtractive elimination form.",
+        "L stores the reconstruction multiplier, not the visible plus coefficient."
+      ],
+      "solution": "The stored multiplier is defined by the subtractive form $R_2\\leftarrow R_2-\\ell_{21}R_1$. Comparing it with the logged addition gives $\\ell_{21}=-3/2$. The addition coefficient and the reconstruction entry in L therefore have opposite signs.",
+      "concept": "storing a noninteger multiplier",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "lu-factorization-02--alt-01",
+      "family_id": "lu-factorization-02",
+      "kind": "matrix",
+      "prompt": "Let $A=\\begin{pmatrix}4&5\\\\2&1\\end{pmatrix}$, let P interchange its two rows, and let $L=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$. Under $PA=LU$, enter U, with no pivot-row normalization.",
+      "answer": [
+        [2, 1],
+        [0, 3]
+      ],
+      "hints": [
+        "The factorized left-hand matrix is PA, not the original row order.",
+        "Solve the lower-factor reconstruction equation for both columns of U."
+      ],
+      "solution": "Apply P first to obtain $PA=\\begin{pmatrix}2&1\\\\4&5\\end{pmatrix}$. The given unit-lower factor records subtraction of twice row one from row two, producing upper row $(0,3)$. Thus $U=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$, and multiplying L by U recovers PA rather than A.",
+      "concept": "the upper factor after forward elimination",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "lu-factorization-05--alt-01",
+      "family_id": "lu-factorization-05",
+      "kind": "vector",
+      "prompt": "Use $PA=LU$, where $P(b_1,b_2,b_3)=(b_3,b_1,b_2)$, $L=\\begin{pmatrix}1&0&0\\\\-1&1&0\\\\2&0&1\\end{pmatrix}$ and $U=\\begin{pmatrix}2&1&0\\\\0&3&1\\\\0&0&2\\end{pmatrix}$. For $b=(4,1,5)$, solve $Ax=b$ and enter the three coordinates.",
+      "answer": [0.25, 4.5, -4.5],
+      "hints": [
+        "Apply the stated permutation to b before either triangular solve.",
+        "Solve Ly=Pb from top to bottom, then Ux=y from bottom to top."
+      ],
+      "solution": "The correct lower right-hand side is $Pb=(5,4,1)$. Forward substitution gives $y=(5,9,-9)$. Back substitution gives $x_3=-9/2$, $x_2=(9+9/2)/3=9/2$, and $x_1=(5-9/2)/2=1/4$. Applying the opposite three-cycle would give a different right-hand side.",
+      "concept": "two triangular solves",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "id": "lu-factorization-06--alt-01",
+      "family_id": "lu-factorization-06",
+      "kind": "choice",
+      "prompt": "A factorization uses $PA=LU$ with $P(b_1,b_2,b_3)=(b_3,b_1,b_2)$. For $b=(2,-1,4)$, which right-hand side belongs in the first triangular system $Ly=\\ ?$?",
+      "answer": "$(4,2,-1)$",
+      "hints": [
+        "The lower solve uses Pb under this convention.",
+        "Apply the given coordinate order literally; a three-cycle is not its own inverse."
+      ],
+      "solution": "Left-multiplying $Ax=b$ by P gives $LUx=Pb$. The stated three-cycle sends $(2,-1,4)$ to $(4,2,-1)$. Its inverse cycle gives $(-1,4,2)$, so replacing P by its transpose would be a genuine error here.",
+      "concept": "permuted right-hand sides",
+      "difficulty": "core",
+      "exam": false,
+      "choices": ["$(2,-1,4)$", "$(4,2,-1)$", "$(-1,4,2)$", "$(-4,-2,1)$"]
+    }
+  ]
+}

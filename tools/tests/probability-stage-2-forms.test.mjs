@@ -32,7 +32,10 @@ const fixture = () =>
   structuredClone({
     bank: sourceBank,
     stage: sourceStage,
-    release: sourceManifest.releases[0],
+    release: sourceManifest.releases.find(
+      (entry) =>
+        entry.roadmap_slug === "probability" && entry.stage_index === 1,
+    ),
     numericModels,
     choiceModels,
   });
@@ -54,7 +57,7 @@ test("only the reviewed 24 later-stage forms are released, with complete numeric
     errors: [],
     counts: { forms: 24, numeric: 17, choices: 7 },
   });
-  assert.equal(sourceManifest.releases.length, 1);
+  assert.equal(sourceManifest.releases.length, 2);
   assert.equal(sourceManifest.releases[0].roadmap_slug, "probability");
   assert.equal(sourceManifest.releases[0].stage_index, 1);
 });
@@ -275,13 +278,15 @@ function repositoryFixture() {
     writeFileSync(target, JSON.stringify(value));
   };
   write("tools/fixtures/released_stage_forms.json", sourceManifest);
-  write(
-    "backend/app/roadmaps/variants/stages/probability-stage-2.json",
-    sourceBank,
-  );
-  const model = join(temp, "tools/stages/probability-stage-2-forms.mjs");
-  mkdirSync(dirname(model), { recursive: true });
-  copyFileSync(join(root, "tools/stages/probability-stage-2-forms.mjs"), model);
+  for (const subject of ["probability", "linear-algebra"]) {
+    const bankPath =
+      "backend/app/roadmaps/variants/stages/" + subject + "-stage-2.json";
+    write(bankPath, load(bankPath));
+    const modelPath = "tools/stages/" + subject + "-stage-2-forms.mjs";
+    const model = join(temp, modelPath);
+    mkdirSync(dirname(model), { recursive: true });
+    copyFileSync(join(root, modelPath), model);
+  }
   return {
     temp,
     write,
@@ -293,7 +298,12 @@ function repositoryFixture() {
 }
 async function auditRepository(
   temp,
-  stages = new Map([["probability:1", sourceStage]]),
+  stages = new Map(
+    ["probability", "linear-algebra"].map((subject) => [
+      subject + ":1",
+      load("backend/app/roadmaps/stages/" + subject + "-stage-2.json"),
+    ]),
+  ),
 ) {
   const errors = [];
   const counts = await auditStageFormReleases({
@@ -306,12 +316,12 @@ async function auditRepository(
   });
   return { errors, counts };
 }
-test("file discovery permits the one exact audited release and detects unmanifested extra files", async () => {
+test("file discovery permits the two exact audited releases and detects unmanifested extra files", async () => {
   const fixture = repositoryFixture();
   try {
     assert.deepEqual(await auditRepository(fixture.temp), {
       errors: [],
-      counts: { releases: 1, forms: 24, numeric: 17, choices: 7 },
+      counts: { releases: 2, forms: 48, numeric: 33, choices: 15 },
     });
     fixture.write(
       "backend/app/roadmaps/variants/stages/calculus-stage-2.json",
@@ -350,7 +360,7 @@ test("missing model files, unregistered stages and widened release manifests fai
     });
     assert.match(
       (await auditRepository(fixture.temp)).errors.join("\n"),
-      /Only the explicitly audited probability stage-2 forms release is authorized/,
+      /Only explicitly audited later-stage form releases are authorized/,
     );
   } finally {
     fixture.cleanup();

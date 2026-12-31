@@ -33,6 +33,39 @@
         "independence-and-conditional-independence-07",
         "independence-and-conditional-independence-08"
       ]
+    },
+    {
+      "roadmap_slug": "linear-algebra",
+      "stage_index": 1,
+      "form_count": 24,
+      "numeric_count": 16,
+      "choice_count": 8,
+      "families": [
+        "gaussian-and-gauss-jordan-elimination-01",
+        "gaussian-and-gauss-jordan-elimination-02",
+        "gaussian-and-gauss-jordan-elimination-04",
+        "gaussian-and-gauss-jordan-elimination-05",
+        "row-echelon-and-reduced-row-echelon-form-01",
+        "row-echelon-and-reduced-row-echelon-form-03",
+        "row-echelon-and-reduced-row-echelon-form-05",
+        "row-echelon-and-reduced-row-echelon-form-07",
+        "pivot-and-free-variables-01",
+        "pivot-and-free-variables-02",
+        "pivot-and-free-variables-04",
+        "pivot-and-free-variables-05",
+        "homogeneous-and-nonhomogeneous-systems-01",
+        "homogeneous-and-nonhomogeneous-systems-03",
+        "homogeneous-and-nonhomogeneous-systems-04",
+        "homogeneous-and-nonhomogeneous-systems-06",
+        "rank-and-consistency-01",
+        "rank-and-consistency-02",
+        "rank-and-consistency-03",
+        "rank-and-consistency-06",
+        "lu-factorization-01",
+        "lu-factorization-02",
+        "lu-factorization-05",
+        "lu-factorization-06"
+      ]
     }
   ]
 }
