@@ -61,6 +61,9 @@ export default function RoadmapsPage() {
             >
               Explore mathematics labs
             </Link>
+            <Link className="btn min-h-11" href="/roadmaps/reference">
+              Notation and definitions
+            </Link>
             <Link
               className="mr-5 inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
               href="/roadmaps/collections"

@@ -70,6 +70,12 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
             >
               Search this curriculum and saved topics
             </Link>
+            <Link
+              className="mt-2 flex min-h-11 items-center text-sm text-[#a8cffa] underline underline-offset-4"
+              href={`/roadmaps/reference?subject=${encodeURIComponent(slug)}`}
+            >
+              Notation and definitions for {roadmap.title}
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <SummaryMetric icon={Layers3} value={roadmap.stages.length} label="Stages" />
