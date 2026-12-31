@@ -1,0 +1,1716 @@
+{
+  "version": 1,
+  "roadmap_slug": "real-analysis",
+  "stage_index": 2,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare 18.100A: Basic Analysis I, sequences and series",
+      "url": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/mit18_100af20_basic_analysis.pdf"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.100B: Bolzano–Weierstrass, Cauchy sequences and series",
+      "url": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/resources/ocw_18100b-lec07-2025feb27_mp4/"
+    },
+    {
+      "title": "MIT OpenCourseWare Topics in Fourier Analysis: Comparing Summability Methods",
+      "url": "https://ocw.mit.edu/courses/res-18-015-topics-in-fourier-analysis-spring-2024/mitres_18_015_s24_lec04.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "epsilon-definition-of-sequence-limits",
+      "title": "Epsilon definition of sequence limits",
+      "summary": "Turn eventual closeness into quantified tail control, distinguish sufficient from least thresholds, and prove basic limit facts.",
+      "objectives": [
+        "State the dependence of the tail index on epsilon.",
+        "Construct a strict all-later error certificate.",
+        "Negate convergence and prove uniqueness without trusting a sampled prefix."
+      ],
+      "sections": [
+        {
+          "heading": "One index controls the whole remaining sequence",
+          "body": "For a real sequence indexed by positive integers, $a_n\\to L$ means that every $\\varepsilon>0$ admits a positive integer N such that $|a_n-L|<\\varepsilon$ for every integer $n\\ge N$. N may depend on epsilon but cannot depend on a later choice of n. A different valid N is not a different limit. In this stage the convention is always n at least N; replacing it by n greater than N shifts some least-index answers."
+        },
+        {
+          "heading": "Strict inequalities and explicit certificates",
+          "body": "For $a_n=L+c/(dn+b)$ with c positive and a denominator positive and increasing for n at least 1, solve $c/(dN+b)<\\varepsilon$. The same inequality then holds at every later index. Equality at N fails because the neighborhood is open. For an oscillatory error bounded by a decreasing positive envelope, the envelope gives a sufficient certificate; it need not give the smallest N for the actual oscillation."
+        },
+        {
+          "heading": "Failure of convergence is a recurring obstruction",
+          "body": "Negating convergence to a proposed L gives one $\\varepsilon_0>0$ such that every positive integer N has some n at least N with $|a_n-L|\\ge\\varepsilon_0$. The obstructing n can change with N. Seeing a term close to L in every tail is weaker than having the entire tail close. Conversely, even an extremely long matching prefix cannot certify a statement about every later term."
+        },
+        {
+          "heading": "Uniqueness and elementary algebra use common tails",
+          "body": "If a sequence converged to distinct L and M, choose epsilon smaller than one half of $|L-M|$ and use the larger of the two tail indices. The triangle inequality would force $|L-M|$ to be smaller than itself. The same common-tail idea proves a sum rule by assigning half the error budget to each summand. Proofs must establish a bound for an arbitrary later index, not merely evaluate at the chosen N."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $a_n=2+3/(n+2)$, find the least positive integer N that guarantees $|a_n-2|<1/10$ for every $n\\ge N$.",
+          "steps": [
+            "The exact error is $3/(n+2)$ and decreases with n.",
+            "The strict requirement is $n+2>30$, or $n>28$.",
+            "N=29 works for the entire tail; n=28 has error exactly 1/10 and therefore fails."
+          ],
+          "result": "The least index is 29. Choosing 30 would also certify convergence but would not answer the least-index question."
+        },
+        {
+          "prompt": "Give an all-later certificate for $a_n=(-1)^n/(2n+1)$ at epsilon 1/20.",
+          "steps": [
+            "Taking the absolute value removes the alternating sign.",
+            "The inequality $1/(2n+1)<1/20$ is equivalent to $2n+1>20$.",
+            "Every n at least 10 satisfies it; n=9 does not."
+          ],
+          "result": "N=10 is the least positive index for this exact absolute error. The sign does not change the required tail."
+        }
+      ],
+      "questions": [
+        {
+          "id": "epsilon-definition-of-sequence-limits-01",
+          "kind": "number",
+          "prompt": "For $a_n=7+4/(3n+1)$, what is the least positive integer N such that $|a_n-7|<1/5$ for every $n\\ge N$?",
+          "answer": 7,
+          "concept": "strict affine-denominator tail",
+          "hints": [
+            "Take the exact absolute error before choosing an index.",
+            "The strict denominator bound is greater than 20, not greater than or equal to 20."
+          ],
+          "solution": "The error is 4/(3n+1). Requiring it below 1/5 gives 3n+1>20, so n>19/3. N=7 works for every later index and n=6 fails.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-02",
+          "kind": "choice",
+          "prompt": "Which quantifier order states convergence of a real sequence to L under the convention used here?",
+          "answer": "For every epsilon>0 there is N such that every n>=N has |a_n-L|<epsilon.",
+          "concept": "quantified eventual closeness",
+          "hints": [
+            "Which choice permits the tail index to depend on epsilon?",
+            "The last universal quantifier must cover the entire later tail."
+          ],
+          "solution": "The tail index is chosen after epsilon, and every index in that tail must meet the same error budget. A single close term, even in each tail, is not enough.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "For every epsilon>0 there is N such that every n>=N has |a_n-L|<epsilon.",
+            "There is N such that every epsilon>0 and every n>=N have |a_n-L|<epsilon.",
+            "For every N there is some n>=N with |a_n-L|<1.",
+            "For every epsilon>0 there is at least one n with |a_n-L|<epsilon."
+          ]
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-03",
+          "kind": "number",
+          "prompt": "Let $a_n=(5n-2)/(2n+3)$. Find the least positive N for which $|a_n-5/2|<1/8$ for all $n\\ge N$.",
+          "answer": 37,
+          "concept": "exact cancellation before estimating",
+          "hints": [
+            "Put both terms over the same denominator.",
+            "The numerator of the absolute error is 19 after the common factor is simplified."
+          ],
+          "solution": "Subtraction gives exact error 19/(4n+6). The strict inequality is 152<4n+6, hence n>36.5. Therefore N=37, and N=36 fails.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-04",
+          "kind": "choice",
+          "prompt": "A sequence has one term within 1/k of L somewhere after every index k. What can be concluded from this fact alone?",
+          "answer": "This does not establish convergence of the whole sequence to L.",
+          "concept": "nearby points versus a nearby tail",
+          "hints": [
+            "Test an alternating sequence with one branch exactly equal to L.",
+            "Convergence constrains every term beyond a common tail index."
+          ],
+          "solution": "A sequence alternating between L and L+1 has arbitrarily late terms exactly equal to L, while the other terms stay a fixed distance away. The hypothesis controls selected terms only.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Every sufficiently late term is within every positive error budget.",
+            "The sequence is eventually constant at L.",
+            "The sequence cannot have any other subsequential limit.",
+            "This does not establish convergence of the whole sequence to L."
+          ]
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-05",
+          "kind": "proof",
+          "prompt": "Order a proof that a real sequence cannot converge to two distinct limits L and M.",
+          "answer": [
+            3,
+            2,
+            1,
+            4
+          ],
+          "concept": "uniqueness through a common tail",
+          "hints": [
+            "Choose epsilon from the distance between the proposed limits.",
+            "The same n must lie in both tails before applying the triangle inequality."
+          ],
+          "solution": "Assume two distinct limits and use one third of their separation as the error budget. Both tail estimates hold together beyond the larger index, contradicting the triangle inequality.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For any n at least N, the triangle inequality gives $|L-M|\\le|L-a_n|+|a_n-M|<2\\varepsilon$.",
+            "Use convergence to each limit and choose N at least both resulting indices.",
+            "Assume $L\\ne M$ and put $\\varepsilon=|L-M|/3>0$.",
+            "But $2\\varepsilon=2|L-M|/3<|L-M|$, a contradiction."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "proof_rationales": {
+            "3": "A positive separation allows an error budget that is strictly too small to connect the proposed limits.",
+            "2": "Taking the larger index makes both eventual estimates hold for the same arbitrary term.",
+            "1": "Both closeness bounds apply to the same term, so the triangle inequality compares the proposed limits.",
+            "4": "The strict separation contradicts the previous upper bound and rejects two distinct limits."
+          }
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-06",
+          "kind": "number",
+          "prompt": "For $a_n=(-1)^n\\,3/(n+4)$, find the least positive N with $|a_n|<1/12$ for every $n\\ge N$.",
+          "answer": 33,
+          "concept": "oscillation and exact absolute error",
+          "hints": [
+            "The sign does not affect this absolute error.",
+            "Do not accept equality at the endpoint of an open error interval."
+          ],
+          "solution": "The sign disappears under absolute value. The strict requirement is n+4>36, so n>32. N=33 works, and n=32 lies on the excluded boundary.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-07",
+          "kind": "number",
+          "prompt": "Suppose only the bound $|a_n-L|\\le2/n$ is available. What is the smallest positive N for which this bound alone proves $|a_n-L|<1/100$ for every $n\\ge N$?",
+          "answer": 201,
+          "concept": "sufficient bound versus actual minimal index",
+          "hints": [
+            "Use only the advertised upper bound, not a guessed exact error.",
+            "The word alone asks for a certificate from the bound rather than the true sequence threshold."
+          ],
+          "solution": "The available upper bound is strictly below 1/100 only when n>200. Thus N=201 is the smallest certificate obtained from this bound; the actual sequence could become close earlier.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-08",
+          "kind": "proof",
+          "prompt": "Assume $a_n\\to a$ and $b_n\\to b$. Order an epsilon proof that $a_n+b_n\\to a+b$.",
+          "answer": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "concept": "sum limit with split error budgets",
+          "hints": [
+            "Allocate the error budget between the two summands.",
+            "Finish by checking an arbitrary index beyond both tails."
+          ],
+          "solution": "Each summand receives half the error budget. Taking the maximum of their tail indices allows the triangle inequality to prove the desired sum bound for every later term.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "For every $n\\ge N$, $|(a_n+b_n)-(a+b)|\\le|a_n-a|+|b_n-b|<\\varepsilon$.",
+            "Since epsilon was arbitrary, the required all-later condition holds for the sum.",
+            "Fix any $\\varepsilon>0$. Choose $N_1$ with $|a_n-a|<\\varepsilon/2$ for all $n\\ge N_1$.",
+            "Choose $N_2$ with $|b_n-b|<\\varepsilon/2$ for all $n\\ge N_2$, and set $N=\\max(N_1,N_2)$."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "The first convergence hypothesis supplies a tail for half of the total error budget.",
+            "4": "The second tail and the maximum index ensure that both estimates apply together.",
+            "1": "The triangle inequality adds the two strict half-budget errors at every later index.",
+            "2": "The arbitrary error budget and established universal tail condition are exactly the limit definition."
+          }
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-09",
+          "kind": "choice",
+          "prompt": "Which statement is the negation of convergence of a sequence to a specified real number L?",
+          "answer": "There is epsilon0>0 such that every positive N has some n>=N with |a_n-L|>=epsilon0.",
+          "concept": "negating all-later convergence",
+          "hints": [
+            "Negate the quantifiers one at a time.",
+            "The negation of strictly less than epsilon is greater than or equal to epsilon."
+          ],
+          "solution": "Negation fixes one positive error threshold that is violated arbitrarily far out. It swaps the eventual universal index condition for the existence of a violating later index in every tail.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "For every epsilon0>0 all terms are farther than epsilon0 from L.",
+            "There is a single n farther from L than every positive error budget.",
+            "There is epsilon0>0 such that every positive N has some n>=N with |a_n-L|>=epsilon0.",
+            "There is epsilon0>0 for which all sufficiently late terms equal L."
+          ]
+        },
+        {
+          "id": "epsilon-definition-of-sequence-limits-10",
+          "kind": "vector",
+          "prompt": "Let $a_n=4+(-1)^n/(5n)$. Enter [the limit, the least positive N guaranteeing $|a_n-4|<1/50$ for all $n\\ge N$].",
+          "answer": [
+            4,
+            11
+          ],
+          "concept": "joint limit and strict tail certificate",
+          "hints": [
+            "Separate the limiting constant from the decaying error.",
+            "At n=10 the error equals the budget and fails the strict test."
+          ],
+          "solution": "The exact error is 1/(5n), which tends to zero. Requiring 1/(5n)<1/50 gives n>10, so the least index is 11. The limiting constant is 4.",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "topic_slug": "monotone-and-cauchy-sequences",
+      "title": "Monotone and Cauchy sequences",
+      "summary": "Use completeness to prove convergence, distinguish one-sided bounds from boundedness, and test the entire two-index Cauchy condition.",
+      "objectives": [
+        "Apply the monotone convergence theorem with the correct one-sided bound.",
+        "Distinguish small consecutive increments from a Cauchy tail.",
+        "Use supremum and subsequence arguments to connect completeness with Cauchy convergence."
+      ],
+      "sections": [
+        {
+          "heading": "Monotonicity needs a bound in the direction of travel",
+          "body": "A nondecreasing real sequence bounded above converges to the supremum of its range. Given epsilon, the least-upper-bound property supplies one term above the supremum minus epsilon, and monotonicity keeps every later term above that same lower barrier. For a nonincreasing sequence the corresponding hypothesis is a lower bound. A bound in the other direction alone does not prevent escape to infinity."
+        },
+        {
+          "heading": "Cauchy compares pairs without knowing a limit",
+          "body": "The Cauchy property requires that every $\\varepsilon>0$ admit a positive N for which $|a_m-a_n|<\\varepsilon$ for every pair m,n at least N. Both indices are quantified. Convergent real sequences are Cauchy by comparing both terms to the limit with half budgets. The converse uses completeness of the real numbers; a rational sequence can be Cauchy without having a rational limit."
+        },
+        {
+          "heading": "Consecutive increments do not control long spans",
+          "body": "The condition $a_{n+1}-a_n\\to0$ is necessary for a Cauchy sequence, but is not sufficient. Harmonic partial sums have increments tending to zero, yet their block from N+1 through 2N has N terms at least 1/(2N), hence total at least 1/2. This supplies arbitrarily late pairs that violate a fixed positive Cauchy error budget."
+        },
+        {
+          "heading": "Geometric tails turn increments into a certificate",
+          "body": "If a recurrence satisfies $|a_{k+1}-a_k|\\le Cr^k$ for every k at least 1 with $0<r<1$, then for m>n the triangle inequality bounds $|a_m-a_n|$ by the finite increment sum and hence by $Cr^n/(1-r)$. This tends to zero, providing a genuine two-index Cauchy certificate. Small increments without a summable envelope do not justify this argument."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $a_n=3-2/n$. Prove convergence and identify its limit.",
+          "steps": [
+            "The term increases because the subtracted positive quantity 2/n decreases.",
+            "All terms are below 3, so monotone convergence supplies a real limit equal to the range supremum.",
+            "For every epsilon>0, an integer n>2/epsilon has $a_n>3-\\varepsilon$, identifying the supremum as 3."
+          ],
+          "result": "The sequence increases to 3. Its upper bound and its arbitrary near-bound witnesses are both needed."
+        },
+        {
+          "prompt": "If $a_1=0$ and $a_{n+1}-a_n=2^{-n}$, bound the distance between arbitrary terms m>n.",
+          "steps": [
+            "Telescope the difference as the sum of increments from k=n through m-1.",
+            "The positive finite geometric sum is less than its infinite continuation.",
+            "The continuation sums to $2^{1-n}$, which tends to zero independently of m."
+          ],
+          "result": "The bound is |a_m-a_n|<2^(1-n), not merely a bound on consecutive increments. It proves the Cauchy property."
+        }
+      ],
+      "questions": [
+        {
+          "id": "monotone-and-cauchy-sequences-01",
+          "kind": "number",
+          "prompt": "For the nondecreasing sequence $a_n=6-5/(n+1)$, enter its least upper bound.",
+          "answer": 6,
+          "concept": "monotone supremum identification",
+          "hints": [
+            "A valid upper bound is not automatically the least one.",
+            "Show that arbitrary smaller candidates are eventually exceeded."
+          ],
+          "solution": "Every term is below 6 and the positive gap 5/(n+1) tends to zero. Any number below 6 is exceeded by choosing n with a sufficiently small gap, so the least upper bound is 6.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-02",
+          "kind": "choice",
+          "prompt": "Which hypothesis guarantees convergence of a nonincreasing real sequence?",
+          "answer": "It is bounded below.",
+          "concept": "directional monotone bound",
+          "hints": [
+            "Which direction could a nonincreasing sequence escape?",
+            "The relevant completeness statement concerns the infimum."
+          ],
+          "solution": "A nonincreasing sequence bounded below converges to the infimum of its range. An upper bound alone allows the sequence -n, which decreases without a finite real limit.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "It is bounded above only.",
+            "The difference between consecutive terms tends to zero.",
+            "It is bounded below.",
+            "Its consecutive differences are merely finite."
+          ]
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-03",
+          "kind": "number",
+          "prompt": "Let $a_n=2+3/n$. What is the least positive N such that $|a_m-a_n|<1/10$ for every pair of integers m,n>=N?",
+          "answer": 30,
+          "concept": "least two-index Cauchy threshold",
+          "hints": [
+            "The largest possible pairwise distance is a supremum, not attained by a finite second index.",
+            "At the boundary N=30 every actual finite pair still has a strict inequality."
+          ],
+          "solution": "For a finite pair with m>=n, the difference is 3/n-3/m<3/n. At N=30 it is strictly below 1/10 for all finite pairs. If N<=29, fix n=N and take m sufficiently large to make the difference exceed 1/10. Thus equality of the unattained supremum at N=30 is allowed here.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-04",
+          "kind": "choice",
+          "prompt": "Harmonic partial sums have consecutive increments tending to zero. Why does that not prove they are Cauchy?",
+          "answer": "The difference between terms at indices N and 2N stays at least 1/2.",
+          "concept": "small increments and long harmonic blocks",
+          "hints": [
+            "Compare nonadjacent terms with a growing separation.",
+            "Count the number of terms in the dyadic block and bound each from below."
+          ],
+          "solution": "The block from N+1 through 2N contains N terms, each at least 1/(2N). Its sum is at least 1/2 at arbitrarily large indices, violating a fixed positive error budget.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The terms of every convergent series must eventually be zero.",
+            "Every increasing sequence is automatically divergent.",
+            "The difference between terms at indices N and 2N stays at least 1/2.",
+            "The Cauchy condition examines only adjacent terms."
+          ]
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-05",
+          "kind": "proof",
+          "prompt": "Order a proof that a nondecreasing real sequence bounded above converges to the supremum s of its range.",
+          "answer": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "concept": "monotone convergence from completeness",
+          "hints": [
+            "Start with the least upper bound of the whole range.",
+            "Use monotonicity only after finding one term within epsilon below that bound."
+          ],
+          "solution": "Completeness supplies the candidate supremum, its least property supplies a near-bound witness, and monotonicity upgrades that witness to an all-later estimate.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Given $\\varepsilon>0$, choose a term $a_N>s-\\varepsilon$ by the least-upper-bound property.",
+            "For every $n\\ge N$, monotonicity and the upper-bound property give $s-\\varepsilon<a_N\\le a_n\\le s$.",
+            "Hence $|a_n-s|<\\varepsilon$ on that entire tail, proving convergence to s.",
+            "Completeness gives a real supremum s of the nonempty bounded range."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "4": "The assumed bounded nonempty real set is exactly the setting where completeness gives a supremum.",
+            "1": "If no such term existed, s minus epsilon would already be a smaller upper bound.",
+            "2": "Monotonicity propagates the one near-bound witness through every later term.",
+            "3": "The two-sided tail estimate is precisely the quantified limit condition."
+          }
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-06",
+          "kind": "number",
+          "prompt": "Assume $|a_{k+1}-a_k|\\le 3/2^k$ for every k>=1. Using the infinite geometric tail, what is the least positive N making the bound $\\sum_{k=N}^{\\infty}3/2^k$ strictly less than 1/20?",
+          "answer": 7,
+          "concept": "summable increments certificate",
+          "hints": [
+            "Sum the geometric increment envelope from k=N, not N+1.",
+            "This question requests strict smallness of the envelope itself."
+          ],
+          "solution": "The tail bound is 6/2^N. It is below 1/20 exactly when 2^N>120. The first such positive integer is 7; at N=6 the bound is 6/64.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-07",
+          "kind": "choice",
+          "prompt": "Which statement correctly uses completeness in the Cauchy convergence theorem?",
+          "answer": "Every real Cauchy sequence converges to a real number; a rational Cauchy sequence need not have a rational limit.",
+          "concept": "ambient completeness matters",
+          "hints": [
+            "Consider rational approximations to an irrational square root.",
+            "A candidate limit must belong to the stated ambient space."
+          ],
+          "solution": "Rational approximations to sqrt(2) are Cauchy in the ordinary distance but have no rational limit. Their real limit exists because the real number system is complete.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Every Cauchy sequence in every metric space converges.",
+            "Cauchy convergence does not depend on the ambient space.",
+            "A rational Cauchy sequence can only approach a rational number.",
+            "Every real Cauchy sequence converges to a real number; a rational Cauchy sequence need not have a rational limit."
+          ]
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-08",
+          "kind": "proof",
+          "prompt": "Order a proof that a convergent real sequence $a_n\\to L$ is Cauchy.",
+          "answer": [
+            3,
+            1,
+            2,
+            4
+          ],
+          "concept": "convergence implies Cauchy",
+          "hints": [
+            "Use half of epsilon in the limit definition.",
+            "Both arbitrary indices must be in the chosen tail."
+          ],
+          "solution": "Choose a tail uniformly close to the common limit. Every pair in the tail then has distance strictly below epsilon by the triangle inequality.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Take any two indices m,n at least N so that the same tail estimate applies to both.",
+            "The triangle inequality gives $|a_m-a_n|\\le|a_m-L|+|a_n-L|<\\varepsilon$.",
+            "Given $\\varepsilon>0$, choose N with $|a_k-L|<\\varepsilon/2$ for every $k\\ge N$.",
+            "This bound holds for every such pair, establishing the Cauchy condition."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "proof_rationales": {
+            "3": "Convergence to L supplies a uniform tail bound for half of the desired pairwise error.",
+            "1": "The Cauchy condition requires arbitrary pairs, not an index depending on the other one.",
+            "2": "Comparing each term to the common limit controls their distance by two half-budgets.",
+            "4": "The arbitrary pairwise estimate is the full two-index definition of being Cauchy."
+          }
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-09",
+          "kind": "number",
+          "prompt": "For $a_n=5-2/n$, find the smallest positive N such that $a_N>49/10$.",
+          "answer": 21,
+          "concept": "near-supremum witness",
+          "hints": [
+            "Express the target as a distance below the supremum 5.",
+            "The strict inequality excludes the equality at N=20."
+          ],
+          "solution": "The requested inequality is 5-2/N>4.9, or 2/N<1/10. Thus N>20 and the first positive index is 21.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "monotone-and-cauchy-sequences-10",
+          "kind": "choice",
+          "prompt": "A sequence is nondecreasing and bounded above, but its first terms are negative. Which conclusion remains valid?",
+          "answer": "It still converges to the supremum of its range.",
+          "concept": "sign-independent monotone convergence",
+          "hints": [
+            "Check whether a sign hypothesis appears in the theorem.",
+            "Being a supremum does not require being one of the terms."
+          ],
+          "solution": "The monotone convergence theorem depends on order and the relevant bound, not on the sign of the terms or attainment of the supremum. Negative increasing sequences are covered as well.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "It must converge to zero.",
+            "It still converges to the supremum of its range.",
+            "It cannot converge because monotone convergence requires nonnegative terms.",
+            "It must attain its supremum at a finite index."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "subsequences-and-bolzano-weierstrass",
+      "title": "Subsequences and Bolzano–Weierstrass",
+      "summary": "Track increasing index maps, distinguish subsequential and full convergence, and use boundedness to obtain accumulation behavior.",
+      "objectives": [
+        "Verify a genuine subsequence index rule.",
+        "Find and compare subsequential limits.",
+        "Apply Bolzano–Weierstrass with its real boundedness hypothesis and complete a Cauchy convergence argument."
+      ],
+      "sections": [
+        {
+          "heading": "A subsequence retains the original order",
+          "body": "A subsequence has terms $a_{n_k}$ where the positive integer indices $n_1<n_2<\\cdots$ strictly increase. Necessarily $n_k\\ge k$, so the original index escapes every finite prefix. Repeating one fixed term infinitely often is not a subsequence under this definition. Increasing indices may skip arbitrarily many terms, but cannot travel backward or duplicate an index."
+        },
+        {
+          "heading": "One convergent branch is not the whole sequence",
+          "body": "If $a_n\\to L$, every subsequence converges to L: beyond k at least N, the inequality $n_k\\ge k$ places the selected term inside the original tail. The converse fails. For $a_n=(-1)^n+1/n$, even indices approach 1 and odd indices approach -1. Those incompatible subsequential limits rule out convergence of the whole sequence."
+        },
+        {
+          "heading": "Bounded real sequences have a convergent subsequence",
+          "body": "Bolzano–Weierstrass asserts that every bounded real sequence has a subsequence converging to a real number. A nested interval proof repeatedly keeps a half-interval containing infinitely many terms, then chooses strictly increasing indices in the shrinking intervals. Completeness identifies the common limiting point. The theorem does not say that the original sequence converges, or that every point between two cluster values is also a cluster value."
+        },
+        {
+          "heading": "A Cauchy tail plus one convergent branch controls everything",
+          "body": "A Cauchy sequence is bounded: beyond one tail all terms stay within 1 of a fixed tail term, while the earlier finite prefix has a maximum absolute value. Bolzano–Weierstrass supplies a convergent subsequence with limit L. Given epsilon, take a Cauchy tail for half epsilon and one selected subsequence term inside that tail and within half epsilon of L. Every term of the tail is then within epsilon of L by the triangle inequality."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Analyze the even and odd branches of $a_n=(-1)^n+1/n$.",
+          "steps": [
+            "At index 2k the term equals $1+1/(2k)$ and tends to 1.",
+            "At index 2k-1 the term equals $-1+1/(2k-1)$ and tends to -1.",
+            "A convergent whole sequence would force both subsequences to have its unique limit, which is impossible."
+          ],
+          "result": "The even subsequence converges to 1, the odd subsequence to -1, and the full sequence diverges."
+        },
+        {
+          "prompt": "Let $a_n=3/n$ and select $n_k=k^2+2k$. Find the least positive K with $a_{n_k}<1/40$ for every $k\\ge K$.",
+          "steps": [
+            "The index map is strictly increasing because its increment from k to k+1 is 2k+3>0.",
+            "The selected error is $3/(k^2+2k)$, a decreasing positive function of positive k.",
+            "The strict inequality requires $k^2+2k>120$. k=10 gives equality, while k=11 works."
+          ],
+          "result": "K=11 is the least index in the selected sequence; the original selected index there is 143."
+        }
+      ],
+      "questions": [
+        {
+          "id": "subsequences-and-bolzano-weierstrass-01",
+          "kind": "number",
+          "prompt": "For $a_n=2-1/n$ and the subsequence indices $n_k=3k+1$, find the selected term at k=4.",
+          "answer": 1.9230769230769231,
+          "concept": "composing an index map",
+          "hints": [
+            "Apply the index rule before the sequence formula.",
+            "At k=4 the original index is 13, not 4."
+          ],
+          "solution": "First evaluate the index rule: n_4=13. The selected original term is a_13=2-1/13=25/13. The index k and the original index n_k are different quantities.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-02",
+          "kind": "choice",
+          "prompt": "Which index rule defines a subsequence of every real sequence indexed by positive integers?",
+          "answer": "n_k=k^2+1 for every positive integer k.",
+          "concept": "strictly increasing integer indices",
+          "hints": [
+            "A subsequence uses strictly increasing original indices.",
+            "The selected indices must be positive integers at every k."
+          ],
+          "solution": "The rule k squared plus one gives positive integer indices and positive successive differences 2k+1. The other rules repeat, reverse or leave the positive integers.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "n_k=1 for every positive integer k.",
+            "n_k=k^2+1 for every positive integer k.",
+            "n_k=2 when k is even and 1 when k is odd.",
+            "n_k=1/k for every positive integer k."
+          ]
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-03",
+          "kind": "proof",
+          "prompt": "Order a proof that every subsequence of $a_n\\to L$ also converges to L.",
+          "answer": [
+            2,
+            3,
+            1,
+            4
+          ],
+          "concept": "subsequences inherit a limit",
+          "hints": [
+            "Relate the original index to the selected index.",
+            "Do not confuse selected-tail index k with original-tail index n_k."
+          ],
+          "solution": "The index inequality n_k>=k puts every sufficiently late selected term in the original convergence tail. No assumption on how rapidly the indices grow is needed.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Therefore k at least N implies $n_k\\ge N$, so $|a_{n_k}-L|<\\varepsilon$.",
+            "Fix $\\varepsilon>0$ and choose N such that $|a_n-L|<\\varepsilon$ for every $n\\ge N$.",
+            "For strictly increasing positive indices, $n_k\\ge k$ for every positive k.",
+            "The selected sequence satisfies the required all-later estimate and thus converges to L."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The original convergence hypothesis first provides a uniform bound on a tail of original indices.",
+            "3": "Strict increase by at least one establishes the link between selected and original indices.",
+            "1": "Combining the index bound with the original tail estimate controls every sufficiently late selected term.",
+            "4": "The arbitrary error budget and selected-tail bound are the definition of subsequence convergence."
+          }
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-04",
+          "kind": "vector",
+          "prompt": "Let $a_n=3+2(-1)^n+1/n$. Enter [the even-index subsequence limit, the odd-index subsequence limit].",
+          "answer": [
+            5,
+            1
+          ],
+          "concept": "parity-dependent cluster values",
+          "hints": [
+            "Evaluate the sign on each parity separately.",
+            "The reciprocal term vanishes along both increasing index rules."
+          ],
+          "solution": "On even indices the alternating factor is 1 and the reciprocal error vanishes, giving 3+2=5. On odd indices it is -1, giving 3-2=1. The two limiting values are distinct.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-05",
+          "kind": "choice",
+          "prompt": "What does Bolzano–Weierstrass guarantee for a bounded real sequence?",
+          "answer": "At least one subsequence converges to a real number.",
+          "concept": "existence versus uniqueness of a cluster limit",
+          "hints": [
+            "Separate existence of one convergent branch from convergence of all terms.",
+            "Test stronger statements on the sequence alternating between -1 and 1."
+          ],
+          "solution": "Boundedness supplies a convergent subsequence, not convergence of the whole sequence or a complete interval of limits. Alternating between two values already defeats the stronger claims.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The whole sequence converges to its first term.",
+            "Every subsequence has the same limit.",
+            "At least one subsequence converges to a real number.",
+            "Every point between its infimum and supremum is a subsequential limit."
+          ]
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-06",
+          "kind": "number",
+          "prompt": "For $a_n=5/n$ and $n_k=k^2+k$, find the least positive K such that $|a_{n_k}|<1/18$ for every $k\\ge K$.",
+          "answer": 10,
+          "concept": "strict threshold after sparse selection",
+          "hints": [
+            "Substitute the selected original index into the error formula.",
+            "The polynomial denominator increases at positive integer indices."
+          ],
+          "solution": "The selected error is 5/(k squared+k). The strict denominator condition is k squared+k>90. Equality at k=9 fails; every k>=10 works because the denominator increases.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-07",
+          "kind": "choice",
+          "prompt": "Can an unbounded real sequence have a convergent subsequence?",
+          "answer": "Yes: take zero at even indices and the index itself at odd indices.",
+          "concept": "bounded branch in an unbounded sequence",
+          "hints": [
+            "Separate the behavior on two disjoint infinite index sets.",
+            "A constant selected value can occur at infinitely many different indices."
+          ],
+          "solution": "The zero-valued even-index branch is a genuine constant subsequence with increasing original indices, while odd terms grow without bound. One bounded branch does not bound the whole range.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Yes: take zero at even indices and the index itself at odd indices.",
+            "No, because convergence of one branch forces every term to be bounded.",
+            "No, because every subsequence of an unbounded sequence is unbounded.",
+            "Yes, but only if the convergent subsequence repeats one fixed original index."
+          ]
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-08",
+          "kind": "proof",
+          "prompt": "A real Cauchy sequence has a subsequence $a_{n_k}\\to L$. Order a proof that the full sequence converges to L.",
+          "answer": [
+            4,
+            2,
+            3,
+            1
+          ],
+          "concept": "Cauchy plus a convergent subsequence",
+          "hints": [
+            "The selected term must be inside the Cauchy tail as well as close to L.",
+            "Use the same selected term when bounding all original tail terms."
+          ],
+          "solution": "A single close subsequence term can be chosen inside the uniform Cauchy tail. The two half-budget bounds then control every original term in that tail.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "This establishes the complete convergence tail, not merely another subsequence.",
+            "Choose k with $n_k\\ge N$ and $|a_{n_k}-L|<\\varepsilon/2$ using the convergent subsequence.",
+            "For every n at least N, $|a_n-L|\\le|a_n-a_{n_k}|+|a_{n_k}-L|<\\varepsilon$.",
+            "Given $\\varepsilon>0$, choose N so $|a_m-a_n|<\\varepsilon/2$ whenever m,n are at least N."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "4": "The Cauchy condition controls every pair of indices in one uniform tail.",
+            "2": "The selected term must satisfy both the original-index tail condition and the limit estimate.",
+            "3": "The triangle inequality transfers closeness from one selected tail term to every original tail term.",
+            "1": "The resulting bound holds at all later original indices and gives convergence of the whole sequence."
+          }
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-09",
+          "kind": "choice",
+          "prompt": "A real sequence takes values only in the finite set {-2,4,9}. Which conclusion always follows?",
+          "answer": "At least one of these values occurs infinitely often and yields a constant subsequence.",
+          "concept": "infinite pigeonhole subsequence",
+          "hints": [
+            "Can finitely many finite occurrence sets cover infinitely many indices?",
+            "The recurring value is not specified in advance."
+          ],
+          "solution": "If every value occurred only finitely many times, their finite union of occurrence sets could not cover all positive indices. An infinitely recurring value gives a strictly indexed constant subsequence.",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "At least one of these values occurs infinitely often and yields a constant subsequence.",
+            "The smallest of the three values must occur infinitely often.",
+            "The full sequence must eventually be constant.",
+            "Every one of the three values must be a subsequential limit."
+          ]
+        },
+        {
+          "id": "subsequences-and-bolzano-weierstrass-10",
+          "kind": "choice",
+          "prompt": "A sequence equals 0 at every perfect-square index and 2 at all other indices. Which are exactly its subsequential limits?",
+          "answer": "{0,2}.",
+          "concept": "sparse infinite branches remain relevant",
+          "hints": [
+            "A subsequence requires infinitely many indices, not positive density.",
+            "An error ball around any other proposed value can exclude both available values."
+          ],
+          "solution": "Both square and nonsquare index sets are infinite, so both constant branches exist. A convergent sequence taking only 0 and 2 must eventually stay near one of those two isolated values, excluding any other limit.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "{2} only, because square indices become sparse.",
+            "Every real number in [0,2].",
+            "The empty set, because the full sequence diverges.",
+            "{0,2}."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "limsup-and-liminf",
+      "title": "Limsup and liminf",
+      "summary": "Describe persistent upper and lower tail behavior, identify cluster extrema, and distinguish true infinite-tail bounds from sampled extrema.",
+      "objectives": [
+        "Build the monotone tail supremum and infimum sequences.",
+        "Compute limsup and liminf for structured oscillatory families.",
+        "Use equality of finite tail limits to characterize convergence."
+      ],
+      "sections": [
+        {
+          "heading": "Tail extrema are bounds on infinitely many terms",
+          "body": "For a bounded real sequence define $u_N=\\sup\\{a_n:n\\ge N\\}$ and $\\ell_N=\\inf\\{a_n:n\\ge N\\}$. Removing early terms cannot increase u or decrease ell. Thus the tail-supremum sequence decreases and the tail-infimum sequence increases. Their limits are limsup and liminf. A bound need not be attained by a term, and the largest of a drawn prefix is not the supremum of an infinite tail."
+        },
+        {
+          "heading": "Oscillation can persist after errors vanish",
+          "body": "If a sequence has a fixed finite periodic list of base values plus an error tending to zero, every recurring residue branch approaches its base value. The limsup is the largest base and the liminf is the smallest. This conclusion uses a proof that the error vanishes and that each branch recurs infinitely, not extrapolation from a few plotted points. A finite change to the sequence does not change either tail limit."
+        },
+        {
+          "heading": "Cluster extrema and the convergence criterion",
+          "body": "For bounded real sequences, limsup and liminf are respectively the greatest and least subsequential limits; strictly increasing indices can be chosen from successive tails near the corresponding bounds. They need not fill all intermediate values. If both are the same finite L, eventually both tail bounds lie within epsilon of L, trapping every later term. Conversely, ordinary convergence forces both bounds to approach its unique limit."
+        },
+        {
+          "heading": "Extended values require an explicit convention",
+          "body": "For unbounded sequences one may define limsup and liminf in the extended real numbers. Having liminf equal to positive infinity means every fixed real lower barrier is eventually exceeded; it is divergence to positive infinity, not convergence to a real number. A sequence with large positive even terms and zero odd terms can have limsup positive infinity and liminf zero. Numerical exercise answers in this lesson are requested only when finite."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the limsup and liminf of $a_n=(-1)^n+2/n$.",
+          "steps": [
+            "Even indices approach 1 and odd indices approach -1.",
+            "The absolute difference from the appropriate periodic base is 2/n and tends to zero uniformly on a late tail.",
+            "Both parity classes remain present arbitrarily late, so neither of their two limiting values can be removed by discarding a prefix."
+          ],
+          "result": "The limsup is 1 and the liminf is -1, even though early positive terms can exceed 1."
+        },
+        {
+          "prompt": "For $a_n=2+1/n$, identify the tail supremum and infimum at N=4.",
+          "steps": [
+            "The sequence decreases, so its largest term with index at least 4 is a_4=9/4.",
+            "Every term is above 2, while terms become arbitrarily close to 2.",
+            "Thus the infinite tail has infimum 2 without attaining it."
+          ],
+          "result": "The tail bounds are [9/4,2] in [supremum,infimum] order. Their later limits both equal 2."
+        }
+      ],
+      "questions": [
+        {
+          "id": "limsup-and-liminf-01",
+          "kind": "vector",
+          "prompt": "Let $b_n$ repeat the base values 0,3,-2 in that order, and let $a_n=b_n+1/(n+1)$. Enter [limsup a_n, liminf a_n].",
+          "answer": [
+            3,
+            -2
+          ],
+          "concept": "periodic branches with vanishing error",
+          "hints": [
+            "Compute the limits along the three fixed residue classes.",
+            "A decaying perturbation cannot leave a positive fixed gap above a base value in arbitrarily late tails."
+          ],
+          "solution": "The positive reciprocal perturbation tends to zero. Each of the three residue classes occurs infinitely often and approaches its base value. The greatest and least of those limits are 3 and -2.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "limsup-and-liminf-02",
+          "kind": "choice",
+          "prompt": "How do the tail bounds u_N=sup{a_n:n>=N} and ell_N=inf{a_n:n>=N} move for a bounded real sequence?",
+          "answer": "u_N is nonincreasing and ell_N is nondecreasing.",
+          "concept": "nested tails and order of bounds",
+          "hints": [
+            "Compare the two nested index sets.",
+            "Discarding candidates cannot create a larger supremum."
+          ],
+          "solution": "The later tail is a subset of the earlier one. Its supremum can only stay the same or decrease, while its infimum can only stay the same or increase; neither change has to be strict.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "u_N is nonincreasing and ell_N is nondecreasing.",
+            "Both are strictly increasing.",
+            "u_N is nondecreasing and ell_N is nonincreasing.",
+            "Neither has any monotonicity even when all terms are bounded."
+          ]
+        },
+        {
+          "id": "limsup-and-liminf-03",
+          "kind": "proof",
+          "prompt": "For a bounded real sequence with finite limsup=liminf=L, order a proof of convergence to L.",
+          "answer": [
+            2,
+            4,
+            3,
+            1
+          ],
+          "concept": "equal tail limits imply convergence",
+          "hints": [
+            "Control the upper and lower tail bounds separately.",
+            "Use the same tail after taking the larger of the two indices."
+          ],
+          "solution": "Both tail bounds approach the same finite L. Beyond a common index they trap all later terms inside an arbitrary open epsilon interval about L.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Hence every such term has $|a_n-L|<\\varepsilon$, proving convergence.",
+            "Fix $\\varepsilon>0$. Tail-supremum convergence gives an index N1 with $u_N<L+\\varepsilon$ for all $N\\ge N1$.",
+            "For every $n\\ge N$, $L-\\varepsilon<\\ell_N\\le a_n\\le u_N<L+\\varepsilon$.",
+            "Tail-infimum convergence gives N2 with $\\ell_N>L-\\varepsilon$ for all $N\\ge N2$; set N=max(N1,N2)."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The upper tail bounds approach L and can therefore be placed below the upper error barrier.",
+            "4": "The lower tail bound and maximum index make both barriers apply on one common tail.",
+            "3": "Every element of that tail is trapped between its infimum and supremum.",
+            "1": "The two-sided inequality gives the exact all-later absolute error required for a limit."
+          }
+        },
+        {
+          "id": "limsup-and-liminf-04",
+          "kind": "vector",
+          "prompt": "For $a_n=3+2/n$, enter [sup{a_n:n>=5}, inf{a_n:n>=5}].",
+          "answer": [
+            3.4,
+            3
+          ],
+          "concept": "attained upper versus unattained lower tail bound",
+          "hints": [
+            "A decreasing tail has its maximum at its first index.",
+            "Its lower bound may be a limiting value outside the tail."
+          ],
+          "solution": "The decreasing tail starts at a_5=17/5, which attains its supremum. Every tail term exceeds 3 and can approach 3 arbitrarily closely, so its infimum is 3 and is not attained.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "limsup-and-liminf-05",
+          "kind": "choice",
+          "prompt": "Replacing the first million terms of a bounded sequence changes which of the following?",
+          "answer": "It can change the range maximum but cannot change limsup or liminf.",
+          "concept": "finite-prefix invariance",
+          "hints": [
+            "Start the tail beyond every modified position.",
+            "The range includes early values, whereas limiting tail behavior does not."
+          ],
+          "solution": "Every tail after the last modified index is identical for both sequences. Their eventual tail bounds and hence limsup/liminf coincide, although the overall range may acquire a new maximum.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It always changes the limsup.",
+            "It can change the range maximum but cannot change limsup or liminf.",
+            "It can change the liminf while leaving all later terms untouched.",
+            "It makes every subsequence converge."
+          ]
+        },
+        {
+          "id": "limsup-and-liminf-06",
+          "kind": "number",
+          "prompt": "Let $a_n=4+(-1)^n/2+1/n$. What is limsup a_n minus liminf a_n?",
+          "answer": 1,
+          "concept": "oscillation width independent of vanishing noise",
+          "hints": [
+            "Find the two persistent branch values.",
+            "Subtract the smaller cluster value from the larger one."
+          ],
+          "solution": "The even and odd branches approach 9/2 and 7/2. The reciprocal error vanishes, so the limsup minus liminf is 9/2-7/2=1.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "limsup-and-liminf-07",
+          "kind": "choice",
+          "prompt": "For $a_n=n+(-1)^n$, which extended-real statement is correct?",
+          "answer": "Both liminf and limsup are positive infinity, so there is no finite real limit.",
+          "concept": "escape beyond every fixed barrier",
+          "hints": [
+            "Bound the alternating part between -1 and 1.",
+            "The growing linear term controls every sufficiently late term."
+          ],
+          "solution": "The lower bound a_n>=n-1 tends beyond every finite barrier. Thus all late terms are arbitrarily large, giving positive-infinite liminf and limsup under the extended-real convention.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The liminf is -1 and the limsup is 1.",
+            "Both liminf and limsup are positive infinity, so there is no finite real limit.",
+            "Both tail limits equal zero.",
+            "The limsup is positive infinity but liminf is negative infinity."
+          ]
+        },
+        {
+          "id": "limsup-and-liminf-08",
+          "kind": "proof",
+          "prompt": "For a bounded real sequence with limsup s, order a construction of a subsequence converging to s.",
+          "answer": [
+            4,
+            2,
+            1,
+            3
+          ],
+          "concept": "a subsequence realizes the tail supremum limit",
+          "hints": [
+            "The next tail must begin beyond the previously selected original index.",
+            "A supremum can be approximated from below without being attained."
+          ],
+          "solution": "Choose successively later tails with upper bounds close to s and select terms close below those bounds. This produces genuinely increasing indices and a vanishing error around s.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Then the selected indices strictly increase and $s-1/k<a_{n_k}\\le u_{N_k}<s+1/k$.",
+            "By the supremum property choose $n_k\\ge N_k$ with $a_{n_k}>u_{N_k}-1/k$.",
+            "These shrinking bounds imply $a_{n_k}\\to s$.",
+            "Start with $n_0=0$. For each positive k, choose N_k greater than $n_{k-1}$ and with $s\\le u_{N_k}<s+1/k$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "4": "Tail-supremum convergence permits arbitrary late tails whose bound lies as close to s as required.",
+            "2": "A supremum has elements within every positive distance below it, even if it is not attained.",
+            "1": "The tail-index choice enforces strict increase and combines both inequalities around s.",
+            "3": "The explicit error bound by 1/k tends to zero and proves the selected limit."
+          }
+        },
+        {
+          "id": "limsup-and-liminf-09",
+          "kind": "vector",
+          "prompt": "A bounded sequence has limsup 5 and liminf -3. For b_n=7-2a_n, enter [limsup b_n, liminf b_n].",
+          "answer": [
+            13,
+            -3
+          ],
+          "concept": "negative affine map reverses extrema",
+          "hints": [
+            "A negative coefficient interchanges the roles of the two extremes.",
+            "Apply the affine map to the relevant cluster endpoints in the requested order."
+          ],
+          "solution": "Multiplication by a negative constant reverses order. The greatest transformed cluster value comes from the original liminf: 7-2(-3)=13. The least comes from the original limsup: 7-2(5)=-3.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "limsup-and-liminf-10",
+          "kind": "choice",
+          "prompt": "If a bounded real sequence has liminf -1 and limsup 1, must every point in [-1,1] be a subsequential limit?",
+          "answer": "No; the sequence (-1)^n has only the two endpoint subsequential limits.",
+          "concept": "cluster set is not necessarily an interval",
+          "hints": [
+            "Test a sequence whose range contains exactly two points.",
+            "Bolzano–Weierstrass does not supply intermediate values."
+          ],
+          "solution": "Alternating between -1 and 1 gives both endpoint cluster values and no others. A sequence is not a continuous path, so an intermediate value principle cannot fill the gap.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "Yes, by the intermediate value theorem for arbitrary sequences.",
+            "Yes, because all bounded sequences visit every point between their extrema.",
+            "No; neither endpoint can ever be a subsequential limit.",
+            "No; the sequence (-1)^n has only the two endpoint subsequential limits."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "series-and-absolute-convergence",
+      "title": "Series and absolute convergence",
+      "summary": "Define sums through partial sums, choose tests using their actual hypotheses, and attach rigorous error bounds to approximation.",
+      "objectives": [
+        "Translate convergence of a series into a claim about its partial sums.",
+        "Distinguish necessary term decay, absolute convergence and conditional convergence.",
+        "Use exact telescoping and certified geometric, integral or alternating remainders."
+      ],
+      "sections": [
+        {
+          "heading": "A series is a limit of partial sums",
+          "body": "For terms a_n indexed from 1, write $s_N=\\sum_{n=1}^N a_n$. The notation $\\sum_{n=1}^{\\infty}a_n=s$ means $s_N\\to s$ as a real sequence. The necessary condition $a_n=s_n-s_{n-1}\\to0$ does not imply convergence: harmonic terms tend to zero while their partial sums are unbounded. A finite partial sum is an exact finite number, not automatically an approximation with a known small error."
+        },
+        {
+          "heading": "Positive terms allow order comparison",
+          "body": "Partial sums of nonnegative terms are nondecreasing, so such a series converges exactly when those sums are bounded above. Comparing each term with a larger convergent nonnegative series can prove convergence; comparing from below with a divergent nonnegative series can prove divergence. For positive terms the ratio test gives convergence if the limiting ratio is below 1 and divergence if it is above 1; limiting ratio 1 is inconclusive."
+        },
+        {
+          "heading": "Absolute convergence controls signed tails",
+          "body": "Absolute convergence means $\\sum |a_n|$ is finite. The triangle inequality bounds every signed finite tail by the corresponding absolute tail, so completeness gives convergence of the signed series. Convergence without absolute convergence is called conditional. Alternating signs alone are not a convergence test: the alternating-series estimate requires nonincreasing nonnegative magnitudes tending to zero."
+        },
+        {
+          "heading": "Remainders are theorem-specific certificates",
+          "body": "For a geometric series with first term c and ratio r, where $|r|<1$, the tail after N terms is $cr^N/(1-r)$ when N counts from the stated first term. For a positive decreasing function, an integral tail may supply a bound rather than the exact error. For an alternating series with decreasing magnitudes, the absolute remainder is at most the next magnitude. If a problem demands a strict certificate from a bound, equality of that bound to epsilon is insufficient even when the actual error is smaller."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find $\\sum_{n=1}^{\\infty}3/5^n$ and its remainder after N terms.",
+          "steps": [
+            "The first term is 3/5 and the ratio is 1/5, whose absolute value is below 1.",
+            "The infinite sum is $(3/5)/(1-1/5)=3/4$.",
+            "The omitted tail after the first N terms starts at 3/5^(N+1), so it sums to $3/(4\\cdot5^N)$."
+          ],
+          "result": "The sum is 3/4 and the exact positive remainder is 3/(4*5^N). The starting index determines the power in the tail."
+        },
+        {
+          "prompt": "Compute $\\sum_{n=2}^{7}(1/n-1/(n+1))$.",
+          "steps": [
+            "Write the first and last differences to identify the cancellation pattern.",
+            "Every intermediate reciprocal from 1/3 through 1/7 appears once positively and once negatively.",
+            "The two surviving terms are 1/2 and -1/8."
+          ],
+          "result": "The exact finite sum is 3/8. No infinite-series convergence theorem is needed for this finite cancellation."
+        }
+      ],
+      "questions": [
+        {
+          "id": "series-and-absolute-convergence-01",
+          "kind": "number",
+          "prompt": "Find the sum of the convergent geometric series $\\sum_{n=1}^{\\infty}2/4^n$.",
+          "answer": 0.6666666666666666,
+          "concept": "geometric sum with a stated first index",
+          "hints": [
+            "Identify the actual first term before using the geometric sum formula.",
+            "Check that the absolute ratio is less than one."
+          ],
+          "solution": "The first term is 1/2 and the common ratio is 1/4. Its magnitude is below 1, so the sum is (1/2)/(1-1/4)=2/3.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "series-and-absolute-convergence-02",
+          "kind": "choice",
+          "prompt": "What follows merely from $a_n\\to0$?",
+          "answer": "The necessary term condition holds, but the series sum a_n may still diverge.",
+          "concept": "term test is necessary only",
+          "hints": [
+            "Compare the geometric series with the harmonic series.",
+            "Do not confuse a limit of terms with a limit of their partial sums."
+          ],
+          "solution": "The harmonic terms 1/n tend to zero, while their series diverges. Vanishing terms are required for a convergent series but do not bound the accumulated tail.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "The necessary term condition holds, but the series sum a_n may still diverge.",
+            "The series must converge absolutely.",
+            "The series must converge conditionally.",
+            "The partial sums must be bounded."
+          ]
+        },
+        {
+          "id": "series-and-absolute-convergence-03",
+          "kind": "number",
+          "prompt": "Evaluate the finite telescoping sum $\\sum_{n=3}^{9}(1/n-1/(n+1))$.",
+          "answer": 0.23333333333333334,
+          "concept": "finite telescoping endpoints",
+          "hints": [
+            "List the endpoint terms before cancelling.",
+            "The last negative denominator is one more than the final index."
+          ],
+          "solution": "All internal reciprocals cancel pairwise. Only 1/3-1/10 remains, giving 7/30. The lower starting index and final negative term both matter.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "series-and-absolute-convergence-04",
+          "kind": "proof",
+          "prompt": "Order a proof that absolute convergence of a real series implies convergence.",
+          "answer": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "concept": "absolute tails and completeness",
+          "hints": [
+            "Express the difference between two partial sums as a tail.",
+            "Completeness applies to the partial-sum sequence."
+          ],
+          "solution": "Absolute-tail control transfers to every signed partial-sum difference by the triangle inequality. The real Cauchy convergence theorem then supplies the sum.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For m>n at least N, the triangle inequality bounds $|s_m-s_n|$ by that finite absolute tail.",
+            "Completeness gives convergence of the partial sums, which is convergence of the series.",
+            "Given $\\varepsilon>0$, convergence of $\\sum |a_n|$ supplies N such that every finite absolute tail beyond N has sum below epsilon.",
+            "Thus the partial-sum sequence is Cauchy in the real numbers."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "Convergence of the nonnegative absolute series gives uniform control over all sufficiently late finite tails.",
+            "1": "The difference of two partial sums is exactly a signed finite tail bounded by its absolute terms.",
+            "4": "The arbitrary pairwise tail bound is precisely the Cauchy property for partial sums.",
+            "2": "A real Cauchy sequence converges, and a series is defined through the limit of these partial sums."
+          }
+        },
+        {
+          "id": "series-and-absolute-convergence-05",
+          "kind": "number",
+          "prompt": "For $\\sum_{n=1}^{\\infty}1/n^2$, use only the integral remainder bound $R_N\\le1/N$. Find the least positive N making this bound itself strictly less than 1/80.",
+          "answer": 81,
+          "concept": "strict sufficient integral remainder bound",
+          "hints": [
+            "The question asks about the upper bound itself.",
+            "At N=80 that bound equals, rather than lies below, the requested budget."
+          ],
+          "solution": "The bound 1/N is strictly below 1/80 when N>80. Thus the least certificate from this bound is 81. This need not be the smallest N for the actual remainder.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "series-and-absolute-convergence-06",
+          "kind": "choice",
+          "prompt": "How is the real series $\\sum_{n=1}^{\\infty}(-1)^{n-1}/n$ classified?",
+          "answer": "It converges conditionally.",
+          "concept": "conditional alternating convergence",
+          "hints": [
+            "Apply the alternating-series test to the signed series.",
+            "Then test the series obtained by replacing every term by its magnitude."
+          ],
+          "solution": "The magnitudes decrease to zero, so the alternating-series test gives convergence. Their absolute series is the divergent harmonic series, preventing absolute convergence.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It converges absolutely.",
+            "It diverges because all alternating series diverge.",
+            "It is a positive-term series with an infinite sum.",
+            "It converges conditionally."
+          ]
+        },
+        {
+          "id": "series-and-absolute-convergence-07",
+          "kind": "number",
+          "prompt": "For $\\sum_{n=1}^{\\infty}3/5^n$, what is the least positive N whose exact omitted remainder after N terms is strictly below 1/100?",
+          "answer": 3,
+          "concept": "exact geometric remainder threshold",
+          "hints": [
+            "Use the tail starting at the next omitted term.",
+            "Check the previous integer to establish minimality."
+          ],
+          "solution": "The omitted positive tail is 3/(4*5^N). At N=2 it is 3/100, and at N=3 it is 3/500<1/100. The tail decreases, so 3 is the first successful positive index.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "series-and-absolute-convergence-08",
+          "kind": "proof",
+          "prompt": "Use dyadic blocks to order a proof that harmonic partial sums are unbounded.",
+          "answer": [
+            1,
+            3,
+            4,
+            2
+          ],
+          "concept": "divergence by positive blocks",
+          "hints": [
+            "Use the largest denominator in one dyadic block.",
+            "Count complete disjoint blocks rather than only a few sample terms."
+          ],
+          "solution": "Each successive dyadic block contributes at least one half. Adding arbitrarily many such blocks forces harmonic partial sums beyond every finite bound.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "For every integer j at least 0, the block of indices $2^j+1$ through $2^{j+1}$ contains $2^j$ terms.",
+            "As K increases this lower bound is unbounded, so the harmonic series diverges.",
+            "Each reciprocal in that block is at least $1/2^{j+1}$, so the block sum is at least 1/2.",
+            "Therefore the partial sum through $2^K$ is at least $1+K/2$."
+          ],
+          "proof_dependencies": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The dyadic endpoints give the exact number of terms in each disjoint block.",
+            "3": "The largest denominator in a block gives a common lower bound for all its positive terms.",
+            "4": "Adding the first term and K disjoint block lower bounds gives a growing partial-sum lower bound.",
+            "2": "A sequence of partial sums with unbounded lower estimates cannot have a finite real limit."
+          }
+        },
+        {
+          "id": "series-and-absolute-convergence-09",
+          "kind": "number",
+          "prompt": "The alternating series $\\sum_{n=1}^{\\infty}(-1)^{n-1}/(2n-1)$ has remainder bound $|R_N|\\le1/(2N+1)$. Find the least positive N making that bound strictly less than 1/25.",
+          "answer": 13,
+          "concept": "alternating next-term certificate",
+          "hints": [
+            "Use the first omitted magnitude, not the last retained one.",
+            "Keep the distinction between an upper bound and the actual signed remainder."
+          ],
+          "solution": "The advertised next-term bound is below 1/25 exactly when 2N+1>25, or N>12. Thus N=13 gives the requested strict certificate. Equality at N=12 does not make the bound itself small enough.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "series-and-absolute-convergence-10",
+          "kind": "choice",
+          "prompt": "A positive-term series has limiting consecutive-term ratio 1. What does the ratio test conclude?",
+          "answer": "The ratio test is inconclusive.",
+          "concept": "ratio-test boundary",
+          "hints": [
+            "Compare the harmonic series and the reciprocal-square series.",
+            "A boundary case requires another convergence argument."
+          ],
+          "solution": "Both 1/n and 1/n squared have consecutive-term ratios approaching 1, yet one series diverges and the other converges. The test requires a strict comparison with 1.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "The series necessarily converges absolutely.",
+            "The ratio test is inconclusive.",
+            "The series necessarily diverges.",
+            "The partial sums are eventually constant."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "rearrangements-and-summability",
+      "title": "Rearrangements and summability",
+      "summary": "Separate ordinary sums from assigned summability values, preserve term identities in rearrangements, and explain why absolute convergence permits order changes.",
+      "objectives": [
+        "Recognize a rearrangement as a bijection of original indices.",
+        "Explain order independence for absolute convergence and its failure for conditional real series.",
+        "Compute Cesaro and Abel values while keeping ordinary convergence claims distinct."
+      ],
+      "sections": [
+        {
+          "heading": "A rearrangement must retain every term exactly once",
+          "body": "A rearrangement is given by a bijection $\\sigma$ of the positive integers, producing terms $a_{\\sigma(k)}$. Terms retain their identities even if some numerical values coincide. Listing all positive terms first and then all negative terms does not describe such an enumeration when there are infinitely many positive terms: there is no finite position after that entire first list. A finite permutation leaves all sufficiently late partial sums unchanged."
+        },
+        {
+          "heading": "Absolute convergence pays for any changed order",
+          "body": "For an absolutely convergent real series, choose a finite head so that the remaining absolute mass is small. A bijection eventually includes every term in that head. Whatever additional terms appear in the rearranged partial sum belong to the small absolute tail, so they cannot change the limit appreciably. For a conditionally convergent real series, positive and negative parts both have infinite total magnitude; a crossing construction can rearrange the series to any prescribed real target. Take unused positive terms until crossing above the target, then unused negative terms until crossing below; each block is finite. After each full cycle, insert the next unused zero term if any. Both sign lists and the zero list then keep their own original order and every original index appears. Vanishing nonzero terms make the successive crossing errors tend to zero."
+        },
+        {
+          "heading": "Cesaro means average the partial sums",
+          "body": "Given partial sums $s_1,s_2,\\ldots$, their Cesaro means are $c_N=(s_1+\\cdots+s_N)/N$. If the ordinary partial sums converge to s, the Cesaro means also converge to s: a fixed finite prefix contributes only a constant divided by N, and a late tail is uniformly close to s. The converse fails. For terms 1,-1,1,-1,... the ordinary partial sums are 1,0,1,0,..., whereas their averages tend to 1/2."
+        },
+        {
+          "heading": "Abel values and grouping are separate operations",
+          "body": "For a series indexed from n=0, an Abel value uses $A(r)=\\sum_{n=0}^{\\infty}a_n r^n$ where the weighted series converges for 0<=r<1, then takes the limit as r approaches 1 from below. For Grandi terms $a_n=(-1)^n$, A(r)=1/(1+r) tends to 1/2. This assigned value does not make the ordinary partial sums converge. Pairing (1-1)+(1-1)+... merely selects a subsequence of original partial sums and likewise cannot prove the original ordinary convergence."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For the terms 1,-1,1,-1,..., compute the Cesaro mean of the first seven partial sums.",
+          "steps": [
+            "The first seven partial sums are 1,0,1,0,1,0,1.",
+            "Their total is 4, so their arithmetic mean is 4/7.",
+            "For an even count 2m the mean is exactly 1/2; for an odd count 2m+1 it is (m+1)/(2m+1), approaching 1/2."
+          ],
+          "result": "The requested finite mean is 4/7. The limiting Cesaro value is 1/2, while the original partial sums do not converge."
+        },
+        {
+          "prompt": "For $a_n=(-1)^n$ indexed from n=0, evaluate the Abel weighting at r=3/4 and identify its limiting value as r approaches 1.",
+          "steps": [
+            "The weighted terms form a geometric series with first term 1 and ratio -r.",
+            "For 0<=r<1 its sum is $1/(1+r)$, giving 4/7 at r=3/4.",
+            "The limit from below as r approaches 1 is 1/2, a summability value rather than an ordinary sum."
+          ],
+          "result": "The weighted value is 4/7 and the Abel value is 1/2. The weighting changes the series for every fixed r<1."
+        }
+      ],
+      "questions": [
+        {
+          "id": "rearrangements-and-summability-01",
+          "kind": "number",
+          "prompt": "For terms 1,-1,1,-1,... starting with 1, what is the Cesaro mean of the first nine partial sums?",
+          "answer": 0.5555555555555556,
+          "concept": "finite Cesaro mean",
+          "hints": [
+            "Form partial sums before averaging.",
+            "Count the unit partial sums at odd positions among the first nine."
+          ],
+          "solution": "The nine partial sums alternate 1,0 and end with 1. Five of them equal 1 and the other four equal 0, so their mean is 5/9. This finite mean is not yet the limiting Cesaro value.",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "rearrangements-and-summability-02",
+          "kind": "choice",
+          "prompt": "Which statement correctly describes the terms 1,-1,1,-1,...?",
+          "answer": "The ordinary partial sums diverge, but their Cesaro means converge to 1/2.",
+          "concept": "summability is not ordinary convergence",
+          "hints": [
+            "Write several original partial sums.",
+            "Averages form a different sequence from the one being averaged."
+          ],
+          "solution": "Ordinary partial sums alternate between 1 and 0. Their arithmetic averages tend to 1/2. The assigned average limit is useful but does not change the ordinary convergence definition.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "The ordinary partial sums diverge, but their Cesaro means converge to 1/2.",
+            "The ordinary series converges to 1/2 because that is its Cesaro value.",
+            "The ordinary series converges to 0 because pairs cancel.",
+            "No averaging method can have a limit when ordinary partial sums diverge."
+          ]
+        },
+        {
+          "id": "rearrangements-and-summability-03",
+          "kind": "proof",
+          "prompt": "Order the absolute-tail argument that every rearrangement of an absolutely convergent real series has the same sum s.",
+          "answer": [
+            1,
+            4,
+            3,
+            2
+          ],
+          "concept": "order independence from absolute tails",
+          "hints": [
+            "A bijection must eventually include each index of any fixed finite head.",
+            "Control all extra terms by the total absolute tail, regardless of their order."
+          ],
+          "solution": "Capture a finite head carrying nearly all of the sum and absolute mass. Any late rearranged partial sum contains that head, and its extra tail terms cannot change the sum by more than the remaining error budget.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Given $\\varepsilon>0$, choose M so the original head sum h differs from s by less than epsilon/2 and the absolute tail after M is less than epsilon/2.",
+            "The triangle inequality bounds its distance from s by epsilon, proving the same limit.",
+            "For every N at least K, the rearranged partial sum equals h plus some finite subset of the original absolute-small tail, so its distance from h is below epsilon/2.",
+            "Because the index map is a bijection, choose K so every original index 1 through M occurs among its first K selected indices."
+          ],
+          "proof_dependencies": [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "Ordinary and absolute convergence jointly control the original finite head error and all remaining absolute mass.",
+            "4": "Every member of a fixed finite index set appears at a finite position under a bijection.",
+            "3": "Once the complete head is present, any additional selected terms are controlled by the absolute tail bound.",
+            "2": "Adding the two half-budget errors proves convergence of every sufficiently late rearranged partial sum."
+          }
+        },
+        {
+          "id": "rearrangements-and-summability-04",
+          "kind": "choice",
+          "prompt": "Which rule actually defines a rearrangement of an infinite series?",
+          "answer": "A bijection of the original positive integer indices.",
+          "concept": "bijection rather than informal sorting",
+          "hints": [
+            "Track index identities rather than only equal numerical values.",
+            "Every original index needs a finite selected position."
+          ],
+          "solution": "A rearrangement uses each original term identity exactly once. Neither repeated terms, omitted indices nor an impossible completion of an infinite first block satisfy that requirement.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Any rule that uses the numerically largest remaining term, even if some terms never appear.",
+            "Listing every positive term before any negative term when each sign has infinitely many terms.",
+            "A bijection of the original positive integer indices.",
+            "Keeping each original term zero or more times without restriction."
+          ]
+        },
+        {
+          "id": "rearrangements-and-summability-05",
+          "kind": "number",
+          "prompt": "For $a_n=(-1)^n$ indexed from n=0, evaluate the convergent weighted series $\\sum_{n=0}^{\\infty}a_n(2/3)^n$.",
+          "answer": 0.6,
+          "concept": "Abel weighting at a fixed interior parameter",
+          "hints": [
+            "Combine the alternating sign and weight into one common ratio.",
+            "The ratio magnitude is below one at the specified interior parameter."
+          ],
+          "solution": "The weighted series is geometric with first term 1 and ratio -2/3. Its sum is 1/(1+2/3)=3/5. The unweighted ordinary series remains divergent.",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "rearrangements-and-summability-06",
+          "kind": "choice",
+          "prompt": "Does permuting only a fixed finite number of terms change the limit of an ordinarily convergent real series?",
+          "answer": "No; all partial sums beyond a sufficiently large original index are unchanged.",
+          "concept": "finite permutations versus arbitrary rearrangements",
+          "hints": [
+            "Choose a position beyond every moved index.",
+            "Addition of a fixed finite list is independent of its order."
+          ],
+          "solution": "After all finitely moved indices have been included, later partial sums contain exactly the same terms as before. Conditional sensitivity concerns infinite rearrangements, not a fixed finite permutation.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Yes, whenever the series is conditionally convergent.",
+            "Yes, every nontrivial permutation changes the sum.",
+            "No; all partial sums beyond a sufficiently large original index are unchanged.",
+            "Only if every term is positive."
+          ]
+        },
+        {
+          "id": "rearrangements-and-summability-07",
+          "kind": "proof",
+          "prompt": "Let partial sums $s_n\\to s$. Order a proof that their Cesaro means also converge to s.",
+          "answer": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "concept": "regularity of Cesaro averaging",
+          "hints": [
+            "A fixed finite sum divided by N tends to zero.",
+            "The number of late terms is at most N, so their average error is bounded by epsilon/2."
+          ],
+          "solution": "Split the average into a fixed finite prefix and the uniformly close tail. The prefix contribution vanishes as the averaging denominator grows, while the tail stays within half the error budget.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The arbitrary error budget therefore controls the entire tail of Cesaro means.",
+            "For any such N, $|N^{-1}\\sum_{j=1}^N s_j-s|\\le H/N+N^{-1}\\sum_{j=J}^N|s_j-s|<\\varepsilon$.",
+            "Let $H=\\sum_{j=1}^{J-1}|s_j-s|$ and choose N at least J with H/N<epsilon/2; the same bound holds at every larger index.",
+            "Fix $\\varepsilon>0$ and choose J so $|s_j-s|<\\varepsilon/2$ for every $j\\ge J$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "4": "Ordinary convergence controls all late partial sums uniformly by half the target budget.",
+            "3": "The earlier errors form one fixed finite constant, whose contribution vanishes after division by N.",
+            "2": "Split the average error into its finite head and uniformly small tail, then use the triangle inequality.",
+            "1": "The all-later bound for every positive error budget is convergence of the averages to the original limit."
+          }
+        },
+        {
+          "id": "rearrangements-and-summability-08",
+          "kind": "choice",
+          "prompt": "Which claim holds for every conditionally convergent real series?",
+          "answer": "For every prescribed real target, some rearrangement converges to that target.",
+          "concept": "scope of the real rearrangement theorem",
+          "hints": [
+            "The theorem concerns conditionally convergent real series, not absolute convergence.",
+            "A crossing construction must use every original term exactly once."
+          ],
+          "solution": "Positive and negative parts each have infinite magnitude while individual terms tend to zero. Taking unused positive terms until above a target and unused negative terms until below it yields shrinking overshoots and preserves both sign orders. Interleave the next unused zero after each full crossing cycle so zero terms also retain their identities and all original indices appear.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Every rearrangement has the original sum.",
+            "For every prescribed real target, some rearrangement converges to that target.",
+            "A rearrangement may repeat convenient terms as long as the total looks plausible.",
+            "Every rearrangement must diverge to positive infinity."
+          ]
+        },
+        {
+          "id": "rearrangements-and-summability-09",
+          "kind": "number",
+          "prompt": "An arbitrary bijection rearranges the absolutely convergent series $\\sum_{n=1}^{\\infty}(-1)^{n-1}/3^n$. What is its sum?",
+          "answer": 0.25,
+          "concept": "absolute rearrangement invariance and signed geometric sum",
+          "hints": [
+            "Verify absolute convergence before claiming arbitrary order invariance.",
+            "Apply the signed geometric formula with the stated first term."
+          ],
+          "solution": "The original signed geometric series has first term 1/3 and ratio -1/3, so its sum is (1/3)/(1+1/3)=1/4. Its absolute geometric series converges, and therefore every bijective rearrangement has the same sum.",
+          "difficulty": "core",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "rearrangements-and-summability-10",
+          "kind": "choice",
+          "prompt": "Why does grouping Grandi terms as (1-1)+(1-1)+... fail to prove that the original ordinary sum is zero?",
+          "answer": "It only tracks even-index original partial sums and ignores the other subsequence.",
+          "concept": "grouped partial sums do not prove full convergence",
+          "hints": [
+            "Compare the even and odd original partial sums.",
+            "Convergence of selected partial sums does not force convergence of all partial sums."
+          ],
+          "solution": "The grouped partial sums are the even original partial sums, all zero. Odd original partial sums remain one, so the whole original partial-sum sequence still has no limit. A convergent subsequence is insufficient.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "A finite pair 1-1 is not zero.",
+            "Every grouped series must have the Cesaro value of the original.",
+            "Every divergent series has the same ordinary sum under all groupings.",
+            "It only tracks even-index original partial sums and ignores the other subsequence."
+          ]
+        }
+      ]
+    }
+  ]
+}
