@@ -19,6 +19,14 @@ export default function LearningPage() {
         <Link href="/roadmaps/review">Daily review</Link>
         <Link href="/roadmaps/study">Study planner</Link>
         <Link href="/roadmaps/notebook">Mathematics notebook</Link>
+        <Link
+          href="/roadmaps/notes"
+          className="inline-flex min-h-11 items-center"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Personal notes (new tab)
+        </Link>
         <Link href="/roadmaps/data" className="inline-flex min-h-11 items-center">
           Learning data controls
         </Link>

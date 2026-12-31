@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.db.base import LocalProfile, RoadmapLessonNote, User
-from app.services.local_profile import PRIVATE_HEADERS, resolve_local_user
+from app.services.local_profile import PRIVATE_HEADERS, read_local_user, resolve_local_user
 from app.services.roadmaps import ROADMAP_TOPICS
 from app.services.spaced_review import utc_naive
 
@@ -85,16 +85,27 @@ def get_note(db: Session, roadmap_slug: str, topic_slug: str) -> dict[str, Any]:
     }
 
 
-def list_notes(db: Session) -> dict[str, Any]:
-    owner = resolve_local_user(db)
-    rows = db.scalars(
-        select(RoadmapLessonNote)
-        .where(RoadmapLessonNote.user_id == owner.id)
-        .order_by(RoadmapLessonNote.roadmap_slug, RoadmapLessonNote.topic_slug)
-        .execution_options(populate_existing=True)
-    )
+def list_notes(db: Session, *, existing_only: bool = False) -> dict[str, Any]:
+    if existing_only and (db.new or db.dirty or db.deleted):
+        raise error(
+            409,
+            "Finish pending database changes before reading profile notes. No notes were changed.",
+        )
+    owner = read_local_user(db) if existing_only else resolve_local_user(db)
+    if owner is None:
+        return {"version": 1, "profile_state": "uninitialized", "profile": None, "items": []}
+    with db.no_autoflush:
+        rows = list(
+            db.scalars(
+                select(RoadmapLessonNote)
+                .where(RoadmapLessonNote.user_id == owner.id)
+                .order_by(RoadmapLessonNote.roadmap_slug, RoadmapLessonNote.topic_slug)
+                .execution_options(populate_existing=True)
+            )
+        )
     return {
         "version": 1,
+        **({"profile_state": "available"} if existing_only else {}),
         "profile": profile_identity(owner),
         "items": [serialize_note(row, row.roadmap_slug, row.topic_slug) for row in rows],
     }

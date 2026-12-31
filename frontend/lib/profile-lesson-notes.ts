@@ -12,6 +12,19 @@ export type ProfileLessonNote = {
   updated_at: string | null;
 };
 export type ProfileNoteResponse = { version: 1; profile: NoteProfile; note: ProfileLessonNote };
+export type ProfileNotesResponse = {
+  version: 1;
+  profile_state: "available";
+  profile: NoteProfile;
+  items: ProfileLessonNote[];
+};
+export type UninitializedProfileNotes = {
+  version: 1;
+  profile_state: "uninitialized";
+  profile: null;
+  items: [];
+};
+export type ProfileNotesListResponse = ProfileNotesResponse | UninitializedProfileNotes;
 export class ProfileNoteError extends Error {
   constructor(
     message: string,
@@ -27,6 +40,16 @@ const timestamp = (value: unknown): value is string =>
   typeof value === "string" &&
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(value) &&
   Number.isFinite(Date.parse(value));
+function validNoteProfile(value: unknown): value is NoteProfile {
+  return (
+    record(value) &&
+    Number.isSafeInteger(value.id) &&
+    (value.id as number) > 0 &&
+    typeof value.name === "string" &&
+    value.name.length <= 120 &&
+    timestamp(value.created_at)
+  );
+}
 export function sameNoteProfile(a: NoteProfile, b: NoteProfile) {
   return a.id === b.id && a.created_at === b.created_at;
 }
@@ -40,17 +63,12 @@ export function splitLessonId(lessonId: string): [string, string] | null {
     : null;
 }
 export function validProfileNote(value: unknown, lessonId: string): value is ProfileNoteResponse {
-  if (!record(value) || value.version !== 1 || !record(value.profile) || !record(value.note)) return false;
-  const p = value.profile,
-    n = value.note,
+  if (!record(value) || value.version !== 1 || !validNoteProfile(value.profile) || !record(value.note))
+    return false;
+  const n = value.note,
     parts = splitLessonId(lessonId);
   return (
     Boolean(parts) &&
-    Number.isSafeInteger(p.id) &&
-    (p.id as number) > 0 &&
-    typeof p.name === "string" &&
-    p.name.length <= 120 &&
-    timestamp(p.created_at) &&
     n.lesson_id === lessonId &&
     n.roadmap_slug === parts![0] &&
     n.topic_slug === parts![1] &&
@@ -66,6 +84,82 @@ export function validProfileNote(value: unknown, lessonId: string): value is Pro
       ? (n.revision as number) > 0 && timestamp(n.created_at) && timestamp(n.updated_at)
       : n.revision === 0 && n.text === "" && n.created_at === null && n.updated_at === null)
   );
+}
+
+/** A failed or incomplete owned list is unknown, never an empty note collection. */
+export function validProfileNotes(value: unknown): value is ProfileNotesListResponse {
+  if (record(value) && value.version === 1 && value.profile_state === "uninitialized")
+    return value.profile === null && Array.isArray(value.items) && value.items.length === 0;
+  if (
+    !record(value) ||
+    value.version !== 1 ||
+    value.profile_state !== "available" ||
+    !validNoteProfile(value.profile) ||
+    !Array.isArray(value.items) ||
+    value.items.length > 2000
+  )
+    return false;
+  const seen = new Set<string>();
+  return value.items.every((note) => {
+    if (
+      !record(note) ||
+      typeof note.lesson_id !== "string" ||
+      seen.has(note.lesson_id) ||
+      note.exists !== true
+    )
+      return false;
+    seen.add(note.lesson_id);
+    return validProfileNote({ version: 1, profile: value.profile, note }, note.lesson_id);
+  });
+}
+
+async function list(): Promise<ProfileNotesListResponse> {
+  let response: Response;
+  try {
+    response = await fetch(`${base}/roadmaps/profile-notes?existing_only=true`, {
+      method: "GET",
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    throw new ProfileNoteError(
+      "Profile notes could not be reached. Their current saved state is unknown; retry the profile list.",
+      0,
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ProfileNoteError(
+      "The profile note list was unreadable. Its current saved state is unknown.",
+      response.ok ? 502 : response.status,
+    );
+  }
+  if (!response.ok || !validProfileNotes(value))
+    throw new ProfileNoteError(
+      "The profile note list could not be verified. Its current saved state is unknown; no notes were changed.",
+      response.ok ? 502 : response.status,
+    );
+  // Project only note data, never arbitrary server fields or imported learning results.
+  if (value.profile_state === "uninitialized")
+    return { version: 1, profile_state: "uninitialized", profile: null, items: [] };
+  return {
+    version: 1,
+    profile_state: "available",
+    profile: { id: value.profile.id, name: value.profile.name, created_at: value.profile.created_at },
+    items: value.items.map((note) => ({
+      lesson_id: note.lesson_id,
+      roadmap_slug: note.roadmap_slug,
+      topic_slug: note.topic_slug,
+      text: note.text,
+      revision: note.revision,
+      exists: note.exists,
+      created_at: note.created_at,
+      updated_at: note.updated_at,
+    })),
+  };
 }
 async function request(
   lessonId: string,
@@ -116,6 +210,7 @@ async function request(
   return value;
 }
 export const profileLessonNotes = {
+  list,
   read: (lessonId: string) => request(lessonId),
   save: (lessonId: string, text: string, reviewed: ProfileNoteResponse) =>
     request(lessonId, {

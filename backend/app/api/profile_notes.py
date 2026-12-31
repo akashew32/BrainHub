@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.routes import Database
 from app.db.base import utc_now
@@ -17,6 +18,8 @@ VALIDATION_FIELDS = frozenset(
     {
         "body",
         "path",
+        "query",
+        "existing_only",
         "text",
         "revision",
         "expected_profile",
@@ -96,8 +99,13 @@ class NoteUpdate(BaseModel):
 
 
 @router.get("")
-def owned_notes(db: Database) -> dict[str, Any]:
-    return list_notes(db)
+def owned_notes(db: Database, existing_only: bool = False) -> dict[str, Any]:
+    try:
+        return list_notes(db, existing_only=existing_only)
+    except SQLAlchemyError as problem:
+        raise HTTPException(
+            503, "Profile notes are unavailable right now. Their saved state is unknown."
+        ) from problem
 
 
 @router.get("/{roadmap_slug}/{topic_slug}")

@@ -75,6 +75,14 @@ export default async function RoadmapLessonPage({
         >
           Search this curriculum
         </Link>
+        <Link
+          className="inline-flex min-h-11 items-center text-sm text-[#a8cffa] underline underline-offset-4"
+          href={`/roadmaps/notes?edit=${encodeURIComponent(slug + ":" + topic)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open personal notes in a new tab
+        </Link>
         <BookmarkButton roadmapSlug={slug} topicSlug={topic} title={`${lesson.title} — ${roadmap.title}`} />
       </div>
       <AuthoredLesson

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { NotebookPen } from "lucide-react";
+import Link from "next/link";
 import { ProfileLessonNotes } from "@/components/roadmaps/profile-lesson-notes";
 
 const MAX_NOTES_LENGTH = 4_000;
@@ -191,6 +192,14 @@ function NotesEditor({ lessonId, accent }: { lessonId: string; accent: string })
         These personal notes belong to this browser. Your learning-data JSON download includes readable notes
         from this device.
       </p>
+      <Link
+        className="mt-2 inline-flex min-h-11 items-center text-sm text-[#9ecbfa] underline underline-offset-4"
+        href={`/roadmaps/notes?q=${encodeURIComponent(lessonId)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Search personal notes (opens in a new tab)
+      </Link>
       <label className="mt-5 block text-sm text-[#c2d3e7]" htmlFor={`${uid}-editor`}>
         Personal lesson notes
       </label>
