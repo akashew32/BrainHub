@@ -133,7 +133,8 @@ def _feedback(value: dict[str, Any]) -> dict[str, Any]:
 
 
 def _completed_result(session: RoadmapAssessmentSession) -> dict[str, Any] | None:
-    # A private question_snapshot is deliberately never inspected or copied here.
+    # Feedback comes only from stored results. Frozen focus is separately
+    # projected through its explicit public fields; definitions are never copied.
     if session.completed_at is None or not isinstance(session.result, dict):
         return None
     stored = session.result
@@ -189,8 +190,11 @@ def _completed_result(session: RoadmapAssessmentSession) -> dict[str, Any] | Non
         result["diagnostic_summary"] = summary
     study = stored.get("study_summary")
     if isinstance(study, dict):
+        from app.services.study_focus import study_context_projection
+
         summary = _fields(study, ("version", "notice", "correct", "total"))
         summary["reason_counts"] = _fields(study.get("reason_counts"), ("due", "weak", "next"))
+        summary["focus"] = study_context_projection(session).get("study_focus")
         result["study_summary"] = summary
     return result
 
@@ -219,9 +223,11 @@ def _assessment(session: RoadmapAssessmentSession, now: datetime) -> dict[str, A
         recorded_intervals=_recording(session.recorded_intervals),
         result=_completed_result(session),
     )
+    from app.services.study_focus import study_context_projection
     from app.services.targeted_review import review_context_projection
 
     result.update(review_context_projection(session))
+    result.update(study_context_projection(session))
     usage = session.hint_usage
     result["hint_usage"] = (
         {

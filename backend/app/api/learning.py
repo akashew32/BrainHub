@@ -50,6 +50,11 @@ from app.services.roadmaps import serialize_progress
 from app.services.spaced_review import SESSION_LIMIT, review_plan_for_user
 from app.services.study import NOTICE as STUDY_NOTICE
 from app.services.study import study_assignment
+from app.services.study_focus import (
+    authored_study_focus,
+    normalize_study_topics,
+    public_study_focus,
+)
 from app.services.targeted_review import canonical_filters, public_review_selection, select_targeted
 
 router = APIRouter(prefix="/api/roadmaps", tags=["Mathematics learning"])
@@ -72,6 +77,12 @@ class StartAssessment(BaseModel):
     request_id: UUID | None = None
     budget_minutes: int | None = Field(default=None, ge=5, le=60, strict=True)
     review_filters: ReviewFilters | None = None
+    study_topics: list[str] | None = Field(default=None, min_length=1, max_length=6, strict=True)
+
+    @field_validator("study_topics", mode="before")
+    @classmethod
+    def validate_study_topics(cls, value: Any) -> list[str] | None:
+        return normalize_study_topics(value)
 
 
 class Answer(BaseModel):
@@ -563,6 +574,10 @@ def start_assessment(
     )
     if payload.mode != "study" and payload.budget_minutes is not None:
         raise HTTPException(422, "A session budget applies only to study mode.")
+    if payload.study_topics is not None and payload.mode != "study":
+        raise HTTPException(422, "Topic focus applies only to study mode.")
+    if payload.study_topics is not None and payload.topic_slug is not None:
+        raise HTTPException(422, "Use study_topics alone for a focused study session.")
     if payload.mode in {"review", "study"} and payload.stage_index != 0:
         raise HTTPException(
             422,
@@ -574,6 +589,7 @@ def start_assessment(
 
     def replay(existing: RoadmapAssessmentSession) -> dict[str, Any]:
         options = None
+        existing_topics = None
         if existing.mode == "study":
             snapshot = existing.question_snapshot
             options = snapshot.get("study_plan") if isinstance(snapshot, dict) else None
@@ -581,6 +597,9 @@ def start_assessment(
                 raise HTTPException(
                     409, "This study session's saved request context is unavailable."
                 )
+            focus = public_study_focus(existing)
+            if focus is not None:
+                existing_topics = sorted(topic["topic_slug"] for topic in focus["topics"])
         if (
             existing.roadmap_slug != roadmap_slug
             or existing.mode != payload.mode
@@ -592,6 +611,7 @@ def start_assessment(
                 and options is not None
                 and options.get("requested_budget_minutes") != payload.budget_minutes
             )
+            or (existing.mode == "study" and existing_topics != payload.study_topics)
         ):
             raise HTTPException(
                 409, "This start request ID already belongs to a different assessment request."
@@ -608,10 +628,34 @@ def start_assessment(
         )
         if existing is not None:
             return replay(existing)
-    subject = curriculum().get(roadmap_slug)
-    data = (
-        stage_for(roadmap_slug, payload.stage_index, data=subject) if subject is not None else None
-    )
+    try:
+        subject = curriculum().get(roadmap_slug)
+        if payload.study_topics is not None:
+            authored_study_focus(roadmap_slug, payload.study_topics)
+        data = (
+            stage_for(roadmap_slug, payload.stage_index, data=subject)
+            if subject is not None
+            else None
+        )
+    except HTTPException as publication_error:
+        # A concurrent start may have committed after our initial ID miss.
+        # On publication outage, retry exactly one owned lookup before failing;
+        # a committed winner needs only frozen scope, never current content.
+        if publication_error.status_code == 503 and request_id is not None:
+            try:
+                existing = db.scalar(
+                    select(RoadmapAssessmentSession).where(
+                        RoadmapAssessmentSession.user_id == user.id,
+                        RoadmapAssessmentSession.start_request_id == request_id,
+                    )
+                )
+            except OperationalError:
+                # Best-effort replay must retain the original safe outage if
+                # this additional read is temporarily unavailable too.
+                raise publication_error from None
+            if existing is not None:
+                return replay(existing)
+        raise
     if subject is None or (payload.mode not in {"review", "study"} and data is None):
         raise HTTPException(404, "No authored assessment is available for this stage yet.")
     try:
@@ -672,7 +716,12 @@ def start_assessment(
         )
     elif payload.mode == "study":
         selected, study_metadata = study_assignment(
-            db, user.id, roadmap_slug, budget_minutes=payload.budget_minutes, now=now
+            db,
+            user.id,
+            roadmap_slug,
+            budget_minutes=payload.budget_minutes,
+            now=now,
+            topics=payload.study_topics,
         )
     elif review_filters:
         filters = canonical_filters(roadmap_slug, review_filters)
@@ -840,6 +889,7 @@ def submit_assessment(session_id: str, payload: SubmitAssessment, db: Database) 
             "correct": result["correct"],
             "total": result["total"],
             "reason_counts": metadata["reason_counts"],
+            "focus": public_study_focus(session),
         }
     try:
         # Claim completion using the exact hint snapshot used for grading. A

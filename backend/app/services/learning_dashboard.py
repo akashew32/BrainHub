@@ -207,13 +207,18 @@ def _summary(
         if session.topic_slug is not None and (session.roadmap_slug, session.topic_slug) in topics
         else None
     )
+    from app.services.study_focus import study_context_projection
     from app.services.targeted_review import review_context_projection
 
     review_context = review_context_projection(session)
-    if review_context.get("review_selection_unavailable"):
+    study_context = study_context_projection(session)
+    if review_context.get("review_selection_unavailable") or study_context.get(
+        "study_focus_unavailable"
+    ):
         recoverable = False
     return {
         **review_context,
+        **study_context,
         "id": session.id,
         "roadmap_slug": session.roadmap_slug,
         "topic_slug": session.topic_slug,

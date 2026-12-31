@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
@@ -20,6 +21,7 @@ from app.services.exam_readiness import readiness_for_stage
 from app.services.question_forms import family_id
 from app.services.recorded_time import daily_recording_totals
 from app.services.spaced_review import STATUS_ORDER, ReviewEvidence, schedule_history, utc_naive
+from app.services.study_focus import authored_study_focus, normalize_study_topics
 
 NOTICE = "This short retrieval session uses practice questions. Estimates are planning guides, not measured focus. It does not complete a lesson or establish exam readiness."
 ESTIMATED_SECONDS = {"choice": 60, "number": 90, "vector": 120, "matrix": 150, "proof": 180}
@@ -214,6 +216,7 @@ def _candidates(
     *,
     now: datetime,
     guidance: dict[str, Any] | None = None,
+    topic_slugs: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     data = curriculum()[roadmap_slug]
     guidance = (
@@ -225,6 +228,7 @@ def _candidates(
         qid: question
         for qid, question in questions_for(roadmap_slug).items()
         if question.get("exam") is False
+        and (topic_slugs is None or question["topic_slug"] in topic_slugs)
     }
     history: dict[str, list[ReviewEvidence]] = defaultdict(list)
     rows = db.execute(
@@ -340,15 +344,32 @@ def _candidates(
 
 
 def study_assignment(
-    db: Session, user_id: int, roadmap_slug: str, *, budget_minutes: int | None, now: datetime
+    db: Session,
+    user_id: int,
+    roadmap_slug: str,
+    *,
+    budget_minutes: int | None,
+    now: datetime,
+    topics: list[str] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
+    focus = authored_study_focus(roadmap_slug, topics)
     preferences = preferences_for(db, user_id)
-    candidates, _ = _candidates(db, user_id, roadmap_slug, now=utc_naive(now))
-    return _selection(candidates, preferences, budget_minutes=budget_minutes)
+    candidates, _ = _candidates(
+        db,
+        user_id,
+        roadmap_slug,
+        now=utc_naive(now),
+        topic_slugs={item["topic_slug"] for item in focus["topics"]} if focus is not None else None,
+    )
+    return _selection(candidates, preferences, budget_minutes=budget_minutes, focus=focus)
 
 
 def _selection(
-    candidates: list[dict[str, Any]], preferences: dict[str, Any], *, budget_minutes: int | None
+    candidates: list[dict[str, Any]],
+    preferences: dict[str, Any],
+    *,
+    budget_minutes: int | None,
+    focus: dict[str, Any] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     """Build immutable assignment metadata without re-reading preview evidence."""
     budget = preferences["session_minutes"] if budget_minutes is None else budget_minutes
@@ -363,7 +384,9 @@ def _selection(
     if not selected:
         raise HTTPException(
             409,
-            "No current practice questions need this study session. Check your review plan later or open a full lesson.",
+            "No current practice questions need study in the selected topics. Check their review dates later or open a full lesson."
+            if focus is not None
+            else "No current practice questions need this study session. Check your review plan later or open a full lesson.",
         )
     counts = {code: sum(item["code"] == code for item in selected) for code in REASONS}
     metadata = {
@@ -376,6 +399,10 @@ def _selection(
         "reason_counts": counts,
         "notice": NOTICE,
         "questions": selected,
+        "focus": copy.deepcopy(focus),
+        "requested_study_topics": sorted(item["topic_slug"] for item in focus["topics"])
+        if focus is not None
+        else None,
     }
     return [item["question_id"] for item in selected], metadata
 
@@ -387,15 +414,31 @@ def study_plan(
     roadmap_slug: str | None,
     budget_minutes: int | None,
     now: datetime,
+    topics: list[str] | None = None,
 ) -> dict[str, Any]:
+    topics = normalize_study_topics(topics)
+    if topics is not None and roadmap_slug is None:
+        raise HTTPException(422, "Topic focus requires an explicit authored roadmap subject.")
     if roadmap_slug is not None and roadmap_slug not in curriculum():
         raise HTTPException(422, "Choose one of the five authored roadmap subjects.")
+    focus = authored_study_focus(roadmap_slug, topics) if roadmap_slug is not None else None
     preferences = preferences_for(db, user_id)
     subjects: list[dict[str, Any]] = []
     candidates_by_subject: dict[str, list[dict[str, Any]]] = {}
-    for slug in sorted(curriculum()):
+    for slug in (
+        [roadmap_slug] if focus is not None and roadmap_slug is not None else sorted(curriculum())
+    ):
         guidance = guidance_for_subject(db, user_id, slug, now=utc_naive(now))
-        candidates, counts = _candidates(db, user_id, slug, now=utc_naive(now), guidance=guidance)
+        candidates, counts = _candidates(
+            db,
+            user_id,
+            slug,
+            now=utc_naive(now),
+            guidance=guidance,
+            topic_slugs={item["topic_slug"] for item in focus["topics"]}
+            if focus is not None
+            else None,
+        )
         candidates_by_subject[slug] = candidates
         subjects.append({"slug": slug, **counts, "guidance": guidance})
     preferred = roadmap_slug or preferences["preferred_roadmap_slug"]
@@ -409,7 +452,10 @@ def study_plan(
             continue
         try:
             _, metadata = _selection(
-                candidates_by_subject[subject["slug"]], preferences, budget_minutes=budget_minutes
+                candidates_by_subject[subject["slug"]],
+                preferences,
+                budget_minutes=budget_minutes,
+                focus=focus,
             )
         except HTTPException as error:
             if error.status_code != 409:
@@ -417,6 +463,7 @@ def study_plan(
             continue
         recommendation = {
             "roadmap_slug": subject["slug"],
+            "focus": copy.deepcopy(focus),
             **{
                 key: metadata[key]
                 for key in (
@@ -426,7 +473,9 @@ def study_plan(
                     "reason_counts",
                 )
             },
-            "reason": "Due recall from any authored stage comes first. New practice then follows the earliest authored stages where independent lesson practice is still needed and unattempted forms are available; within a stage, unattempted skills precede alternate forms. This follows roadmap order and leaves advanced lessons available to browse.",
+            "reason": "Within the selected topics, due recall comes first. Unattempted practice follows authored stage order and current lesson gaps; within a stage, unattempted skills precede alternate forms. Other topics are excluded from this selection."
+            if focus is not None
+            else "Due recall from any authored stage comes first. New practice then follows the earliest authored stages where independent lesson practice is still needed and unattempted forms are available; within a stage, unattempted skills precede alternate forms. This follows roadmap order and leaves advanced lessons available to browse.",
         }
         break
     return {
@@ -435,4 +484,10 @@ def study_plan(
         "daily_goal": daily_goal(db, user_id, preferences=preferences, now=now),
         "recommendation": recommendation,
         "subjects": subjects,
+        "focus": copy.deepcopy(focus),
+        "empty_reason": (
+            "No current practice questions need study in the selected topics. Check their review dates later or open a full lesson."
+            if focus is not None and recommendation is None
+            else None
+        ),
     }

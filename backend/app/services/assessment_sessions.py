@@ -245,6 +245,8 @@ def assessment_payload(
         if metadata is not None:
             payload["review_selection"] = metadata
     if session.mode == "study":
+        from app.services.study_focus import public_study_focus
+
         metadata = (session.question_snapshot or {}).get("study_plan")
         if not isinstance(metadata, dict):
             raise HTTPException(409, "This study session's saved selection is unavailable.")
@@ -260,6 +262,7 @@ def assessment_payload(
                 "notice",
             )
         }
+        payload["study_plan"]["focus"] = public_study_focus(session)
         reasons = {item["question_id"]: item for item in metadata["questions"]}
         for question in questions:
             reason = reasons[question["id"]]
