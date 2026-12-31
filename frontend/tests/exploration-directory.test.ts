@@ -42,9 +42,9 @@ describe("public exploration directory", () => {
         (route) => route !== "/roadmaps/explore",
       );
     expect(new Set(entries.map((entry) => entry.baseHref))).toEqual(new Set(pages));
-    expect(pages).toHaveLength(13);
-    expect(entries).toHaveLength(14);
-    expect(new Set(entries.map((entry) => entry.key)).size).toBe(14);
+    expect(pages).toHaveLength(14);
+    expect(entries).toHaveLength(15);
+    expect(new Set(entries.map((entry) => entry.key)).size).toBe(15);
     expect(
       entries.filter((entry) => entry.baseHref === "/roadmaps/explore/logic").map((entry) => entry.href),
     ).toEqual([
@@ -108,9 +108,7 @@ describe("public exploration directory", () => {
   it("lists the same five public subjects and every available context per subject", () => {
     expect(explorationSubjects).toEqual(learningRoadmaps.map(({ slug, title }) => ({ slug, title })));
     for (const { slug } of explorationSubjects)
-      expect(filterExplorations(explorationDirectory(), { subject: slug, q: "" })).toHaveLength(
-        ["probability", "linear-algebra", "calculus", "real-analysis"].includes(slug) ? 3 : 2,
-      );
+      expect(filterExplorations(explorationDirectory(), { subject: slug, q: "" })).toHaveLength(3);
   });
   it.each([
     ["Bayés’ theorem", ["/roadmaps/explore/probability/conditioning"]],

@@ -58,3 +58,12 @@ export const SEQUENCE_LAB_TOPICS = [
   "series-and-absolute-convergence",
   "rearrangements-and-summability",
 ] as const;
+
+export const CONSTRAINED_COUNTING_TOPIC_MODES = [
+  { topic: "sum-product-division-and-bijection-principles", mode: "incidences" },
+  { topic: "permutations-combinations-and-multinomials", mode: "incidences" },
+  { topic: "stars-and-bars", mode: "compositions" },
+  { topic: "inclusion-exclusion", mode: "compositions" },
+  { topic: "double-counting", mode: "incidences" },
+  { topic: "pigeonhole-and-ramsey-style-arguments", mode: "pigeonhole" },
+] as const;

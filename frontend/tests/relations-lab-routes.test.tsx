@@ -6,6 +6,7 @@ import {
   explorationForLesson,
   explorationsForRoadmap,
   RELATIONS_LAB_URL,
+  CONSTRAINED_COUNTING_LAB_URL,
   LOGIC_LAB_URL,
 } from "@/lib/roadmap-explorations";
 
@@ -17,6 +18,7 @@ describe("finite-relations lesson entry points", () => {
     expect(explorationsForRoadmap("discrete-math").map((x) => x.href)).toEqual([
       `${LOGIC_LAB_URL}?subject=discrete-math`,
       RELATIONS_LAB_URL,
+      CONSTRAINED_COUNTING_LAB_URL,
     ]);
   });
   it("uses a distinct page while preserving the original logic-lab link", async () => {

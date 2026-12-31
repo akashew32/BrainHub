@@ -4,6 +4,7 @@ import {
   LIMIT_TOPIC_MODES,
   ROW_REDUCTION_TOPICS,
   DERIVATIVE_TOPIC_MODES,
+  CONSTRAINED_COUNTING_TOPIC_MODES,
   SEQUENCE_LAB_TOPICS,
   SUBSPACE_LAB_TOPICS,
 } from "@/lib/roadmap-exploration-connections";
@@ -24,6 +25,7 @@ export const DERIVATIVE_LAB_URL = "/roadmaps/explore/calculus/derivatives";
 export const ANALYSIS_LAB_URL = "/roadmaps/explore/real-analysis";
 export const SEQUENCE_LAB_URL = "/roadmaps/explore/real-analysis/sequences";
 export const RELATIONS_LAB_URL = "/roadmaps/explore/discrete-math";
+export const CONSTRAINED_COUNTING_LAB_URL = "/roadmaps/explore/discrete-math/counting";
 export const LOGIC_LAB_URL = "/roadmaps/explore/logic";
 
 const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: string[]; subject?: string }> =
@@ -115,6 +117,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       href: SEQUENCE_LAB_URL,
       label: "Explore sequence tails, branches and series",
       topics: [...SEQUENCE_LAB_TOPICS],
+    },
+    {
+      slug: "discrete-math",
+      href: CONSTRAINED_COUNTING_LAB_URL,
+      label: "Explore constrained allocations and counting witnesses",
+      topics: CONSTRAINED_COUNTING_TOPIC_MODES.map((entry) => entry.topic),
     },
   ];
 
