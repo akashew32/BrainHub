@@ -6,6 +6,7 @@ import {
   explorationForLesson,
   explorationsForRoadmap,
   LINEAR_SYSTEMS_LAB_URL,
+  SUBSPACE_LAB_URL,
   LINEAR_ALGEBRA_LAB_URL,
 } from "@/lib/roadmap-explorations";
 afterEach(cleanup);
@@ -30,6 +31,7 @@ it("preserves the foundation lab and does not claim to factor LU", () => {
   expect(explorationsForRoadmap("linear-algebra").map((x) => x.href)).toEqual([
     LINEAR_ALGEBRA_LAB_URL,
     LINEAR_SYSTEMS_LAB_URL,
+    SUBSPACE_LAB_URL,
   ]);
   expect(explorationForLesson("linear-algebra", "lu-factorization")).toBeNull();
 });

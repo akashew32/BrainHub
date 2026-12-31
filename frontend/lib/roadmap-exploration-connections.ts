@@ -1,4 +1,13 @@
 /** Public curriculum connections only. Keep discovery independent of lab arithmetic models. */
+export const SUBSPACE_LAB_TOPICS = [
+  "vector-space-axioms",
+  "span-and-linear-independence",
+  "bases-and-dimension",
+  "column-row-null-and-left-null-spaces",
+  "rank-nullity-theorem",
+  "direct-sums-and-quotient-spaces",
+] as const;
+
 export const RELATIONS_LAB_TOPICS = [
   "set-operations-and-identities",
   "cartesian-products-and-power-sets",

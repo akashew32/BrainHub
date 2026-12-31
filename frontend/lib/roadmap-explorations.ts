@@ -3,6 +3,7 @@ import {
   DISTRIBUTIONS_LAB_TOPICS,
   LIMIT_TOPIC_MODES,
   ROW_REDUCTION_TOPICS,
+  SUBSPACE_LAB_TOPICS,
 } from "@/lib/roadmap-exploration-connections";
 import { LAB_LESSONS, LAB_MODES, type LabMode } from "@/lib/linear-algebra-lab-types";
 import { COUNTING_LESSONS, COUNTING_MODES, type CountingMode } from "@/lib/counting-lab-types";
@@ -11,6 +12,7 @@ import { LOGIC_LESSONS, type LogicMode } from "@/lib/logic-lab-types";
 
 export const LINEAR_ALGEBRA_LAB_URL = "/roadmaps/explore/linear-algebra";
 export const LINEAR_SYSTEMS_LAB_URL = "/roadmaps/explore/linear-algebra/systems";
+export const SUBSPACE_LAB_URL = "/roadmaps/explore/linear-algebra/subspaces";
 export const COUNTING_LAB_URL = "/roadmaps/explore/probability";
 export const DISTRIBUTIONS_LAB_URL = "/roadmaps/explore/probability/distributions";
 export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning";
@@ -33,6 +35,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       href: LINEAR_SYSTEMS_LAB_URL,
       label: "Explore row reduction and solution families",
       topics: [...ROW_REDUCTION_TOPICS],
+    },
+    {
+      slug: "linear-algebra",
+      href: SUBSPACE_LAB_URL,
+      label: "Explore subspaces, bases and direct sums",
+      topics: [...SUBSPACE_LAB_TOPICS],
     },
     {
       slug: "probability",
