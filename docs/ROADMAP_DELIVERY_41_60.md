@@ -6,8 +6,8 @@ Every cycle requires a substantive implementation, review and improvement, relev
 
 | Cycle | Intended focus | State | Source and verification |
 | --- | --- | --- | --- |
-| 41 | Discrete random variables: third probability stage | In progress | Integrated local verification complete; source push pending |
-| 42 | Vector spaces: third linear-algebra stage | Pending | |
+| 41 | Discrete random variables: third probability stage | Complete | `0961620`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52916396750) |
+| 42 | Vector spaces: third linear-algebra stage | In progress | Local verification complete; source push pending |
 | 43 | Differentiation: third calculus stage | Pending | |
 | 44 | Sequences and series: third real-analysis stage | Pending | |
 | 45 | Enumerative combinatorics: third discrete-math stage | Pending | |
@@ -37,4 +37,14 @@ Root independently checked all sixty questions and all teaching/examples. Review
 
 The first full integration run passed 958 cases and found two stale tests assuming exactly two current stages. The tests now cover every published stage and an added regression proves guidance advances to stage three after both earlier stages are qualified. All 28 focused cases pass; the clean full rerun passes 961 backend tests, mypy across 58 app files, Ruff check/format and all 29 Node mutation audits. Strict rendering validates 7,029 math fragments and 58 proof graphs. Publication totals are 66 authored lessons, 660 originals, 132 worked examples, 132 reserved questions and the unchanged 144 alternate forms. The production build passes with 557 pages; frontend runtime source is unchanged from the previous verified release.
 
-Read-only browser checks show the new core stage, correctly rendered PGF factorial moments and random-sum conditions, working stepwise examples, stage-three exam/diagnostic links and the correct six-lesson/twelve-reserved-question readiness blueprint. At 390px there is no horizontal page overflow, no KaTeX error and buttons exceed 44px. All fifteen real database tables exactly match the fresh pre41 backup after these checks. Source push and remote evidence are pending.
+Read-only browser checks show the new core stage, correctly rendered PGF factorial moments and random-sum conditions, working stepwise examples, stage-three exam/diagnostic links and the correct six-lesson/twelve-reserved-question readiness blueprint. At 390px there is no horizontal page overflow, no KaTeX error and buttons exceed 44px. All fifteen real database tables exactly match the fresh pre41 backup after these checks. Source `0961620dac01668635b11e467c98779f4b347ba3` was pushed and all five jobs passed in [run 52916396750](https://github.com/akashew32/BrainHub/actions/runs/52916396750). Cycle 41 is complete.
+
+## Cycle 42 — vector spaces, dimension and quotient structure
+
+Added six original lessons, 24 sections, twelve examples and sixty questions on vector-space axioms, span/independence, bases, all four fundamental matrix spaces, rank–nullity and direct sums/quotients. The questions include seventeen numbers, eighteen vectors, one matrix, eighteen choices and six proof graphs; twelve items are reserved. All thirty-six numerical questions have full-prompt independent BigInt-rational constructions. Separate editorial bindings protect the reviewed choices, proofs, distractors and rationales. [LINEAR_ALGEBRA_STAGE3_REVIEW.md](LINEAR_ALGEBRA_STAGE3_REVIEW.md) records the authored boundaries.
+
+Root reworked all sixty answers and read every teaching section/example. Normalized bases, pivot-column choices, coordinates and quotient representatives are explicitly specified; the scalar field, ambient domain and finite-dimensional hypotheses remain visible. Composition and square-zero rank bounds include actual attaining maps. Review diversified all six proof display orders and guarded the irregular balanced choice schedule while retaining independent proof branches. Nine new Node audit suites reject changed keys, complete prompts, editorial fields, missing coverage, malformed shapes and invalid proof displays.
+
+The integrated full run passed 977 cases and exposed one old outline fixture pointing to newly authored vector-space axioms. That legacy contract now uses the still-unreleased kernel/image topic; authored topics continue to reject client-claimed mastery. The clean rerun passes all 978 backend tests, mypy across 58 app files and Ruff check/format across 115 files. All 38 Node audits and 7,635 strict math fragments pass, including 64 proof graphs. Publication totals are 72 lessons, 144 worked examples, 720 originals and 144 reserved questions; earlier banks and 144 alternate forms are unchanged. Frontend runtime source and its verified 557-page production build are unchanged.
+
+Browser verification confirms the new core quotient-space lesson, canonical stage-three assessment links, the explicit representative 2+7t, thirty correctly rendered formulas and no horizontal page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source push and remote evidence are pending.

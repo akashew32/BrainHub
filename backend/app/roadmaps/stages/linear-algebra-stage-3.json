@@ -1,0 +1,1570 @@
+{
+  "version": 1,
+  "roadmap_slug": "linear-algebra",
+  "stage_index": 2,
+  "sources": [
+    {
+      "title": "Sheldon Axler: Linear Algebra Done Right, fourth edition, vector spaces, bases, linear maps and quotients",
+      "url": "https://linear.axler.net/LADR4e.pdf"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.06: vector spaces, basis and dimension, four fundamental subspaces",
+      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4d876a9159e32543eb0d73b4d4382f4c_MIT18_06S10ZoomNotes.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "vector-space-axioms",
+      "title": "Vector-space axioms",
+      "summary": "Specify the field and operations, recognize subspaces, and reason correctly when vectors are polynomials, functions or translated coordinates.",
+      "objectives": [
+        "Check closure and the vector-space identities for specified operations.",
+        "Apply the nonempty linear-combination test to a proposed subspace.",
+        "Distinguish the additive identity of a structure from an assumed coordinate origin."
+      ],
+      "sections": [
+        {
+          "heading": "A vector space includes its scalar field and operations",
+          "body": "A vector space over a field $\\mathbb F$ is a set equipped with vector addition and scalar multiplication. Addition is associative and commutative, has an identity and additive inverses; the two distributive laws, compatibility of scalar products, and $1v=v$ connect the operations. Both operations must land back in the set. Unless specified otherwise, this stage uses $\\mathbb R$ with the usual operations. A list of numerical tuples alone does not specify a vector space when the scalar field or operations are changed."
+        },
+        {
+          "heading": "Zero and negatives follow the operations",
+          "body": "The symbol $0_V$ means the additive identity in the stated vector space. It is unique: if $e$ and $f$ are both identities, then $e=e+f=f$. The axioms imply $0v=0_V$ by subtracting $0v$ from $0v=(0+0)v=0v+0v$, and $(-1)v=-v$ follows from $(1+(-1))v=0_V$. These deductions use the additive group laws; a familiar-looking coordinate formula is not a replacement for checking the actual operations."
+        },
+        {
+          "heading": "The subspace test packages all linear combinations",
+          "body": "For a subset $U$ of an already known vector space $V$, use the inherited operations. It is enough that $U$ is nonempty and that $au+bv\\in U$ whenever $u,v\\in U$ and $a,b\\in\\mathbb F$. Taking zero coefficients supplies $0_V$, taking coefficients $1,1$ gives addition, and taking $-1,0$ gives negatives. The empty set satisfies closure statements vacuously but is not a subspace. Homogeneous linear conditions, such as $p(2)=0$, survive combinations; an affine condition such as $p(2)=1$ usually fails the zero test."
+        },
+        {
+          "heading": "Useful vectors need not look like arrows",
+          "body": "Polynomials of degree at most $d$, continuous functions on a fixed interval, and $m$-by-$n$ matrices are vector spaces with pointwise or entrywise operations. Zero is included when saying degree at most $d$; degree exactly $d$ is not closed under cancellation. A different operation can also produce a genuine space: fix $e\\in\\mathbb R^2$ and define $u\\oplus v=u+v-e$, $a\\odot u=au+(1-a)e$. The bijection $u\\mapsto u-e$ turns these into ordinary operations, so their identity is $e$ and the inverse of $u$ is $2e-u$. The structure, rather than the appearance of its elements, determines the answer."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $p(t)=2-t+3t^2$ and $q(t)=-1+2t-t^2$. Compute $2p-q$ in the real space $P_2$ of polynomials of degree at most two.",
+          "steps": [
+            "Addition and scalar multiplication act on corresponding coefficients of $1,t,t^2$.",
+            "The coefficients of $2p$ are $(4,-2,6)$ and those of $q$ are $(-1,2,-1)$.",
+            "Subtracting gives $(4-(-1),-2-2,6-(-1))=(5,-4,7)$.",
+            "The result still has degree at most two, so it remains in the specified space."
+          ],
+          "result": "$2p-q=5-4t+7t^2$. Polynomials are vectors here; no evaluation point was chosen."
+        },
+        {
+          "prompt": "On $\\mathbb R^2$, set $e=(2,1)$, $u\\oplus v=u+v-e$ and $a\\odot u=au+(1-a)e$. Find the additive identity and inverse of $(5,-2)$.",
+          "steps": [
+            "The equation $u\\oplus z=u$ reduces to $u+z-e=u$, hence $z=e$.",
+            "An inverse $w$ must satisfy $u\\oplus w=e$, so $u+w-e=e$ and $w=2e-u$.",
+            "For the given vector, $w=(4,2)-(5,-2)=(-1,4)$.",
+            "Indeed $(5,-2)\\oplus(-1,4)=(4,2)-(2,1)=(2,1)=e$. Translation by $-e$ explains all the vector-space identities at once."
+          ],
+          "result": "The identity is $(2,1)$, and the additive inverse is $(-1,4)$, using the stated operations rather than ordinary coordinate addition."
+        }
+      ],
+      "questions": [
+        {
+          "id": "vector-space-axioms-01",
+          "kind": "vector",
+          "prompt": "In $P_2$ over $\\mathbb R$, let $p(t)=1+2t-t^2$ and $q(t)=2-t+3t^2$. Enter the coefficients of $3p-2q$ in order $(1,t,t^2)$.",
+          "answer": [
+            -1,
+            8,
+            -9
+          ],
+          "concept": "entrywise polynomial vector operations",
+          "hints": [
+            "Use the ordered coefficient lists for both polynomials.",
+            "Apply the same scalars to every coefficient before adding."
+          ],
+          "solution": "The two coefficient lists are $(1,2,-1)$ and $(2,-1,3)$. Their combination is $(3-4,6+2,-3-6)=(-1,8,-9)$, which represents $-1+8t-9t^2$.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "vector-space-axioms-02",
+          "kind": "number",
+          "prompt": "The subspace $U=\\{p\\in P_2:p(1)=0\\}$ uses ordinary polynomial operations. What constant $c$ makes $p(t)=2t^2-5t+c$ belong to $U$?",
+          "answer": 3,
+          "concept": "membership in a homogeneous evaluation constraint",
+          "hints": [
+            "Membership requires evaluating the entire polynomial at one.",
+            "Solve the resulting scalar linear equation for the constant."
+          ],
+          "solution": "The defining condition gives $2-5+c=0$, so $c=3$. Evaluation is a linear operation, which is why its zero constraint is preserved by polynomial combinations.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "vector-space-axioms-03",
+          "kind": "choice",
+          "prompt": "With ordinary polynomial operations over $\\mathbb R$, which subset of $P_2$ is a vector subspace?",
+          "answer": "All polynomials $p$ satisfying $p(0)=0$.",
+          "concept": "zero and closure distinguish homogeneous constraints",
+          "hints": [
+            "A subspace must contain the zero polynomial.",
+            "Test whether a linear combination retains the proposed condition."
+          ],
+          "solution": "The condition $p(0)=0$ contains the zero polynomial and is preserved because $(ap+bq)(0)=ap(0)+bq(0)=0$. Every other proposed set excludes zero, so it cannot be a subspace.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "All polynomials $p$ satisfying $p(0)=1$.",
+            "All polynomials of degree exactly two.",
+            "All polynomials $p$ satisfying $p(0)=0$.",
+            "All monic polynomials of degree two."
+          ]
+        },
+        {
+          "id": "vector-space-axioms-04",
+          "kind": "vector",
+          "prompt": "On $\\mathbb R^2$, use $u\\oplus v=u+v-(1,-2)$ and $a\\odot u=au+(1-a)(1,-2)$. Enter the additive identity as a two-entry vector.",
+          "answer": [
+            1,
+            -2
+          ],
+          "concept": "identity under translated vector addition",
+          "hints": [
+            "The required identity z satisfies u⊕z=u for every u.",
+            "Cancel u in the ordinary-coordinate expression for the operation."
+          ],
+          "solution": "The equation $u+z-(1,-2)=u$ forces $z=(1,-2)$. This is the zero vector of the translated structure even though its ordinary coordinates are not both zero.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "vector-space-axioms-05",
+          "kind": "choice",
+          "prompt": "Which qualification is necessary when using closure under all two-vector linear combinations as a subspace test?",
+          "answer": "The subset must also be nonempty.",
+          "concept": "avoid vacuous closure of the empty set",
+          "hints": [
+            "Consider whether an implication quantified over elements says anything about an empty set.",
+            "A zero-dimensional subspace is allowed."
+          ],
+          "solution": "Nonemptiness permits choosing a vector and multiplying it by zero to obtain the additive identity. The empty set has no pair violating a closure implication, but has no identity and is not a vector space. A subspace need not contain a nonzero vector or be finite.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The subset must also be nonempty.",
+            "The subset must contain a nonzero vector.",
+            "The subset must be finite.",
+            "The ambient space must be two-dimensional."
+          ]
+        },
+        {
+          "id": "vector-space-axioms-06",
+          "kind": "vector",
+          "prompt": "Use the translated operations with $e=(1,-2)$: $u\\oplus v=u+v-e$ and $a\\odot u=au+(1-a)e$. What is the additive inverse of $u=(4,1)$? Enter a two-entry vector.",
+          "answer": [
+            -2,
+            -5
+          ],
+          "concept": "additive inverse in a translated structure",
+          "hints": [
+            "The inverse must combine with u to give e, not the ordinary origin.",
+            "Solve u+w-e=e."
+          ],
+          "solution": "The inverse equation is $u+w-e=e$, giving $w=2e-u=(2,-4)-(4,1)=(-2,-5)$. Substitution gives $u\\oplus w=e$ as required.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "vector-space-axioms-07",
+          "kind": "number",
+          "prompt": "Let $U=\\{(x_1,x_2,x_3)\\in\\mathbb R^3:x_1-2x_2+3x_3=0\\}$. For which real $s$ does $(4,s,2)$ belong to $U$?",
+          "answer": 5,
+          "concept": "a linear homogeneous coordinate condition",
+          "hints": [
+            "Substitute the three specified coordinates into the defining equation.",
+            "The equation is linear in s and has a nonzero coefficient."
+          ],
+          "solution": "Substitution yields $4-2s+6=0$. Thus $2s=10$ and $s=5$. This membership computation does not say that every vector of $\\mathbb R^3$ satisfies the constraint.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "vector-space-axioms-08",
+          "kind": "proof",
+          "prompt": "Prove that $U\\cap W$ is a subspace of $V$ when $U$ and $W$ are subspaces of the same vector space over the same field. Arrange every step respecting its prerequisites.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "concept": "intersection closure with a nonempty witness",
+          "hints": [
+            "Supply a common zero vector before applying the closure test.",
+            "Membership in an intersection requires satisfying both membership conditions."
+          ],
+          "solution": "Zero supplies nonemptiness independently of the closure argument. Taking arbitrary intersection elements and using closure separately in U and W shows every permitted combination lies in both. These facts establish the complete subspace test.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Closure in each subspace gives $ax+by\\in U$ and $ax+by\\in W$, hence $ax+by\\in U\\cap W$.",
+            "Both subspaces contain $0_V$, so $0_V\\in U\\cap W$ and the intersection is nonempty.",
+            "The nonempty linear-combination test therefore proves that the intersection is a subspace.",
+            "Take $x,y\\in U\\cap W$ and scalars $a,b$. Then $x,y$ belong to each of $U$ and $W$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "An intersection contains zero because each of its two defining membership conditions holds for zero.",
+            "4": "The closure test starts with arbitrary elements of the intersection and scalars in the common field.",
+            "1": "A vector in each subspace remains in each under a permitted linear combination, proving intersection membership.",
+            "3": "The argument supplies both nonemptiness and closure, exactly the two requirements of the stated subspace test."
+          }
+        },
+        {
+          "id": "vector-space-axioms-09",
+          "kind": "vector",
+          "prompt": "On the positive real numbers, define $u\\oplus v=uv$ and $a\\odot u=u^a$ for real scalars. Enter a two-entry vector: the additive inverse of $4$ in this structure, then $(-2)\\odot4$.",
+          "answer": [
+            0.25,
+            0.0625
+          ],
+          "concept": "multiplicative realization of a real vector space",
+          "hints": [
+            "The additive identity for ⊕ is the positive number that leaves a product unchanged.",
+            "The inverse solves 4⊕w=1; scalar multiplication uses the stated exponentiation."
+          ],
+          "solution": "Here $0_V=1$ because $u\\cdot1=u$. The inverse of 4 is therefore $1/4$, while $(-2)\\odot4=4^{-2}=1/16$. Logarithm sends the defined operations to ordinary addition and scalar multiplication, so positive numbers with these operations really do form a real vector space.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "vector-space-axioms-10",
+          "kind": "choice",
+          "prompt": "Let $S=\\{(z_1,z_2)\\in\\mathbb C^2:z_1,z_2\\text{ are real}\\}$ with inherited operations. Which statement is correct?",
+          "answer": "$S$ is a real vector subspace, but is not a complex vector subspace of $\\mathbb C^2$.",
+          "concept": "the scalar field is part of the subspace claim",
+          "hints": [
+            "Real linear combinations preserve real coordinates.",
+            "Check multiplication of (1,0) by the scalar i."
+          ],
+          "solution": "Closure holds for real scalars. Complex scalar multiplication fails: $(1,0)\\in S$ but $i(1,0)=(i,0)\\notin S$. The same subset can therefore satisfy one scalar-field version of the subspace claim and fail another.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "$S$ is a complex subspace because every element has two coordinates.",
+            "$S$ is not a real subspace because its ambient set is complex.",
+            "$S$ is a complex subspace but not a real one.",
+            "$S$ is a real vector subspace, but is not a complex vector subspace of $\\mathbb C^2$."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "span-and-linear-independence",
+      "title": "Span and linear independence",
+      "summary": "Separate generated vectors from their coefficients, test dependence by homogeneous relations, and keep function domains in view.",
+      "objectives": [
+        "Express span membership as a coefficient system.",
+        "Distinguish unique representations from nontrivial zero relations.",
+        "Prove span containment and test dependence in coordinate and function spaces."
+      ],
+      "sections": [
+        {
+          "heading": "Span means finite linear combinations",
+          "body": "For vectors $v_1,\\ldots,v_k$ over $\\mathbb F$, their span is the set of vectors $\\sum_{j=1}^k a_jv_j$ with scalars $a_j\\in\\mathbb F$. Even for an infinite generating set, an ordinary linear combination uses only finitely many of its elements. A span always includes zero and is a subspace. To prove a proposed vector belongs, exhibit coefficients; to prove it does not, show that the coefficient equations are inconsistent. An unscaled sketch is not a membership certificate."
+        },
+        {
+          "heading": "Independence is about the zero relation",
+          "body": "A finite list is linearly independent when $\\sum_j a_jv_j=0$ forces every coefficient to vanish. Otherwise it is dependent, and a nonzero coefficient vector is a dependence witness. For a nonempty dependent list, one vector can be expressed using the others by solving for a nonzero coefficient. A list containing the zero vector is dependent. Distinct nonzero vectors can still be dependent, so counting distinct entries or checking their lengths is not an independence test."
+        },
+        {
+          "heading": "Coefficient systems connect span to elimination",
+          "body": "Put coordinate vectors into the columns of a matrix $A$. The equation $Ac=b$ tests whether $b$ lies in their span, and $Ac=0$ tests independence of the entire ordered list. If the list is independent, a vector in its span has exactly one coefficient list: subtracting two representations gives a zero relation. With dependence, any one representation can be changed by adding a nonzero null vector of $A$. Invertible changes among the generating columns preserve both their span and independence."
+        },
+        {
+          "heading": "Functions require equality on their whole domain",
+          "body": "In a function space, a relation means equality at every point of the specified domain. Failing at one point disproves a proposed relation; agreement at a few sample points need not prove it. For polynomials of bounded degree, coefficient comparison supplies a finite exact test because a zero polynomial has every coefficient zero. Changing a domain can change independence: $t$ and $|t|$ agree on nonnegative inputs but do not agree on all real inputs. Always record both the scalar field and the domain."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $v_1=(1,2)$, $v_2=(2,1)$ and $v_3=(4,5)$. Find a nontrivial relation with coefficient of $v_3$ equal to one.",
+          "steps": [
+            "Write $av_1+bv_2+v_3=0$, giving $a+2b=-4$ and $2a+b=-5$.",
+            "Eliminating a gives $3b=-3$, so $b=-1$.",
+            "The first equation then gives $a=-2$.",
+            "The relation $-2v_1-v_2+v_3=0$ has a nonzero coefficient and proves dependence."
+          ],
+          "result": "The normalized coefficient list is $(-2,-1,1)$. Its normalization removes the ambiguity of rescaling a relation."
+        },
+        {
+          "prompt": "Are the functions $1,t,t^2$ independent as real-valued functions on $\\mathbb R$?",
+          "steps": [
+            "Assume $a+bt+ct^2=0$ for every real t.",
+            "Evaluation at zero gives $a=0$; evaluation at $1$ and $-1$ then gives $b+c=0$ and $-b+c=0$.",
+            "Adding the last equations gives $2c=0$, so $c=0$ and then $b=0$.",
+            "Every coefficient in the arbitrary relation is zero, which is exactly independence."
+          ],
+          "result": "Yes. The argument proves a statement about the entire functions, using selected evaluations as necessary consequences of a putative identity."
+        }
+      ],
+      "questions": [
+        {
+          "id": "span-and-linear-independence-01",
+          "kind": "vector",
+          "prompt": "Let $v_1=(1,0,2)$ and $v_2=(0,1,-1)$ in $\\mathbb R^3$. Enter $-2v_1+3v_2$ as a three-entry vector.",
+          "answer": [
+            -2,
+            3,
+            -7
+          ],
+          "concept": "constructing a vector in a given span",
+          "hints": [
+            "Scale each entire vector.",
+            "Add the resulting three coordinates entry by entry."
+          ],
+          "solution": "The scaled vectors are $(-2,0,-4)$ and $(0,3,-3)$. Adding them gives $(-2,3,-7)$, together with explicit coefficients certifying span membership.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "span-and-linear-independence-02",
+          "kind": "number",
+          "prompt": "For which real $s$ is $(3,1,s)$ in the span of $(1,0,1)$ and $(1,1,0)$?",
+          "answer": 2,
+          "concept": "span membership with a parameter",
+          "hints": [
+            "Write the target as a combination of the two generators.",
+            "The second coordinate determines the second coefficient, then the first determines the first."
+          ],
+          "solution": "If $a(1,0,1)+b(1,1,0)=(3,1,s)$, then $b=1$ and $a+b=3$, so $a=2$. The third coordinate equals a, hence $s=2$ is necessary and the coefficients $(2,1)$ show it is sufficient.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "span-and-linear-independence-03",
+          "kind": "choice",
+          "prompt": "Which statement is the definition of dependence for an ordered finite list of vectors?",
+          "answer": "At least one linear combination giving zero has a coefficient list that is not all zero.",
+          "concept": "nontrivial zero-relation witness",
+          "hints": [
+            "Every list has the trivial zero relation.",
+            "Dependence requires an additional relation with at least one nonzero coefficient."
+          ],
+          "solution": "A nontrivial zero relation is precisely what independence excludes. The all-zero relation is present for every list and therefore cannot distinguish dependent from independent lists. Equal lengths need not imply any linear relation.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Every vector in the list is zero.",
+            "At least one linear combination giving zero has a coefficient list that is not all zero.",
+            "The all-zero coefficient list gives the zero vector.",
+            "Two vectors in the list have the same length."
+          ]
+        },
+        {
+          "id": "span-and-linear-independence-04",
+          "kind": "vector",
+          "prompt": "Let $v_1=(2,1)$, $v_2=(1,2)$ and $v_3=(5,4)$. Enter the coefficients $(a,b,1)$ of the relation $av_1+bv_2+v_3=0$.",
+          "answer": [
+            -2,
+            -1,
+            1
+          ],
+          "concept": "a normalized dependence certificate",
+          "hints": [
+            "Set up one scalar equation from each coordinate.",
+            "Solve for a and b with the last coefficient fixed at one."
+          ],
+          "solution": "The equations are $2a+b=-5$ and $a+2b=-4$. They give $a=-2$, $b=-1$. Thus $(-2,-1,1)$ is a nonzero coefficient list with zero vector combination.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "span-and-linear-independence-05",
+          "kind": "choice",
+          "prompt": "In a finite ordered list, replace $v_1$ by $v_1+2v_2$, leaving the other vectors unchanged. Which assertion always holds?",
+          "answer": "Both the span and whether the full list is independent are preserved.",
+          "concept": "invertible changes of a generating list",
+          "hints": [
+            "The replacement can be reversed using the unchanged second vector.",
+            "An invertible coefficient change cannot create or remove nontrivial relations."
+          ],
+          "solution": "The inverse replacement subtracts $2v_2$, so each old generator is in the new span and each new generator is in the old span. The same invertible transformation of coefficients takes zero relations in either list to zero relations in the other. Independence is therefore preserved as well.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The new list is always independent.",
+            "Both the span and whether the full list is independent are preserved.",
+            "The span always gains a new dimension.",
+            "The new first vector must equal the old first vector."
+          ]
+        },
+        {
+          "id": "span-and-linear-independence-06",
+          "kind": "vector",
+          "prompt": "In $P_2$, write $2-t+3t^2=a(1+t)+b(t+t^2)+c(1+t^2)$. Enter $(a,b,c)$ in that order.",
+          "answer": [
+            -1,
+            0,
+            3
+          ],
+          "concept": "independent polynomial coefficient representation",
+          "hints": [
+            "Equate coefficients of 1, t and t².",
+            "Solve a+c=2, a+b=-1 and b+c=3."
+          ],
+          "solution": "Coefficient comparison gives the displayed three equations. Their solution is $a=-1$, $b=0$, $c=3$, and substitution gives $-(1+t)+3(1+t^2)=2-t+3t^2$. The coefficient matrix is nonsingular, so this representation is unique.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "span-and-linear-independence-07",
+          "kind": "number",
+          "prompt": "For which real $s$ is the list $(1,s,0)$, $(0,1,s)$, $(s,0,1)$ linearly dependent in $\\mathbb R^3$?",
+          "answer": -1,
+          "concept": "exceptional parameter in a cyclic list",
+          "hints": [
+            "Expand the determinant of the matrix with these vectors as columns.",
+            "The real equation 1+s³=0 has only one real solution."
+          ],
+          "solution": "The column determinant is $1+s^3=(s+1)(s^2-s+1)$. Since $s^2-s+1=(s-1/2)^2+3/4>0$ for real s, dependence occurs exactly at $s=-1$. This argument covers all real parameters, rather than testing a finite sample.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "span-and-linear-independence-08",
+          "kind": "proof",
+          "prompt": "For a finite list $S=(v_1,\\ldots,v_k)$, prove that its span is contained in every subspace $U$ that contains all the $v_j$. Arrange all steps.",
+          "answer": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "concept": "minimality of a generated subspace",
+          "hints": [
+            "Start with an arbitrary vector generated by the list.",
+            "A subspace containing all generators must contain their finite combinations."
+          ],
+          "solution": "The defining representation of a span element uses only the listed generators and scalars. Membership of every generator in U and finite closure then place the entire combination in U. Since the element was arbitrary, the claimed containment follows.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Every generator $v_j$ lies in $U$ by the hypothesis on the containing subspace.",
+            "Thus the arbitrary vector x lies in U, proving $\\operatorname{span}S\\subseteq U$.",
+            "Take an arbitrary $x\\in\\operatorname{span}S$, so $x=\\sum_{j=1}^k a_jv_j$ for scalars $a_j$.",
+            "Repeated closure under scalar multiplication and addition puts $\\sum_{j=1}^k a_jv_j$ in $U$."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "An arbitrary span element is described by its defining finite coefficient representation.",
+            "1": "The containing subspace assumption supplies membership of each generator before closure is used.",
+            "4": "Subspace closure is stable under any finite number of scalar multiplications and additions.",
+            "2": "Showing that every arbitrary element of the span belongs to U proves the required set containment."
+          }
+        },
+        {
+          "id": "span-and-linear-independence-09",
+          "kind": "number",
+          "prompt": "What is the largest number of independent vectors that can be selected from $(1,0,0)$, $(0,1,0)$, $(1,1,0)$, $(1,0,1)$ in $\\mathbb R^3$?",
+          "answer": 3,
+          "concept": "selecting an independent sublist",
+          "hints": [
+            "The third vector is a combination of the first two.",
+            "The first, second and fourth vectors have independent coordinate directions."
+          ],
+          "solution": "The first, second and fourth vectors are independent: the third coordinate forces the fourth coefficient to zero, and the first two coordinates then force the others to zero. Four vectors cannot be independent in $\\mathbb R^3$, and the third listed vector is already the sum of the first two. The maximum is three.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "span-and-linear-independence-10",
+          "kind": "choice",
+          "prompt": "Consider the real-valued functions $1,t,|t|$. Which statement about their independence is correct?",
+          "answer": "They are independent on $\\mathbb R$, but dependent on $[0,\\infty)$.",
+          "concept": "the function domain changes zero relations",
+          "hints": [
+            "On nonnegative arguments, t and |t| agree.",
+            "For a relation on all reals, use both positive and negative arguments, together with zero."
+          ],
+          "solution": "On the half-line the last two functions coincide, giving a nontrivial relation. On all reals, $a+bt+c|t|=0$ first gives $a=0$ at zero; positive arguments give $b+c=0$, and negative arguments give $b-c=0$. Thus b=c=0 and the full-line list is independent.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "They are dependent on $\\mathbb R$, but independent on $[0,\\infty)$.",
+            "They are independent on both domains.",
+            "They are dependent on both domains because t and |t| always agree.",
+            "They are independent on $\\mathbb R$, but dependent on $[0,\\infty)$."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "bases-and-dimension",
+      "title": "Bases and dimension",
+      "summary": "Choose independent spanning lists, track ordered coordinates, and use dimension only under its stated scalar-field and finiteness assumptions.",
+      "objectives": [
+        "Construct a basis from a specified generating list and give uniquely determined coordinates.",
+        "Count independent parameters in polynomial and matrix spaces.",
+        "Use finite-dimensional spanning/independence criteria without confusing dimension with an actual subspace."
+      ],
+      "sections": [
+        {
+          "heading": "A basis does two jobs",
+          "body": "A basis is a linearly independent list whose span is the entire space. Spanning guarantees a representation exists, and independence guarantees its coefficient list is unique. To reduce a finite spanning list, remove a vector lying in the span of earlier retained vectors; repeat until the retained list is independent. To extend an independent list in a finite-dimensional space, append a vector outside its span until the whole space is generated. The selected basis depends on choices, but every basis of a given finite-dimensional space has the same length."
+        },
+        {
+          "heading": "Coordinates belong to an ordered basis",
+          "body": "If $B=(b_1,\\ldots,b_n)$ is an ordered basis and $v=\\sum_j c_jb_j$, then $[v]_B=(c_1,\\ldots,c_n)$. These coefficients are not generally the ordinary ambient coordinates of v. Reordering B changes the coordinate list, and a different basis changes its meaning. An exercise asking for any basis can have many correct answers; a fixed coordinate answer must specify the basis order, a normalization, or a deterministic construction such as original pivot columns."
+        },
+        {
+          "heading": "Dimension measures independent freedom",
+          "body": "For finite-dimensional V, its dimension is the common number n of vectors in any basis. An independent list has at most n entries; a spanning list has at least n. Consequently a list of exactly n vectors is a basis if either independence or spanning has been proved. Counting free coefficients often gives a concrete basis: $P_d$ has basis $1,t,\\ldots,t^d$ and dimension $d+1$. Symmetric matrices have freely chosen diagonal and upper-triangular entries, with lower entries determined by symmetry. A dimension alone does not identify which line, plane or subspace is meant."
+        },
+        {
+          "heading": "The field and finite-dimensional hypothesis matter",
+          "body": "The zero space has the empty basis and dimension zero. The space of all real polynomials is not spanned by a finite list: a finite list has a maximum degree, while polynomials of larger degree still belong. The same set can also have different dimensions over different fields. For example, $\\mathbb C$ has complex basis $(1)$ and real basis $(1,i)$. Arguments using a finite number n of basis entries must say that such a finite basis exists; a cardinality shortcut should not be applied to infinite lists as if they were finite integers."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the coordinates of $(7,1)$ in the ordered basis $B=((1,1),(2,-1))$ of $\\mathbb R^2$.",
+          "steps": [
+            "Write $a(1,1)+b(2,-1)=(7,1)$, so $a+2b=7$ and $a-b=1$.",
+            "Subtracting the second equation from the first gives $3b=6$, hence $b=2$.",
+            "Then $a=3$; the two basis vectors are independent because their column determinant is $-3\\ne0$.",
+            "Substitute to check $3(1,1)+2(2,-1)=(7,1)$. The coefficient order follows the stated order of B."
+          ],
+          "result": "$[(7,1)]_B=(3,2)$, which differs from the vector's ordinary coordinates."
+        },
+        {
+          "prompt": "Give a basis and dimension for the real space of symmetric $2$-by-$2$ matrices.",
+          "steps": [
+            "Every such matrix has the form $\\begin{pmatrix}a&b\\\\b&c\\end{pmatrix}$ with three freely chosen real scalars.",
+            "Separate the parameters to write it as $a\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}+b\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}+c\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$.",
+            "These three matrices span the space because the displayed decomposition works for every symmetric matrix.",
+            "A zero combination forces a=b=c=0 by inspecting the independent entries, so the matrices are independent."
+          ],
+          "result": "The three displayed matrices form a basis, and the dimension is three. The pair of off-diagonal entries carries one parameter, not two."
+        }
+      ],
+      "questions": [
+        {
+          "id": "bases-and-dimension-01",
+          "kind": "vector",
+          "prompt": "Find the coordinates of $(4,5)$ in the ordered basis $B=((1,1),(1,-1))$ of $\\mathbb R^2$. Enter the two basis coefficients in order.",
+          "answer": [
+            4.5,
+            -0.5
+          ],
+          "concept": "coordinates relative to a specified ordered basis",
+          "hints": [
+            "Solve a+b=4 and a-b=5.",
+            "Coordinates here are the coefficients of the two basis vectors, not the original entries."
+          ],
+          "solution": "Adding the equations gives $2a=9$, hence $a=9/2$. Subtracting them gives $2b=-1$, so $b=-1/2$. These coefficients reconstruct $(4,5)$ uniquely in the stated basis order.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "bases-and-dimension-02",
+          "kind": "vector",
+          "prompt": "Scan the ordered list $v_1=(1,1,0)$, $v_2=(2,2,0)$, $v_3=(0,1,1)$, $v_4=(1,0,1)$, retaining a vector exactly when it is outside the span of previously retained vectors. Enter the one-based retained indices in order.",
+          "answer": [
+            1,
+            3,
+            4
+          ],
+          "concept": "deterministic greedy basis extraction",
+          "hints": [
+            "The second vector is twice the first.",
+            "After retaining v₁ and v₃, check whether v₄ is in their span."
+          ],
+          "solution": "Retain $v_1$ and discard $v_2=2v_1$. Retain $v_3$, since it is not a multiple of $v_1$. If $av_1+bv_3=v_4$, the first and third coordinates give a=b=1, but the second would be 2 rather than 0. Thus $v_4$ is also retained, giving indices $(1,3,4)$.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "bases-and-dimension-03",
+          "kind": "choice",
+          "prompt": "Which statement correctly describes a basis for the zero vector space?",
+          "answer": "The empty list is a basis, and its dimension is zero.",
+          "concept": "empty basis versus a dependent zero entry",
+          "hints": [
+            "The empty linear combination is zero.",
+            "A list containing zero has a nontrivial zero relation."
+          ],
+          "solution": "The empty list spans exactly the zero vector through its empty sum and has no nontrivial dependence relation. A list containing a zero entry is dependent, so it is not a basis even though it spans the zero space.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "The empty list is a basis, and its dimension is zero.",
+            "The list containing the zero vector is an independent basis.",
+            "The zero space has no basis.",
+            "Every nonempty list is a basis for the zero space."
+          ]
+        },
+        {
+          "id": "bases-and-dimension-04",
+          "kind": "number",
+          "prompt": "What is the dimension over $\\mathbb R$ of $U=\\{p\\in P_5:p(0)=0\\text{ and }p'(0)=0\\}$? Here $P_5$ contains polynomials of degree at most five.",
+          "answer": 4,
+          "concept": "independent homogeneous coefficient constraints",
+          "hints": [
+            "Write the coefficients of 1,t,t²,t³,t⁴,t⁵.",
+            "The two conditions remove the constant and linear coefficients independently."
+          ],
+          "solution": "If $p=a_0+a_1t+\\cdots+a_5t^5$, the conditions are $a_0=a_1=0$. The remaining coefficients are arbitrary, giving basis $(t^2,t^3,t^4,t^5)$ and dimension four. No restriction on a higher coefficient follows from the two conditions.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "bases-and-dimension-05",
+          "kind": "choice",
+          "prompt": "Let V have finite dimension n over a field, and let L be a list of exactly n vectors in V. Which implication is always valid?",
+          "answer": "If L is independent, then L is a basis of V.",
+          "concept": "finite equal-cardinality basis criterion",
+          "hints": [
+            "An independent list of length n cannot be extended in an n-dimensional space.",
+            "Nonzero and distinct vectors can still satisfy a nontrivial relation."
+          ],
+          "solution": "If the independent n-vector list did not span, a vector outside its span would extend it to an independent list of length n+1, contradicting the dimension bound. The other listed conditions do not supply independence.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "If L contains no zero vector, then L is a basis of V.",
+            "If the vectors in L are distinct, then L is a basis of V.",
+            "If L is independent, then L is a basis of V.",
+            "If one vector in L is in the span of the others, then L is a basis of V."
+          ]
+        },
+        {
+          "id": "bases-and-dimension-06",
+          "kind": "number",
+          "prompt": "What is the dimension over the reals of the space of symmetric 3-by-3 matrices?",
+          "answer": 6,
+          "concept": "counting independent matrix entries",
+          "hints": [
+            "Choose each diagonal entry independently.",
+            "For an off-diagonal pair, symmetry makes one entry determine the other."
+          ],
+          "solution": "There are three freely chosen diagonal entries and three upper-triangular off-diagonal entries. Symmetry determines the matching lower entries, so the six corresponding symmetric elementary matrices give a basis of dimension six.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "bases-and-dimension-07",
+          "kind": "vector",
+          "prompt": "View $\\mathbb C^2$ as a real vector space with ordered real basis $B=((1,0),(i,0),(0,1),(0,i))$. Enter the four real coordinates of $(2-i,3+4i)$ relative to B.",
+          "answer": [
+            2,
+            -1,
+            3,
+            4
+          ],
+          "concept": "coordinates after changing the scalar field",
+          "hints": [
+            "Each complex coordinate contributes its real and imaginary coefficients separately.",
+            "Use the exact order of the four stated real basis vectors."
+          ],
+          "solution": "The vector equals $2(1,0)-(i,0)+3(0,1)+4(0,i)$. Its real coordinate list is therefore $(2,-1,3,4)$. Treating the two complex entries as two real coordinates would lose information.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "bases-and-dimension-08",
+          "kind": "proof",
+          "prompt": "Let $B=(b_1,\\ldots,b_n)$ be an independent spanning list. Prove that every vector has exactly one coordinate list relative to B. Arrange every step.",
+          "answer": [
+            3,
+            2,
+            4,
+            1
+          ],
+          "concept": "basis coordinates require both existence and uniqueness",
+          "hints": [
+            "Use the two hypotheses for their separate roles.",
+            "Subtract any two representations before invoking independence."
+          ],
+          "solution": "Spanning constructs a representation. If two were available, their difference would be a zero combination of the independent basis. Every coefficient difference must therefore be zero. These two arguments give existence and uniqueness separately.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Existence from spanning and uniqueness from independence together give exactly one coordinate list for every vector.",
+            "If $v=\\sum_j a_jb_j=\\sum_j c_jb_j$, subtract the representations to obtain $\\sum_j(a_j-c_j)b_j=0$.",
+            "Spanning gives at least one coefficient list for every $v\\in V$.",
+            "Independence of B gives $a_j-c_j=0$ for every index j, so the two coefficient lists coincide."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "3": "The spanning hypothesis supplies existence, which cannot be inferred from independence alone.",
+            "2": "Subtracting any two possible representations converts the uniqueness question to a zero relation.",
+            "4": "Independence forces each coefficient of that zero relation to vanish, equating corresponding coordinates.",
+            "1": "Exactly one requires both the existence claim and the absence of two distinct coordinate representations."
+          }
+        },
+        {
+          "id": "bases-and-dimension-09",
+          "kind": "number",
+          "prompt": "For which real a do the vectors $(1,0,1)$, $(0,1,1)$ and $(2,3,a)$ fail to form a basis of $\\mathbb R^3$?",
+          "answer": 5,
+          "concept": "exceptional basis parameter",
+          "hints": [
+            "Place the three vectors in columns.",
+            "A three-vector list in R³ is a basis exactly when its column determinant is nonzero."
+          ],
+          "solution": "Subtract twice the first column and three times the second from the third. Its first two entries become zero and its third becomes a-5. The determinant is a-5, so failure occurs exactly at a=5; there the third vector is twice the first plus three times the second.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "bases-and-dimension-10",
+          "kind": "choice",
+          "prompt": "For a nonnegative integer d, which statement correctly distinguishes all real polynomials from polynomials of degree at most d?",
+          "answer": "$P_d$ has finite dimension $d+1$, whereas $\\mathbb R[t]$ has no finite spanning list.",
+          "concept": "finite degree bound is a genuine dimension hypothesis",
+          "hints": [
+            "A finite list of polynomials has a maximum degree.",
+            "The phrase degree at most permits cancellation and includes the zero polynomial."
+          ],
+          "solution": "The monomials $1,t,\\ldots,t^d$ form a basis of $P_d$. Any finite list in $\\mathbb R[t]$ has some maximum degree M, so its combinations cannot produce $t^{M+1}$. Thus no finite list spans all polynomials; cancellation does not violate a degree-at-most bound.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "Both $P_d$ and $\\mathbb R[t]$ have dimension d.",
+            "$\\mathbb R[t]$ is spanned by $(1,t,t^2)$ because every polynomial is a function.",
+            "$P_d$ is not a vector space because polynomial addition can cancel leading coefficients.",
+            "$P_d$ has finite dimension $d+1$, whereas $\\mathbb R[t]$ has no finite spanning list."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "column-row-null-and-left-null-spaces",
+      "title": "Column, row, null, and left-null spaces",
+      "summary": "Locate the four subspaces in their correct ambient spaces, construct reproducible bases, and use left-null vectors as compatibility certificates.",
+      "objectives": [
+        "Give the ambient space and dimension of each fundamental subspace of a real matrix.",
+        "Use original pivot columns, reduced nonzero rows and normalized free-coordinate solutions appropriately.",
+        "Derive a necessary right-hand-side compatibility condition from a left-null vector."
+      ],
+      "sections": [
+        {
+          "heading": "Four definitions, two ambient spaces",
+          "body": "For a real $m$-by-$n$ matrix A, its column space is $\\{Ax:x\\in\\mathbb R^n\\}\\subseteq\\mathbb R^m$, and its row space is the span of its rows in $\\mathbb R^n$. Its nullspace is $N(A)=\\{x\\in\\mathbb R^n:Ax=0\\}$; its left-nullspace is $N(A^T)=\\{y\\in\\mathbb R^m:A^Ty=0\\}$. A vector's length therefore matters before membership is considered. The two zero-solution spaces live on different sides of A unless it is square."
+        },
+        {
+          "heading": "Which bases row reduction actually supplies",
+          "body": "If A has rank r, its original columns whose indices are pivot columns of its reduced row-echelon form give a basis of the original column space. Use the original columns, because row operations can move the column space as an actual subset of $\\mathbb R^m$. The nonzero rows of the reduced form instead give a basis of the original row space: invertible row combinations preserve that span. Setting each free variable to one in turn and the other free variables to zero gives a reproducible nullspace basis. Apply the same method to $A^T$ for the left-nullspace."
+        },
+        {
+          "heading": "Dimensions pair with orthogonality",
+          "body": "The column and row spaces both have dimension r. Counting free variables gives $\\dim N(A)=n-r$ and $\\dim N(A^T)=m-r$. Over the real numbers with the standard dot product, a null vector is orthogonal to every row, and a left-null vector is orthogonal to every column. The dimension counts then show the paired spaces are full orthogonal complements. This orthogonality assertion uses an inner product; for complex matrices the corresponding orthogonal statement uses conjugate transpose, not an unmodified real transpose formula."
+        },
+        {
+          "heading": "Left-null vectors test consistency",
+          "body": "If $Ax=b$ and $A^Ty=0$, then $y^Tb=y^TAx=0$. Thus a single left-null vector with $y^Tb\\ne0$ certifies that no solution exists. In fact b belongs to the column space exactly when it is orthogonal to every left-null vector, by the full-complement statement. Checking only one left-null vector is sufficient for a contradiction if it fails, but is not sufficient for consistency when the left-nullspace has more independent directions. A rank or a dimension alone never identifies the actual column space."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $A=\\begin{pmatrix}1&2&0\\\\0&0&1\\end{pmatrix}$, find the nullspace using the second coordinate as the free variable.",
+          "steps": [
+            "The equations are $x_1+2x_2=0$ and $x_3=0$.",
+            "Set $x_2=s$ to obtain $x=(-2s,s,0)=s(-2,1,0)$.",
+            "The single displayed nonzero vector is independent and spans every null solution.",
+            "Rank is two, and $n-r=3-2=1$ agrees with the dimension of the constructed nullspace."
+          ],
+          "result": "$N(A)=\\operatorname{span}\\{(-2,1,0)\\}$. The two original pivot columns span $\\mathbb R^2$, while the row space is a plane in $\\mathbb R^3$."
+        },
+        {
+          "prompt": "Let $A=\\begin{pmatrix}1&0\\\\1&1\\\\0&1\\end{pmatrix}$. Find the compatibility condition on $b=(b_1,b_2,b_3)$ for $Ax=b$.",
+          "steps": [
+            "Solving $A^Ty=0$ gives $y_1+y_2=0$ and $y_2+y_3=0$, hence $y=s(1,-1,1)$.",
+            "The two columns are independent, so the left-nullspace has dimension $3-2=1$ and this vector spans it.",
+            "Every consistent b must satisfy $y^Tb=b_1-b_2+b_3=0$.",
+            "Conversely, when this condition holds, take $x=(b_1,b_3)$; then $Ax=(b_1,b_1+b_3,b_3)=b$."
+          ],
+          "result": "Consistency is exactly $b_2=b_1+b_3$. The explicit construction verifies sufficiency rather than assuming one necessary condition is enough."
+        }
+      ],
+      "questions": [
+        {
+          "id": "column-row-null-and-left-null-spaces-01",
+          "kind": "vector",
+          "prompt": "For $A=\\begin{pmatrix}1&2&0\\\\0&1&1\\end{pmatrix}$, enter the dimensions in order: column space, row space, nullspace, left-nullspace.",
+          "answer": [
+            2,
+            2,
+            1,
+            0
+          ],
+          "concept": "four dimensions with their correct sides",
+          "hints": [
+            "There are two independent rows and two pivots.",
+            "Null and left-null dimensions subtract rank from the number of columns and rows, respectively."
+          ],
+          "solution": "Rank is two. Both column and row space dimensions equal rank, while nullity is $3-2=1$ and left-nullity is $2-2=0$. The requested ordered list is $(2,2,1,0)$.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-02",
+          "kind": "vector",
+          "prompt": "For $A=\\begin{pmatrix}1&2&3\\\\2&4&6\\end{pmatrix}$, take the original column at the first pivot-column index as the required one-vector column-space basis. Enter that column as a two-entry vector.",
+          "answer": [
+            1,
+            2
+          ],
+          "concept": "original pivot columns for the original column space",
+          "hints": [
+            "The reduced form has its only pivot in column one.",
+            "Return the original column, not the corresponding column of the reduced matrix."
+          ],
+          "solution": "Column one is $(1,2)$, and the other columns are two and three times it. Therefore the specified basis is the one-vector list containing $(1,2)$. The reduced pivot column $(1,0)$ would span a different line.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-03",
+          "kind": "choice",
+          "prompt": "After row reducing a real matrix A, which procedure always constructs a basis of the original column space?",
+          "answer": "Select the original columns of A whose indices are pivot columns in its reduced form.",
+          "concept": "pivot indices survive while column vectors may move",
+          "hints": [
+            "Row operations are invertible combinations of rows.",
+            "The column selection must refer back to the original ambient vectors."
+          ],
+          "solution": "The reduced form identifies which column relations are independent, but row operations may change each column's actual direction. Taking the corresponding original columns recovers an independent spanning list for the original image, rather than for its row-transformed image.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Select the nonzero columns of the reduced form, with no reference to A.",
+            "Use every nonzero row of A as a column-space basis.",
+            "Select the original columns of A whose indices are pivot columns in its reduced form.",
+            "Use all original columns, including dependent columns."
+          ]
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-04",
+          "kind": "vector",
+          "prompt": "For $A=\\begin{pmatrix}1&0&2\\\\0&1&-3\\end{pmatrix}$, find the null vector whose third coordinate is exactly one. Enter all three coordinates.",
+          "answer": [
+            -2,
+            3,
+            1
+          ],
+          "concept": "normalized null direction",
+          "hints": [
+            "Solve Ax=0 with x₃ fixed at one.",
+            "The pivot equations determine the first two coordinates separately."
+          ],
+          "solution": "The equations give $x_1=-2x_3$ and $x_2=3x_3$. With the specified normalization $x_3=1$, the unique requested vector is $(-2,3,1)$, and direct matrix multiplication gives zero.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-05",
+          "kind": "choice",
+          "prompt": "For a real $m$-by-$n$ matrix A, which ambient-space assignment is correct?",
+          "answer": "The row space and $N(A)$ lie in $\\mathbb R^n$; the column space and $N(A^T)$ lie in $\\mathbb R^m$.",
+          "concept": "distinguishing inputs, outputs and transposed inputs",
+          "hints": [
+            "An input x to Ax has n entries.",
+            "A vector y in Aᵀy has m entries."
+          ],
+          "solution": "Each row and each input null vector has n coordinates. Each column and each input to the transposed matrix has m coordinates. Equal rank does not make the ambient dimensions or the actual spaces equal.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "All four spaces lie in $\\mathbb R^n$ regardless of m.",
+            "The row space and $N(A)$ lie in $\\mathbb R^n$; the column space and $N(A^T)$ lie in $\\mathbb R^m$.",
+            "The row space and column space always lie in the same ambient space.",
+            "$N(A)$ lies in $\\mathbb R^m$ because A has m rows."
+          ]
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-06",
+          "kind": "vector",
+          "prompt": "Let $A=\\begin{pmatrix}1&0\\\\0&1\\\\2&-1\\end{pmatrix}$. Find the left-null vector y normalized by $y_3=1$. Enter its three coordinates.",
+          "answer": [
+            -2,
+            1,
+            1
+          ],
+          "concept": "normalized transposed-kernel direction",
+          "hints": [
+            "A left-null vector satisfies Aᵀy=0.",
+            "Use y₃=1 in y₁+2y₃=0 and y₂-y₃=0."
+          ],
+          "solution": "The transposed equations are $y_1+2y_3=0$ and $y_2-y_3=0$. The normalization gives $y=(-2,1,1)$, which annihilates both original columns by dot product.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-07",
+          "kind": "matrix",
+          "prompt": "For $A=\\begin{pmatrix}1&2&-1\\\\2&4&-2\\\\0&1&3\\end{pmatrix}$, return the row-space basis consisting of the nonzero rows of its reduced row-echelon form, in their reduced-row order. Enter a matrix with those rows.",
+          "answer": [
+            [
+              1,
+              0,
+              -7
+            ],
+            [
+              0,
+              1,
+              3
+            ]
+          ],
+          "concept": "a reproducible reduced-row basis",
+          "hints": [
+            "Eliminate the second row, which is twice the first.",
+            "Use the pivot in the second column to clear the 2 in the first row."
+          ],
+          "solution": "After eliminating the repeated row and moving the nonzero row upward, the second pivot row is $(0,1,3)$. Subtracting twice it from $(1,2,-1)$ gives $(1,0,-7)$. The two requested rows are therefore $(1,0,-7)$ and $(0,1,3)$; the zero row is not a basis vector.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-08",
+          "kind": "proof",
+          "prompt": "Prove the left-nullspace inconsistency certificate: if $A^Ty=0$ and $y^Tb\\ne0$, then $Ax=b$ has no solution. Arrange all steps of the contradiction argument.",
+          "answer": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "concept": "a left-null vector witnesses inconsistency",
+          "hints": [
+            "Assume a solution and multiply its equation on the left.",
+            "Use the transposed-kernel condition before reaching the contradiction."
+          ],
+          "solution": "A left-null vector annihilates every column combination Ax. An assumed equality Ax=b would therefore force yᵀb=0. Since the given vector has a nonzero pairing with b, the assumed solution cannot exist.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "The given equation $A^Ty=0$ implies $y^TA=0^T$ after transposition.",
+            "Assume for contradiction that some x satisfies $Ax=b$.",
+            "This contradicts $y^Tb\\ne0$, so no such solution x exists.",
+            "Multiplying the assumed equation by $y^T$ gives $y^Tb=y^TAx=0$."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The contradiction argument temporarily assumes a solution in order to derive a necessary consequence.",
+            "1": "Transposing the left-null condition gives a row vector that annihilates A on the left.",
+            "4": "Associativity of matrix products combines the assumed solution with the annihilating row vector.",
+            "3": "The derived equality conflicts with the stated nonzero pairing, refuting existence of any solution."
+          }
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-09",
+          "kind": "number",
+          "prompt": "Let $A=\\begin{pmatrix}1&0\\\\0&1\\\\2&-1\\end{pmatrix}$ and $b=(3,-1,k)$. For which real k is $Ax=b$ consistent?",
+          "answer": 7,
+          "concept": "a complete left-null compatibility condition",
+          "hints": [
+            "The first two row equations determine the two unknowns.",
+            "The third row then imposes one condition on k."
+          ],
+          "solution": "The first two equations give $x_1=3$ and $x_2=-1$. The third requires $k=2x_1-x_2=7$. Equivalently the left-null vector $(-2,1,1)$ gives $-2(3)+(-1)+k=0$, again k=7; the displayed x verifies sufficiency.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "column-row-null-and-left-null-spaces-10",
+          "kind": "choice",
+          "prompt": "Which statement about invertible row operations on a real matrix is always true?",
+          "answer": "They preserve its row space and nullspace, but can change its column space as an actual subset.",
+          "concept": "invariants of row equivalence",
+          "hints": [
+            "Write the transformed matrix as EA with E invertible.",
+            "Compare EAx=0 with Ax=0, and compare images through the invertible output map E."
+          ],
+          "solution": "The rows before and after are mutually expressible by invertible combinations, so their spans agree. EAx=0 is equivalent to Ax=0 because E is invertible. The image instead becomes E applied to the old column space, which need not be the same subset even though its dimension is unchanged.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "They preserve its row space and nullspace, but can change its column space as an actual subset.",
+            "They preserve every column as the same vector.",
+            "They preserve the original column space and may change its nullspace.",
+            "They preserve rank only when every row operation is a swap."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "rank-nullity-theorem",
+      "title": "Rank–nullity theorem",
+      "summary": "Count lost and retained directions of a linear map, prove the dimension identity, and use its hypotheses in composition and nilpotence problems.",
+      "objectives": [
+        "Compute kernel and image dimensions for finite-dimensional linear maps.",
+        "Prove rank–nullity by extending a kernel basis.",
+        "Use image/kernel inclusions to bound compositions and square-zero maps."
+      ],
+      "sections": [
+        {
+          "heading": "Kernel and image quantify two different freedoms",
+          "body": "For a linear map $T:V\\to W$, the kernel is $\\{v:T(v)=0\\}$ and the image is $\\{T(v):v\\in V\\}$. When V is finite-dimensional, the rank–nullity identity is $\\dim V=\\dim\\ker T+\\dim\\operatorname{im}T$. Nullity counts independent input directions that disappear. Rank counts independent output directions actually attained, not the dimension of the entire codomain W. Writing a map with a larger codomain does not by itself increase its image."
+        },
+        {
+          "heading": "Why extending the kernel basis proves the theorem",
+          "body": "Choose a basis $u_1,\\ldots,u_k$ of the kernel and extend it to a basis of V by $w_1,\\ldots,w_{n-k}$. Every output is a combination of the $T(w_j)$ because the kernel-basis terms vanish. If a combination of the $T(w_j)$ vanishes, the corresponding combination of the $w_j$ belongs to the kernel; writing it with the $u_i$ gives a relation in the full basis. Independence forces every coefficient of a $w_j$ to be zero. Thus the $T(w_j)$ form a basis of the image, whose dimension is n-k."
+        },
+        {
+          "heading": "Injectivity, surjectivity and the finite qualification",
+          "body": "A linear map is injective exactly when its kernel is zero: equal images have a difference in the kernel. A map is surjective exactly when its image equals its stated codomain. Consequently an injective map between equal finite dimensions is surjective, and conversely. Rectangular dimensions prevent using either word as a substitute for the other. Finiteness is essential to the equal-dimension shortcut: multiplication by t maps all polynomials injectively into themselves, but never produces the constant polynomial 1, so it is not surjective."
+        },
+        {
+          "heading": "Restriction explains compositions and square-zero maps",
+          "body": "For composable finite-dimensional maps $T:V\\to W$ and $S:W\\to Z$, the rank of ST is the rank of S restricted to $\\operatorname{im}T$. Its kernel is $\\operatorname{im}T\\cap\\ker S$, giving $\\operatorname{rank}(ST)=\\operatorname{rank}T-\\dim(\\operatorname{im}T\\cap\\ker S)$. This yields $\\max(0,\\operatorname{rank}T+\\operatorname{rank}S-\\dim W)\\le\\operatorname{rank}(ST)\\le\\min(\\operatorname{rank}T,\\operatorname{rank}S)$. Likewise $T^2=0$ implies $\\operatorname{im}T\\subseteq\\ker T$, hence $2\\operatorname{rank}T\\le\\dim V$. An attained bound still needs a construction, rather than merely an inequality."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $T:P_3\\to P_2$ be differentiation over the real numbers. Determine its nullity and rank.",
+          "steps": [
+            "The derivative of $a+bt+ct^2+dt^3$ is $b+2ct+3dt^2$.",
+            "The derivative is zero exactly for the constant polynomials, whose basis is (1), so the kernel has dimension one.",
+            "The domain has dimension four, and rank–nullity gives rank $4-1=3$.",
+            "Every $r+st+ut^2$ is attained as the derivative of $rt+(s/2)t^2+(u/3)t^3$, confirming the full image $P_2$."
+          ],
+          "result": "Nullity is one and rank is three. The arbitrary integration constant is the one lost input direction."
+        },
+        {
+          "prompt": "Let $T:\\mathbb R^6\\to\\mathbb R^6$ satisfy $T^2=0$. What is the largest possible rank?",
+          "steps": [
+            "If $w=T(v)$ is in the image, then $T(w)=T^2(v)=0$, so the image is contained in the kernel.",
+            "Writing rank r, rank–nullity makes kernel dimension $6-r$. Inclusion gives $r\\le6-r$, hence $r\\le3$.",
+            "Define $T(e_2)=e_1$, $T(e_4)=e_3$, $T(e_6)=e_5$ and send the odd-indexed basis vectors to zero.",
+            "The constructed map has three independent image vectors and its square is zero, so the bound is attained."
+          ],
+          "result": "The maximum rank is three. The inequality and an explicit attaining map are both necessary parts of the argument."
+        }
+      ],
+      "questions": [
+        {
+          "id": "rank-nullity-theorem-01",
+          "kind": "number",
+          "prompt": "A real linear map $T:\\mathbb R^7\\to\\mathbb R^4$ has rank three. What is its nullity?",
+          "answer": 4,
+          "concept": "subtract image dimension from domain dimension",
+          "hints": [
+            "Use the domain dimension in rank–nullity.",
+            "The codomain dimension gives a rank bound, not the subtraction base for nullity."
+          ],
+          "solution": "Rank–nullity uses the seven-dimensional domain: $7=\\operatorname{nullity}T+3$. Thus the nullity is four; subtracting from four would confuse the codomain with the domain.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "rank-nullity-theorem-02",
+          "kind": "vector",
+          "prompt": "For differentiation $D:P_5\\to P_4$ over $\\mathbb R$, enter the dimensions in order $(\\dim\\ker D,\\dim\\operatorname{im}D)$.",
+          "answer": [
+            1,
+            5
+          ],
+          "concept": "a derivative map loses exactly constants",
+          "hints": [
+            "A polynomial has zero derivative exactly when it is constant.",
+            "There are six coefficients in P₅ and five in P₄."
+          ],
+          "solution": "In the coefficient bases, differentiation sends $1$ to zero and sends $t,t^2,\\ldots,t^5$ to nonzero multiples of $1,t,\\ldots,t^4$. Thus constants form a one-dimensional kernel and the image is all of the five-dimensional codomain, giving $(1,5)$.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "rank-nullity-theorem-03",
+          "kind": "choice",
+          "prompt": "For a linear map T, which condition is equivalent to injectivity?",
+          "answer": "Its kernel consists only of the zero vector.",
+          "concept": "injectivity is a zero-kernel condition",
+          "hints": [
+            "If two inputs have the same image, their difference maps to zero.",
+            "The converse follows by comparing any kernel vector to zero."
+          ],
+          "solution": "If the kernel is zero, T(u)=T(v) implies T(u-v)=0 and hence u=v. Conversely injectivity forces a kernel vector to equal zero because it has the same image as zero. None of the other conditions rules out a nonzero kernel.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "Its codomain has the same dimension as its domain, without another hypothesis.",
+            "Its image contains a nonzero vector.",
+            "Its kernel consists only of the zero vector.",
+            "Its matrix has at least one pivot."
+          ]
+        },
+        {
+          "id": "rank-nullity-theorem-04",
+          "kind": "number",
+          "prompt": "Let $T:P_3\\to\\mathbb R^2$ be $T(p)=(p(0),p(1))$. What is the dimension of its kernel over $\\mathbb R$?",
+          "answer": 2,
+          "concept": "independent evaluation constraints and rank",
+          "hints": [
+            "Write T in the coefficient basis (1,t,t²,t³).",
+            "Constants and the polynomial t show that the two output directions can be attained independently."
+          ],
+          "solution": "The coefficient matrix is $\\begin{pmatrix}1&0&0&0\\\\1&1&1&1\\end{pmatrix}$ and has rank two. Since $\\dim P_3=4$, nullity is $4-2=2$. Equivalently every kernel polynomial is divisible by $t(t-1)$, with a multiplier of degree at most one.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "rank-nullity-theorem-05",
+          "kind": "choice",
+          "prompt": "Let $T:V\\to\\{0\\}$ be linear with finite $\\dim V=n$. Which rank/nullity pair is correct?",
+          "answer": "Rank zero and nullity n.",
+          "concept": "the zero codomain does not erase the kernel",
+          "hints": [
+            "Every input has the same zero output.",
+            "The image is the zero space, while every input lies in the kernel."
+          ],
+          "solution": "The image is the zero space and has dimension zero. The kernel is all of V because every vector maps to zero, so its dimension is n. This also handles the case n=0 without an exceptional convention.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Rank n and nullity zero.",
+            "Rank zero and nullity n.",
+            "Rank one and nullity n-1, even when n is zero.",
+            "Both rank and nullity zero for every V."
+          ]
+        },
+        {
+          "id": "rank-nullity-theorem-06",
+          "kind": "number",
+          "prompt": "For $T_s:\\mathbb R^3\\to\\mathbb R^2$ with matrix $\\begin{pmatrix}1&s&0\\\\0&s-2&s-2\\end{pmatrix}$, what is the nullity when $s=2$?",
+          "answer": 2,
+          "concept": "recompute rank at a singular parameter",
+          "hints": [
+            "Substitute s=2 before applying rank–nullity.",
+            "The second row becomes zero, but the first row remains nonzero."
+          ],
+          "solution": "At s=2 the matrix is $\\begin{pmatrix}1&2&0\\\\0&0&0\\end{pmatrix}$, which has rank one. The domain has dimension three, giving nullity $3-1=2$. Using the generic two-pivot rank would miss this exceptional case.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "rank-nullity-theorem-07",
+          "kind": "vector",
+          "prompt": "Among real linear maps $T:\\mathbb R^6\\to\\mathbb R^5$ of rank four and $S:\\mathbb R^5\\to\\mathbb R^3$ of rank two, enter the minimum and maximum possible ranks of $ST$, in that order.",
+          "answer": [
+            1,
+            2
+          ],
+          "concept": "sharp composition rank bounds",
+          "hints": [
+            "The kernel of S has dimension three inside the five-dimensional intermediate space.",
+            "Intersect that kernel with the four-dimensional image of T, or apply the composition rank bounds."
+          ],
+          "solution": "The lower bound is $4+2-5=1$ and the upper bound is two. Both are attained: let T map onto the first four coordinate directions in $\\mathbb R^5$. Let S retain coordinates $(1,5)$ to obtain composition rank one, or coordinates $(1,2)$ to obtain rank two, with a zero third output coordinate. Each S has rank two.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "rank-nullity-theorem-08",
+          "kind": "proof",
+          "prompt": "Prove rank–nullity for a linear map $T:V\\to W$ with finite $\\dim V=n$. Arrange all six steps, allowing independent branches where the prerequisites permit.",
+          "answer": [
+            5,
+            2,
+            4,
+            6,
+            1,
+            3
+          ],
+          "concept": "kernel basis extension proves the dimension identity",
+          "hints": [
+            "Choose the kernel basis before the full domain basis.",
+            "The spanning argument and the independence argument for the remaining images are separate branches."
+          ],
+          "solution": "Extending the kernel basis splits a domain basis into k vanishing directions and n-k additional directions. Their images span the image, and any zero relation among them would contradict independence of the full domain basis. They therefore form an image basis of size n-k.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Subtracting yields a relation in the extended basis, so all $a_j$ are zero; thus the $T(w_j)$ are independent.",
+            "Extend it to a basis $u_1,\\ldots,u_k,w_1,\\ldots,w_{n-k}$ of V.",
+            "The image therefore has basis $(T(w_1),\\ldots,T(w_{n-k}))$ and dimension n-k, giving $\\dim V=\\dim\\ker T+\\dim\\operatorname{im}T$.",
+            "Applying T to any vector's expansion kills the $u_i$ terms, so the vectors $T(w_j)$ span $\\operatorname{im}T$.",
+            "Choose a basis $u_1,\\ldots,u_k$ of $\\ker T$.",
+            "If $\\sum_j a_jT(w_j)=0$, then $\\sum_j a_jw_j$ is in $\\ker T$ and equals some $\\sum_i b_iu_i$."
+          ],
+          "proof_dependencies": [
+            [
+              5,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "5": "A kernel is a subspace of a finite-dimensional space and therefore has a finite basis.",
+            "2": "The basis-extension result supplies a full domain basis while retaining every kernel basis vector.",
+            "4": "Linearity and the vanishing of all kernel-basis images show that the remaining images generate every output.",
+            "6": "A zero relation among images means the corresponding domain combination is in the kernel, where the chosen kernel basis represents it.",
+            "1": "Independence of the entire domain basis forces the coefficients of its added vectors to vanish.",
+            "3": "The two proved basis properties determine the image dimension, and counting the domain basis gives the identity."
+          }
+        },
+        {
+          "id": "rank-nullity-theorem-09",
+          "kind": "number",
+          "prompt": "What is the largest possible rank of a real linear map $T:\\mathbb R^7\\to\\mathbb R^7$ satisfying $T^2=0$?",
+          "answer": 3,
+          "concept": "an attained nilpotence dimension bound",
+          "hints": [
+            "The image is contained in the kernel because applying T again gives zero.",
+            "Combine the inclusion with rank–nullity, and construct independent two-step basis chains to attain the integer bound."
+          ],
+          "solution": "Write rank r. Since $\\operatorname{im}T\\subseteq\\ker T$, rank–nullity gives $r\\le7-r$, so $r\\le3$. Set $T(e_2)=e_1$, $T(e_4)=e_3$, $T(e_6)=e_5$, and send all other basis vectors to zero. Its square is zero and its image has dimension three, proving the maximum is attained.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "rank-nullity-theorem-10",
+          "kind": "choice",
+          "prompt": "Which example shows why injective implies surjective for an endomorphism needs the finite-dimensional hypothesis?",
+          "answer": "On $\\mathbb R[t]$, the map $p(t)\\mapsto t p(t)$ is injective but never attains the constant polynomial 1.",
+          "concept": "finite dimension cannot be silently dropped",
+          "hints": [
+            "The counterexample must be an endomorphism of a genuinely infinite-dimensional space.",
+            "Multiplication raises degree and forces the output constant coefficient to vanish."
+          ],
+          "solution": "Multiplication by t is a linear map from all polynomials to themselves. If tp=tq, polynomial coefficients give p=q, so it is injective; every output has zero constant coefficient, so 1 is not attained. It is not an endomorphism of $P_2$, because it can produce degree three.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "On $\\mathbb R[t]$, the map $p(t)\\mapsto t p(t)$ is injective but never attains the constant polynomial 1.",
+            "On $\\mathbb R^2$, the identity map is injective and surjective.",
+            "On $\\mathbb R^2$, the zero map is not injective.",
+            "On $P_2$, multiplication by t is an endomorphism of $P_2$."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "direct-sums-and-quotient-spaces",
+      "title": "Direct sums and quotient spaces",
+      "summary": "Control overlap in sums, recognize unique decompositions, and treat quotient elements as cosets with well-defined operations.",
+      "objectives": [
+        "Use the sum/intersection dimension formula and prove when decompositions are unique.",
+        "Determine coset equality and choose a representative only under an explicit convention.",
+        "Construct quotient bases by extending a subspace basis."
+      ],
+      "sections": [
+        {
+          "heading": "An internal direct sum is a uniqueness claim",
+          "body": "For subspaces U and W of the same vector space, $U+W=\\{u+w:u\\in U,w\\in W\\}$. It is an internal direct sum, written $U\\oplus W$, when each vector in the sum has exactly one such pair. This is equivalent to $U\\cap W=\\{0\\}$: the difference of two decompositions lies in both subspaces, while a nonzero common vector can be transferred from one summand to the other. If claiming $V=U\\oplus W$, prove both that the sum is all of V and that its overlap is zero. An external direct sum instead consists of ordered pairs with componentwise operations."
+        },
+        {
+          "heading": "The dimension formula subtracts the overlap once",
+          "body": "For finite-dimensional subspaces, $\\dim(U+W)=\\dim U+\\dim W-\\dim(U\\cap W)$. To see the count, choose a basis of the intersection, extend it separately to bases of U and W, and include the common part only once in the combined list. This list spans the sum. A relation among it forces the combination of U-only basis vectors to belong to the intersection; the U basis then forces their coefficients to vanish, and the W basis handles the rest. For more than two subspaces, pairwise zero intersections alone do not guarantee unique simultaneous decompositions."
+        },
+        {
+          "heading": "Quotients identify vectors differing inside a subspace",
+          "body": "If U is a subspace of V, a coset is $v+U=\\{v+u:u\\in U\\}$. Equality $v+U=w+U$ holds exactly when $v-w\\in U$. The quotient $V/U$ is the set of these cosets, not a chosen subset of representative vectors. Define $(v+U)+(w+U)=(v+w)+U$ and $a(v+U)=av+U$. Replacing representatives changes the results only by an element of U, so the operations are well defined. The quotient zero is the coset U itself. Choosing a representative is an extra convention and is not generally canonical."
+        },
+        {
+          "heading": "A quotient basis keeps only the surviving directions",
+          "body": "If $u_1,\\ldots,u_k$ is a basis of U and is extended by $w_1,\\ldots,w_{n-k}$ to a basis of finite-dimensional V, then $w_1+U,\\ldots,w_{n-k}+U$ form a basis of $V/U$. They span because every U-component disappears, and a zero coset relation would be a relation in the original extended basis. Hence $\\dim(V/U)=n-k$. For a linear map T, the rule $v+\\ker T\\mapsto T(v)$ similarly gives a well-defined bijective linear map from $V/\\ker T$ onto the image: equal images are exactly equal kernel cosets."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "In $\\mathbb R^3$, let $U=\\operatorname{span}\\{(1,0,0),(0,1,0)\\}$ and $W=\\operatorname{span}\\{(1,-1,1)\\}$. Decompose $(4,2,3)$ as u+w with u in U and w in W.",
+          "steps": [
+            "Any w in W has the form $s(1,-1,1)$. Because u has third coordinate zero, the target's third coordinate forces s=3.",
+            "Thus $w=(3,-3,3)$, and subtraction gives $u=(4,2,3)-(3,-3,3)=(1,5,0)$.",
+            "A vector in both U and W must have third coordinate zero, forcing s=0; the intersection is therefore zero.",
+            "The zero intersection proves uniqueness, while the displayed formula works for every target vector, proving that the sum is all of R³."
+          ],
+          "result": "The unique decomposition is $(1,5,0)+(3,-3,3)$. Two subspace dimensions adding to three would not by itself prove a direct sum without controlling overlap."
+        },
+        {
+          "prompt": "Let $U=\\{p\\in P_2:p(0)=p(1)=0\\}$. Find the unique representative of the coset of $p(t)=2+3t+4t^2$ having degree at most one.",
+          "steps": [
+            "The polynomial $t^2-t=t(t-1)$ lies in U, and U is its one-dimensional span inside $P_2$.",
+            "Subtract $4(t^2-t)$ from p to remove its quadratic term. The remainder is $2+7t$.",
+            "The two polynomials have the same values at zero and one, so their difference is indeed in U.",
+            "If two representatives of degree at most one lay in this coset, their difference would be linear and vanish at two distinct points, hence would be zero."
+          ],
+          "result": "The specified representative is $2+7t$, while the quotient element itself is the full coset $p+U$. The representative is unique only after imposing the degree convention."
+        }
+      ],
+      "questions": [
+        {
+          "id": "direct-sums-and-quotient-spaces-01",
+          "kind": "number",
+          "prompt": "Finite-dimensional subspaces U and W of $\\mathbb R^6$ have dimensions three and four, with $\\dim(U\\cap W)=2$. What is $\\dim(U+W)$?",
+          "answer": 5,
+          "concept": "dimension of a sum counts overlap once",
+          "hints": [
+            "Adding the two dimensions counts intersection directions twice.",
+            "Subtract the stated intersection dimension once."
+          ],
+          "solution": "The sum/intersection identity gives $\\dim(U+W)=3+4-2=5$. This is compatible with the six-dimensional ambient space; the data do not say that the sum is direct or equals the whole ambient space.",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-02",
+          "kind": "number",
+          "prompt": "Suppose $\\dim U=\\dim W=4$ and $\\dim(U+W)=6$ for two subspaces of a finite-dimensional real vector space. What is $\\dim(U\\cap W)$?",
+          "answer": 2,
+          "concept": "recovering the overlap dimension",
+          "hints": [
+            "Rearrange the sum/intersection dimension formula.",
+            "The two four-dimensional counts exceed the sum dimension by the overlap."
+          ],
+          "solution": "Rearranging gives $\\dim(U\\cap W)=\\dim U+\\dim W-\\dim(U+W)=4+4-6=2$. The intersection must therefore be nontrivial, so this particular sum is not direct.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-03",
+          "kind": "choice",
+          "prompt": "For two subspaces U and W, what condition is equivalent to $U+W$ being their internal direct sum?",
+          "answer": "$U\\cap W=\\{0\\}$.",
+          "concept": "directness means absence of transferable overlap",
+          "hints": [
+            "Subtract two decompositions of the same vector.",
+            "A nonzero common vector could be moved from one summand to the other."
+          ],
+          "solution": "If $u+w=u'+w'$, then $u-u'=w'-w\\in U\\cap W$, so zero intersection forces both pairs to agree. Conversely a nonzero z in the intersection gives two different decompositions $z=z+0=0+z$. Neither equal dimensions nor distinct names for the spaces controls this overlap.",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "$\\dim U=\\dim W$.",
+            "Both subspaces contain at least one nonzero vector.",
+            "The subspaces are different sets.",
+            "$U\\cap W=\\{0\\}$."
+          ]
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-04",
+          "kind": "vector",
+          "prompt": "Let $U=\\operatorname{span}\\{e_1,e_2\\}\\subseteq\\mathbb R^3$ and $W=\\operatorname{span}\\{(1,1,1)\\}$. In the unique expression $(2,-1,5)=a e_1+b e_2+c(1,1,1)$, enter $(a,b,c)$.",
+          "answer": [
+            -3,
+            -6,
+            5
+          ],
+          "concept": "coordinates of an internal direct-sum decomposition",
+          "hints": [
+            "The third coordinate fixes c.",
+            "Subtract c from the first two target coordinates."
+          ],
+          "solution": "The third coordinate gives c=5. Then a+5=2 and b+5=-1 give a=-3 and b=-6. The generator of W has a nonzero third coordinate, so W intersects U only at zero and the decomposition is unique.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-05",
+          "kind": "choice",
+          "prompt": "Why does $(x+U)+(y+U)=(x+y)+U$ define addition independently of the representatives when U is a subspace?",
+          "answer": "Changing x and y by elements u and v of U changes x+y by u+v, which still lies in U.",
+          "concept": "well-defined quotient addition uses subspace closure",
+          "hints": [
+            "Write alternative representatives as x+u and y+v.",
+            "Compare their sum with x+y using closure of U."
+          ],
+          "solution": "The two sums differ by u+v. Closure of U means this difference lies in U, so the sums define the same coset. No preferred representative or inner product is needed. Arbitrary subsets need not be closed, so the argument would fail for them.",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Changing x and y by elements u and v of U changes x+y by u+v, which still lies in U.",
+            "Every coset contains only one vector.",
+            "Representatives are required to have the shortest possible Euclidean norm.",
+            "Any subset U makes all representative choices equivalent."
+          ]
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-06",
+          "kind": "number",
+          "prompt": "Let $U=\\operatorname{span}\\{e_1,e_2\\}$ in $\\mathbb R^4$. What is the dimension of the quotient $\\mathbb R^4/U$?",
+          "answer": 2,
+          "concept": "quotient dimension from an explicit subspace",
+          "hints": [
+            "The cosets of e₁ and e₂ are zero.",
+            "The cosets of the remaining standard basis directions are independent and span the quotient."
+          ],
+          "solution": "The quotient retains the independent cosets $e_3+U$ and $e_4+U$. The first two standard directions vanish into the zero coset, giving dimension $4-2=2$.",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-07",
+          "kind": "vector",
+          "prompt": "In $\\mathbb R^3/U$ with $U=\\operatorname{span}\\{(1,1,0)\\}$, choose the representative of $(3,-2,4)+U$ whose first coordinate is zero. Enter that representative as a three-entry vector.",
+          "answer": [
+            0,
+            -5,
+            4
+          ],
+          "concept": "a representative chosen by an explicit convention",
+          "hints": [
+            "Subtract a multiple of (1,1,0) from the given vector.",
+            "Use the first coordinate condition to determine the multiple uniquely."
+          ],
+          "solution": "Every representative has the form $(3,-2,4)+s(1,1,0)$. Setting its first coordinate to zero gives s=-3 and therefore $(0,-5,4)$. The difference from the original vector is in U, and the convention rather than the quotient definition singles out this representative.",
+          "difficulty": "stretch",
+          "exam": false
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-08",
+          "kind": "proof",
+          "prompt": "Let V have finite dimension n and let U have dimension k. Prove that $\\dim(V/U)=n-k$ by extending a basis. Arrange all five steps.",
+          "answer": [
+            4,
+            2,
+            5,
+            1,
+            3
+          ],
+          "concept": "a quotient basis is not a subset of arbitrary representatives",
+          "hints": [
+            "Choose and extend the subspace basis first.",
+            "A zero relation in V/U means that the representative combination lies in U."
+          ],
+          "solution": "The extra basis directions span the quotient after U-components vanish. A zero coset relation would put their combination in U, contradicting independence of the extended basis unless all coefficients vanish. Thus exactly n-k independent quotient directions remain.",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "The resulting zero relation in the extended basis forces every $a_j$ to be zero, proving independence of the cosets.",
+            "Every coset has a representative expanded in that basis; the U terms disappear, so the cosets $w_j+U$ span $V/U$.",
+            "The n-k cosets form a basis of $V/U$, so its dimension is n-k.",
+            "Extend a basis $u_1,\\ldots,u_k$ of U to a basis $u_1,\\ldots,u_k,w_1,\\ldots,w_{n-k}$ of V.",
+            "If $\\sum_j a_j(w_j+U)=U$, then $\\sum_j a_jw_j\\in U$ and can be written as $\\sum_i b_iu_i$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "4": "The finite basis-extension theorem separates the subspace basis from the additional domain directions.",
+            "2": "A coset discards all changes from U, leaving a combination of the newly added basis cosets.",
+            "5": "A zero combination in the quotient means membership in its zero coset U, not equality to a particular representative vector.",
+            "1": "Independence of the entire V basis rules out a nontrivial relation between added directions and subspace directions.",
+            "3": "After spanning and independence are established, counting the retained cosets gives the quotient dimension."
+          }
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-09",
+          "kind": "number",
+          "prompt": "Let $U=\\{p\\in P_4:p(0)=p(1)=0\\}$. What is the dimension over $\\mathbb R$ of the quotient $P_4/U$?",
+          "answer": 2,
+          "concept": "quotient records the two independent evaluation values",
+          "hints": [
+            "The two evaluation conditions define the kernel of p↦(p(0),p(1)).",
+            "Constants and t allow arbitrary pairs of evaluation values, so the evaluation map has rank two."
+          ],
+          "solution": "The evaluation map $P_4\\to\\mathbb R^2$ is surjective: for any pair $(a,b)$, the polynomial $a+(b-a)t$ has those values at zero and one. Its kernel is U. Rank–nullity gives $\\dim U=5-2=3$, so the quotient dimension is $5-3=2$.",
+          "difficulty": "core",
+          "exam": true
+        },
+        {
+          "id": "direct-sums-and-quotient-spaces-10",
+          "kind": "choice",
+          "prompt": "In a quotient space V/U, which statement correctly describes the zero element and equality?",
+          "answer": "The zero element is the coset U, and $x+U=y+U$ exactly when $x-y\\in U$.",
+          "concept": "cosets rather than selected individual vectors",
+          "hints": [
+            "Every vector of U represents the quotient zero.",
+            "Translate one coset equality into the difference of its representatives."
+          ],
+          "solution": "All u in U satisfy u+U=U, so U itself is the additive identity of the quotient. The condition x-y∈U is precisely what makes their translates of U equal. A nonzero subspace U contains many representatives of the same zero coset; the quotient does not remove U and retain the other individual vectors.",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "The zero element is always the singleton $\\{0\\}$, regardless of U.",
+            "Two cosets are equal only when x=y as vectors of V.",
+            "The zero element is the coset U, and $x+U=y+U$ exactly when $x-y\\in U$.",
+            "The quotient consists only of the vectors outside U."
+          ]
+        }
+      ]
+    }
+  ]
+}
