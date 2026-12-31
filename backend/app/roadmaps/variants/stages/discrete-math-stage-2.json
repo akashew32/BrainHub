@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "roadmap_slug": "discrete-math",
+  "forms": [
+    {
+      "id": "set-operations-and-identities-01--alt-01",
+      "family_id": "set-operations-and-identities-01",
+      "kind": "vector",
+      "prompt": "In the order $p,q,r,s,t,u$, the membership vectors are $1_A=[0,1,1,0,1,1]$ and $1_B=[1,1,0,0,1,0]$. Return the membership vector of $(A\\cup B)\\setminus B$ in the same order.",
+      "answer": [0, 0, 1, 0, 0, 1],
+      "hints": [
+        "An element of B is removed even if it also belongs to A.",
+        "After removing B, only coordinates present in A and absent from B can remain."
+      ],
+      "solution": "The union first includes every coordinate marked by either vector. Removing B deletes $p,q,t$. The remaining elements are $r,u$, so the requested vector is $[0,0,1,0,0,1]$. Equivalently, $(A\\cup B)\\setminus B=A\\setminus B$; this is not the symmetric difference because B-only elements are removed too.",
+      "concept": "Set difference as membership",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "set-operations-and-identities-02--alt-01",
+      "family_id": "set-operations-and-identities-02",
+      "kind": "number",
+      "prompt": "For finite sets A and B, a list contains every element of A once followed by every element of B once. The list has $31$ entries; deleting repeated occurrences leaves $19$ distinct elements. How many elements belong to both A and B?",
+      "answer": 12,
+      "hints": [
+        "Each element can occur once or twice in this particular list.",
+        "Every element in both sets contributes exactly one entry beyond its first occurrence."
+      ],
+      "solution": "The distinct entries form $A\\cup B$. Each element of $A\\cap B$ contributes two list entries instead of one, while every other union element contributes exactly one. Hence the excess $31-19=12$ is precisely the intersection size. The question asks for overlap, rather than the union size.",
+      "concept": "Correcting double counting",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "set-operations-and-identities-05--alt-01",
+      "family_id": "set-operations-and-identities-05",
+      "kind": "choice",
+      "prompt": "Let $E=\\{\\varnothing,\\{\\varnothing\\}\\}$. Remove the element $\\varnothing$ from E. Which set is $E\\setminus\\{\\varnothing\\}$?",
+      "answer": "$\\{\\{\\varnothing\\}\\}$",
+      "hints": [
+        "E has two distinct elements, even though both displays use the empty-set symbol.",
+        "The removed set contains the empty set as an element; it does not contain the singleton of the empty set."
+      ],
+      "solution": "The removed element is $\\varnothing$. The other element of E is the set $\\{\\varnothing\\}$, and it remains. A set whose sole element is $\\{\\varnothing\\}$ is written $\\{\\{\\varnothing\\}\\}$. Removing an element does not recursively remove elements inside the other elements.",
+      "concept": "An empty element is still an element",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "$\\varnothing$",
+        "$\\{\\varnothing\\}$",
+        "$\\{\\{\\varnothing\\}\\}$",
+        "$\\{\\varnothing,\\{\\varnothing\\}\\}$"
+      ]
+    },
+    {
+      "id": "set-operations-and-identities-06--alt-01",
+      "family_id": "set-operations-and-identities-06",
+      "kind": "matrix",
+      "prompt": "Rows are ordered by $(1_A(x),1_B(x))=(1,1),(0,0),(1,0),(0,1)$. Return the $4\\times2$ matrix whose columns are $1_{(A\\cup B)^c}(x)$ and $1_{(A\\triangle B)^c}(x)$, using one fixed universe.",
+      "answer": [
+        [0, 1],
+        [1, 1],
+        [0, 0],
+        [0, 0]
+      ],
+      "hints": [
+        "The first column is 1 only when neither membership holds.",
+        "The second column is 1 when the two memberships agree, not when exactly one holds."
+      ],
+      "solution": "The union complement selects only the row $(0,0)$. Symmetric difference selects unequal memberships, so its complement selects $(1,1)$ and $(0,0)$. In the stated nonstandard row order the four rows are $[0,1],[1,1],[0,0],[0,0]$. Row order and complementing the exclusive condition are both essential.",
+      "concept": "Truth conditions for set operations",
+      "difficulty": "core",
+      "exam": false
+    },
+    {
+      "id": "cartesian-products-and-power-sets-02--alt-01",
+      "family_id": "cartesian-products-and-power-sets-02",
+      "kind": "vector",
+      "prompt": "Return $[|\\mathcal P(\\varnothing)\\times\\mathcal P(\\{\\varnothing\\})|,|\\mathcal P(\\varnothing\\times\\{\\varnothing\\})|,|\\varnothing\\times\\mathcal P(\\mathcal P(\\varnothing))|]$. The operations are nested exactly as parenthesized.",
+      "answer": [2, 1, 0],
+      "hints": [
+        "The empty set has one subset; its singleton has two subsets.",
+        "An empty product factor makes a product empty, but taking the power set of an empty result produces a singleton."
+      ],
+      "solution": "The first product has factors of sizes $1$ and $2$, so it has size $2$. Inside the second coordinate the product with $\\varnothing$ is empty, whose power set has size $1$. The final product has an empty first factor and therefore size $0$, regardless of the nonempty second factor. The ordered answer is $[2,1,0]$.",
+      "concept": "Empty product versus empty power set",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "cartesian-products-and-power-sets-03--alt-01",
+      "family_id": "cartesian-products-and-power-sets-03",
+      "kind": "choice",
+      "prompt": "An encoder swaps coordinates by $T(x,y)=(y,x)$. Which condition on an input pair is necessary and sufficient for $T(x,y)=(x,y)$ under ordinary ordered-pair equality?",
+      "answer": "$x=y$.",
+      "hints": [
+        "Equality of ordered pairs compares the first coordinates and the second coordinates separately.",
+        "A fixed pair must satisfy y=x in its first coordinate."
+      ],
+      "solution": "Equality $(y,x)=(x,y)$ forces $y=x$ by the first coordinates, and the second coordinates give the same condition. Conversely, when $x=y$, swapping leaves $(x,x)$ unchanged. Thus the fixed inputs are exactly those with $x=y$; equal unordered contents alone do not make arbitrary ordered pairs equal.",
+      "concept": "Coordinate-sensitive equality",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "$x=y$.",
+        "$x\\ne y$.",
+        "No input pair is fixed by swapping.",
+        "Every input pair is fixed by swapping."
+      ]
+    },
+    {
+      "id": "cartesian-products-and-power-sets-04--alt-01",
+      "family_id": "cartesian-products-and-power-sets-04",
+      "kind": "number",
+      "prompt": "Finite sets A and B satisfy $|A|=2$ and $|\\mathcal P(A\\times B)|=4096$. What is $|B|$?",
+      "answer": 6,
+      "hints": [
+        "The exponent in a power-set count is the number of pairs, not the number of elements of B alone.",
+        "Find the integer exponent giving 4096, then divide that pair count by 2."
+      ],
+      "solution": "Every subset of the finite pair set corresponds to a binary decision for each pair. Since $4096=2^{12}$, the pair set has $12$ elements. Its size is $|A||B|=2|B|$, so $|B|=6$. This reverses the usual product-then-power-set calculation.",
+      "concept": "A power set of ordered pairs",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "cartesian-products-and-power-sets-07--alt-01",
+      "family_id": "cartesian-products-and-power-sets-07",
+      "kind": "number",
+      "prompt": "Let $A=\\{a,b,c\\}$ and $B=\\{0,1,2\\}$. Count arbitrary binary relations $R\\subseteq A\\times B$ that contain $(a,0)$, contain no pair with first coordinate b, and do not contain $(c,2)$. R is not required to be a function.",
+      "answer": 16,
+      "hints": [
+        "Separate required present pairs, required absent pairs and pairs whose membership is free.",
+        "The three pairs in the b row are distinct from the other specified pairs."
+      ],
+      "solution": "There are nine possible pairs. One is required present, and the three b-row pairs plus $(c,2)$ are four distinct pairs required absent. The remaining four pairs are independently selectable. Thus there are $2^4=16$ relations. Requiring a function would impose different row conditions, which are absent here.",
+      "concept": "Relations as selectable pair sets",
+      "difficulty": "core",
+      "exam": false
+    },
+    {
+      "id": "injective-surjective-and-bijective-maps-01--alt-01",
+      "family_id": "injective-surjective-and-bijective-maps-01",
+      "kind": "vector",
+      "prompt": "A function f on $A=\\{1,2,3,4,5,6\\}$ has output list $[a,b,a,c,d,c]$. Define $q:\\{a,b,c,d\\}\\to B=\\{u,v,w\\}$ by $q(a)=q(c)=u$ and $q(b)=q(d)=v$. For $h=q\\circ f$, return $[|h(A)|,|B\\setminus h(A)|,\\max_{y\\in B}|h^{-1}(\\{y\\})|]$.",
+      "answer": [2, 1, 4],
+      "hints": [
+        "First write the six outputs after applying q to every f output.",
+        "The codomain still includes w even though q never produces it."
+      ],
+      "solution": "The composite output list is $[u,v,u,u,v,u]$. Its image is $\\{u,v\\}$, leaving the one missing codomain element w. The fibers over u,v,w have sizes $4,2,0$, respectively, so the maximum fiber size is $4$. The requested vector is $[2,1,4]$. Distinct f outputs can merge under q.",
+      "concept": "Image and fiber sizes",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "injective-surjective-and-bijective-maps-02--alt-01",
+      "family_id": "injective-surjective-and-bijective-maps-02",
+      "kind": "choice",
+      "prompt": "Classify $f:\\mathbb Q\\to\\mathbb Q$ defined by $f(x)=3x+1$. The domain and codomain are both the rational numbers.",
+      "answer": "Bijective: every $y\\in\\mathbb Q$ has the unique preimage $(y-1)/3\\in\\mathbb Q$.",
+      "hints": [
+        "Equality of outputs permits cancellation of the nonzero coefficient 3.",
+        "Check whether solving 3x+1=y stays inside the specified domain for every rational y."
+      ],
+      "solution": "If $3x+1=3z+1$, then $x=z$, so f is injective. Given any rational y, the value $(y-1)/3$ is rational and maps to y, proving surjectivity. That preimage is unique. The rational domain removes the integer residue obstruction, so the stated map is bijective.",
+      "concept": "Domain-aware affine map",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "Neither injective nor surjective.",
+        "Injective but not surjective: rational outputs have a residue restriction.",
+        "Surjective but not injective.",
+        "Bijective: every $y\\in\\mathbb Q$ has the unique preimage $(y-1)/3\\in\\mathbb Q$."
+      ]
+    },
+    {
+      "id": "injective-surjective-and-bijective-maps-04--alt-01",
+      "family_id": "injective-surjective-and-bijective-maps-04",
+      "kind": "number",
+      "prompt": "How many injective functions $f:\\{p,q,r,s\\}\\to\\{1,2,3,4,5,6\\}$ extend the fixed assignments $f(p)=2$ and $f(q)=5$?",
+      "answer": 12,
+      "hints": [
+        "The two fixed outputs are already occupied by different domain elements.",
+        "Assign r first, then s, without reusing any occupied output."
+      ],
+      "solution": "Injectivity forbids outputs 2 and 5 for r or s. There are four available outputs for r and then three for s, giving $4\\cdot3=12$ extensions. The remaining domain positions are labeled, so exchanging their distinct outputs produces a different function.",
+      "concept": "Counting collision-free assignments",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "injective-surjective-and-bijective-maps-06--alt-01",
+      "family_id": "injective-surjective-and-bijective-maps-06",
+      "kind": "vector",
+      "prompt": "Let $f:\\{1,2,3,4,5\\}\\to\\{0,1,2\\}$ have output list $[0,1,0,2,1]$, and let $S=\\{1,2\\}$. Return the elements of $f^{-1}(f(S))\\setminus S$ as a vector in increasing order.",
+      "answer": [3, 5],
+      "hints": [
+        "Take the direct image of S before taking its inverse image.",
+        "The preimage includes every domain point sharing an output with some point of S; only then remove S itself."
+      ],
+      "solution": "The image of S is $\\{0,1\\}$. Its inverse image is $\\{1,2,3,5\\}$, because point 4 alone maps to 2. Removing S leaves $\\{3,5\\}$. The inverse-image operation does not undo the image on a noninjective function: whole output fibers are recovered, including points outside S.",
+      "concept": "Inverse images without an inverse function",
+      "difficulty": "core",
+      "exam": false
+    },
+    {
+      "id": "equivalence-relations-and-partitions-01--alt-01",
+      "family_id": "equivalence-relations-and-partitions-01",
+      "kind": "number",
+      "prompt": "An equivalence relation on a ten-element set has exactly three equivalence classes. Two classes have sizes 2 and 3. How many ordered pairs belong to the relation?",
+      "answer": 38,
+      "hints": [
+        "The equivalence classes partition the entire ten-element ground set.",
+        "Within a class every first coordinate can be paired with every second coordinate, including itself."
+      ],
+      "solution": "The third class has size $10-2-3=5$. A class of size s contributes $s^2$ ordered pairs, including its diagonal pairs, and different classes contribute none between them. The total is therefore $2^2+3^2+5^2=38$. Class sizes sum to ten; their squares count relation pairs.",
+      "concept": "Pair count inside equivalence blocks",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "equivalence-relations-and-partitions-03--alt-01",
+      "family_id": "equivalence-relations-and-partitions-03",
+      "kind": "choice",
+      "prompt": "On the three words $\\{aa,ab,bb\\}$, define $xRy$ when x and y differ in at most one coordinate. Which equivalence-relation axiom fails?",
+      "answer": "Transitivity: aa is related to ab and ab to bb, but aa is not related to bb.",
+      "hints": [
+        "Count differing coordinates for each pair of words.",
+        "Compare aa to bb through the intermediate word ab."
+      ],
+      "solution": "Every word differs from itself in zero positions, giving reflexivity; the number of differing positions is unchanged on reversing the pair, giving symmetry. However, aa and ab differ in one position, and ab and bb also differ in one, while aa and bb differ in two. These three words witness failure of transitivity.",
+      "concept": "A similarity relation need not be transitive",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "Reflexivity: a word is not related to itself.",
+        "Transitivity: aa is related to ab and ab to bb, but aa is not related to bb.",
+        "Symmetry: aa is related to ab but ab is not related to aa.",
+        "No axiom fails; this is an equivalence relation."
+      ]
+    },
+    {
+      "id": "equivalence-relations-and-partitions-04--alt-01",
+      "family_id": "equivalence-relations-and-partitions-04",
+      "kind": "vector",
+      "prompt": "On $A=\\{0,1\\}^3$, define $xRy$ when x and y have the same number of coordinates equal to 1. Return $[|[(1,0,1)]|,|A/R|]$.",
+      "answer": [3, 4],
+      "hints": [
+        "List the binary triples with exactly two ones.",
+        "The quotient has one class for each attainable number of ones, rather than one class for each word."
+      ],
+      "solution": "The class of $(1,0,1)$ contains exactly $(1,1,0),(1,0,1),(0,1,1)$, so its size is 3. The number of ones can be 0,1,2 or 3, and all four values occur. Thus there are four classes, giving $[3,4]$. A class is a collection of words; the quotient is the collection of those classes.",
+      "concept": "Class size versus quotient size",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "equivalence-relations-and-partitions-08--alt-01",
+      "family_id": "equivalence-relations-and-partitions-08",
+      "kind": "choice",
+      "prompt": "Let $[x]$ be the congruence class of an integer x modulo 4. Which displayed rule defines a well-defined function from $\\mathbb Z/4\\mathbb Z$ to the ordinary integers?",
+      "answer": "$F([x])=(-1)^x$.",
+      "hints": [
+        "Every replacement x+4k represents the same input class.",
+        "Test invariance of the proposed output under that replacement; the output is an integer, not another congruence class."
+      ],
+      "solution": "Adding a multiple of 4 preserves parity, so $(-1)^{x+4k}=(-1)^x$ for all integers x,k. This proves representative independence of the third rule. The representatives 0 and 4 give different outputs for each other rule: floor values 0 and 1, identity values 0 and 4, and squares 0 and 16. Those rules therefore do not descend to the quotient.",
+      "concept": "Representative-independent quotient rules",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "$F([x])=\\lfloor x/4\\rfloor$.",
+        "$F([x])=x$.",
+        "$F([x])=(-1)^x$.",
+        "$F([x])=x^2$."
+      ]
+    },
+    {
+      "id": "partial-orders-and-hasse-diagrams-01--alt-01",
+      "family_id": "partial-orders-and-hasse-diagrams-01",
+      "kind": "number",
+      "prompt": "Retain only $P=\\{1,4,6,12\\}$ from the positive divisors of 12, ordered by divisibility. Recompute cover relations in this retained poset. How many edges does its Hasse diagram have?",
+      "answer": 4,
+      "hints": [
+        "An intermediate divisor prevents a cover only if it is still present in P.",
+        "Check the relations from 1 to 4 and 6, then those from 4 and 6 to 12."
+      ],
+      "solution": "The covers are $1\\prec4$, $1\\prec6$, $4\\prec12$ and $6\\prec12$. Divisors 2 and 3 are absent and cannot prevent the first two covers in this retained poset. The relation $1\\prec12$ is not a cover because 4 or 6 lies between. Hence there are four Hasse edges.",
+      "concept": "Cover relations in a divisor poset",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "partial-orders-and-hasse-diagrams-03--alt-01",
+      "family_id": "partial-orders-and-hasse-diagrams-03",
+      "kind": "choice",
+      "prompt": "A nonempty finite poset has exactly one minimal element m. Which conclusion must follow? Finiteness and uniqueness are both part of the hypothesis.",
+      "answer": "m is a least element: m is below every element.",
+      "hints": [
+        "For any chosen element x, repeatedly move strictly down whenever possible.",
+        "Finiteness makes the descent stop, and uniqueness identifies the endpoint."
+      ],
+      "solution": "Start below any element x and descend while a smaller element exists. Since the poset is finite, the descent terminates at a minimal element. The only minimal element is m, so transitivity yields $m\\preceq x$. Since x was arbitrary, m is least. A finite chain with multiple elements shows that m need not be greatest and the poset need not be a singleton.",
+      "concept": "Minimal does not imply least",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "m is a least element: m is below every element.",
+        "m need not be comparable with the other elements.",
+        "m must also be a greatest element.",
+        "The poset must consist only of m."
+      ]
+    },
+    {
+      "id": "partial-orders-and-hasse-diagrams-06--alt-01",
+      "family_id": "partial-orders-and-hasse-diagrams-06",
+      "kind": "matrix",
+      "prompt": "Order $a=(0,0),b=(1,0),c=(0,1),d=(1,1)$ by $x\\preceq y$ iff $x_1\\le y_1$ and $x_2\\ge y_2$: the second coordinate uses the reverse order. Return the $4\\times4$ weak-order matrix in row and column order a,b,c,d.",
+      "answer": [
+        [1, 1, 0, 0],
+        [0, 1, 0, 0],
+        [1, 1, 1, 1],
+        [0, 1, 0, 1]
+      ],
+      "hints": [
+        "Check both coordinate inequalities for every row-to-column pair.",
+        "The point c is below all four points under this mixed coordinate convention."
+      ],
+      "solution": "From a the allowed columns are a,b; from b only b is allowed. From c both inequalities hold for every column, so its row is all ones. From d only b,d are allowed. These rows give the displayed matrix. Each diagonal entry is 1 because this is the weak order; reversing the second coordinate changes the extremal points.",
+      "concept": "Product partial order",
+      "difficulty": "core",
+      "exam": false
+    },
+    {
+      "id": "partial-orders-and-hasse-diagrams-08--alt-01",
+      "family_id": "partial-orders-and-hasse-diagrams-08",
+      "kind": "choice",
+      "prompt": "A poset has exactly four elements a,b,u,v and covers $a\\prec u,a\\prec v,b\\prec u,b\\prec v$, with no further strict comparisons. For $S=\\{a,b\\}$, which description of upper bounds in this ambient poset is correct?",
+      "answer": "Both u and v are upper bounds of S, but S has no least upper bound.",
+      "hints": [
+        "An upper bound must be above both a and b.",
+        "A least upper bound would itself have to be below every upper bound, including both u and v."
+      ],
+      "solution": "The upper bounds of S are exactly u and v. They are incomparable, so neither is below the other. Consequently neither can be the least upper bound; there is no additional candidate because the poset has only the four specified elements. Having upper bounds therefore need not guarantee a least upper bound.",
+      "concept": "Least upper bound in the ambient order",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "u is the least upper bound of S.",
+        "Both u and v are upper bounds of S, but S has no least upper bound.",
+        "v is the least upper bound of S.",
+        "S has no upper bounds in this poset."
+      ]
+    },
+    {
+      "id": "closures-and-transitive-reduction-01--alt-01",
+      "family_id": "closures-and-transitive-reduction-01",
+      "kind": "matrix",
+      "prompt": "On ordered vertices $1,2,3$, let $R=\\{(1,2),(2,1),(2,3)\\}$. Return the $3\\times3$ matrix of the positive-length transitive closure $R^+$, using row-to-column reachability. Zero-length paths are excluded.",
+      "answer": [
+        [1, 1, 1],
+        [1, 1, 1],
+        [0, 0, 0]
+      ],
+      "hints": [
+        "The directed 1–2 cycle produces positive-length paths back to its starting vertices.",
+        "Vertex 3 has no outgoing edge, so a diagonal entry there cannot arise from a positive-length path."
+      ],
+      "solution": "Vertices 1 and 2 reach one another, themselves via the two-edge cycle, and vertex 3 via the edge from 2. Vertex 3 reaches no vertex by a positive-length path. The first two matrix rows are therefore $[1,1,1]$ and the last is $[0,0,0]$. Excluding zero-length paths does not forbid self-reachability created by a cycle.",
+      "concept": "Adding a forced two-edge consequence",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "closures-and-transitive-reduction-03--alt-01",
+      "family_id": "closures-and-transitive-reduction-03",
+      "kind": "choice",
+      "prompt": "On $A=\\{1,2,3\\}$ take $R=\\{(1,2),(2,3)\\}$. Compare first taking the symmetric closure and then positive-length transitive closure with performing these operations in reverse order. Which statement is correct? Neither operation explicitly adds zero-length paths.",
+      "answer": "Symmetrizing then closing transitively gives all nine pairs; closing transitively then symmetrizing gives only six off-diagonal pairs.",
+      "hints": [
+        "Symmetrizing first creates two-edge cycles and paths in both directions along the chain.",
+        "Transitive closure of the original one-way chain has no diagonal pairs; a final reversal union does not create any."
+      ],
+      "solution": "Symmetrizing first gives the bidirectional chain. Every vertex then reaches every vertex, itself included via a positive-length cycle, so its transitive closure has nine pairs. Closing the original chain transitively first gives $(1,2),(2,3),(1,3)$. Adding their reverses gives the six off-diagonal pairs without any diagonal. The two closure operations do not commute here.",
+      "concept": "A closure imposes its stated property",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "Both orders of closure give only the six off-diagonal pairs.",
+        "Both orders give all nine ordered pairs.",
+        "Symmetrizing then closing transitively gives six pairs; the reverse order gives nine.",
+        "Symmetrizing then closing transitively gives all nine pairs; closing transitively then symmetrizing gives only six off-diagonal pairs."
+      ]
+    },
+    {
+      "id": "closures-and-transitive-reduction-04--alt-01",
+      "family_id": "closures-and-transitive-reduction-04",
+      "kind": "vector",
+      "prompt": "On $A=\\{1,2,3,4\\}$ let $R=\\{(1,2),(2,1),(2,3)\\}$. Return $[|R^+|,|R^*|]$, where $R^+$ uses positive-length paths and $R^*$ also permits zero-length paths. Vertex 4 is isolated.",
+      "answer": [6, 8],
+      "hints": [
+        "Vertices 1 and 2 already reach themselves via the cycle.",
+        "Only diagonal pairs not already present are added when zero-length paths are permitted."
+      ],
+      "solution": "Each of vertices 1 and 2 reaches 1,2,3, producing six positive-length pairs. Vertices 3 and 4 have no outgoing paths of positive length. Zero-length paths add $(3,3)$ and $(4,4)$ only, since $(1,1)$ and $(2,2)$ were already present. Thus the requested counts are $[6,8]$, not $[6,10]$.",
+      "concept": "Positive and reflexive reachability counts",
+      "difficulty": "foundation",
+      "exam": false
+    },
+    {
+      "id": "closures-and-transitive-reduction-05--alt-01",
+      "family_id": "closures-and-transitive-reduction-05",
+      "kind": "vector",
+      "prompt": "A DAG initially has edges $(1,2),(1,3),(2,4),(3,4)$. Add the edge $(2,3)$, then recompute its transitive reduction. Return $[\\text{edges retained},\\text{edges removed}]$ relative to the five edges after the addition.",
+      "answer": [3, 2],
+      "hints": [
+        "The newly added comparison can make previously necessary edges redundant.",
+        "Check the path 1 to 2 to 3 to 4 and test each remaining shortcut against it."
+      ],
+      "solution": "After the addition the edges $(1,3)$ and $(2,4)$ have alternate paths through the new edge $(2,3)$. Removing them leaves the chain $(1,2),(2,3),(3,4)$, which preserves every reachable pair and has no redundant edge. Thus three edges are retained and two of the five are removed. An edge addition can remove multiple old edges from a reduction.",
+      "concept": "Removing DAG shortcuts",
+      "difficulty": "core",
+      "exam": false
+    }
+  ]
+}

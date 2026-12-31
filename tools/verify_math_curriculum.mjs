@@ -921,11 +921,11 @@ const additionalAudit = await auditReleasedStages({
 });
 lessonCount += additionalAudit.lessons;
 assert(
-  additionalAudit.stageForms.releases === 4 &&
-    additionalAudit.stageForms.forms === 96 &&
-    additionalAudit.stageForms.numeric === 63 &&
-    additionalAudit.stageForms.choices === 33,
-  "Expected exactly the audited probability, linear-algebra, calculus and real-analysis stage-2 forms releases",
+  additionalAudit.stageForms.releases === 5 &&
+    additionalAudit.stageForms.forms === 120 &&
+    additionalAudit.stageForms.numeric === 79 &&
+    additionalAudit.stageForms.choices === 41,
+  "Expected exactly the audited probability, linear-algebra, calculus, real-analysis and discrete-math stage-2 forms releases",
 );
 
 for (const warning of warnings) console.warn("WARNING: " + warning);

@@ -4,10 +4,11 @@ export const REVIEWED_SUBJECTS = Object.freeze([
   "linear-algebra",
   "calculus",
   "real-analysis",
+  "discrete-math",
 ]);
 export const EXPECTED_COUNTS = Object.freeze({
-  releases: 4,
-  forms: 96,
-  numeric: 63,
-  choices: 33,
+  releases: 5,
+  forms: 120,
+  numeric: 79,
+  choices: 41,
 });

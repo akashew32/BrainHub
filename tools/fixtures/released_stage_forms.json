@@ -132,6 +132,39 @@
         "construction-of-the-reals-overview-04",
         "construction-of-the-reals-overview-06"
       ]
+    },
+    {
+      "roadmap_slug": "discrete-math",
+      "stage_index": 1,
+      "form_count": 24,
+      "numeric_count": 16,
+      "choice_count": 8,
+      "families": [
+        "set-operations-and-identities-01",
+        "set-operations-and-identities-02",
+        "set-operations-and-identities-05",
+        "set-operations-and-identities-06",
+        "cartesian-products-and-power-sets-02",
+        "cartesian-products-and-power-sets-03",
+        "cartesian-products-and-power-sets-04",
+        "cartesian-products-and-power-sets-07",
+        "injective-surjective-and-bijective-maps-01",
+        "injective-surjective-and-bijective-maps-02",
+        "injective-surjective-and-bijective-maps-04",
+        "injective-surjective-and-bijective-maps-06",
+        "equivalence-relations-and-partitions-01",
+        "equivalence-relations-and-partitions-03",
+        "equivalence-relations-and-partitions-04",
+        "equivalence-relations-and-partitions-08",
+        "partial-orders-and-hasse-diagrams-01",
+        "partial-orders-and-hasse-diagrams-03",
+        "partial-orders-and-hasse-diagrams-06",
+        "partial-orders-and-hasse-diagrams-08",
+        "closures-and-transitive-reduction-01",
+        "closures-and-transitive-reduction-03",
+        "closures-and-transitive-reduction-04",
+        "closures-and-transitive-reduction-05"
+      ]
     }
   ]
 }
