@@ -1,0 +1,1625 @@
+{
+  "version": 1,
+  "roadmap_slug": "discrete-math",
+  "stage_index": 2,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare: Mathematics for Computer Science, counting rules and inclusion–exclusion",
+      "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf"
+    },
+    {
+      "title": "Stellenbosch University combinatorics notes: double counting",
+      "url": "https://math.sun.ac.za/swagner/Combinatorics.pdf"
+    },
+    {
+      "title": "Carnegie Mellon University hosted notes: Jacob Fox, elementary Ramsey theory lecture",
+      "url": "https://www.math.cmu.edu/~lohp/docs/math/2011-228/benny-ramsey-1.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "sum-product-division-and-bijection-principles",
+      "title": "Sum, product, division, and bijection principles",
+      "summary": "Count representations through disjoint cases, conditional choices, uniform fibers and explicit inverse maps, while detecting invalid symmetry division.",
+      "objectives": [
+        "Specify exactly which objects are counted and partition them into disjoint cases.",
+        "Justify multiplication through successive choice counts, including nonconstant branches.",
+        "Use division only for equally sized fibers and establish a bijection by an explicit inverse."
+      ],
+      "sections": [
+        {
+          "heading": "Write the object definition before its formula",
+          "body": "A finite count concerns a specified set of objects, including its equality rule. The sum rule adds cardinalities of disjoint cases; overlapping descriptions must first be separated or corrected. A tagged union keeps the origin of each case as part of the object, even when two cases carry the same printed data. The product rule counts successive choices when every partial choice has the stated number of extensions. When branch sizes vary, sum their extension counts rather than pretending that one branch size applies everywhere. The empty product counts one empty selection; an impossible branch contributes zero."
+        },
+        {
+          "heading": "Division counts fibers, not wishful symmetry",
+          "body": "Suppose a surjection $f:A\\to B$ between finite sets has exactly m preimages for every target, with $m\\ge1$. Its fibers partition A, giving $|A|=m|B|$. Consequently $|B|=|A|/m$. Merely having a rule that forgets information does not establish equal fiber sizes. For example, binary words identified up to reversal have one-element fibers for palindromes and two-element fibers otherwise. Dividing the total number of words by two would undercount the palindrome classes. Splitting the fibers by their actual sizes repairs that argument."
+        },
+        {
+          "heading": "When a group-size division is legitimate",
+          "body": "Rotating or reflecting a representation defines an equivalence relation only after the allowed transformations are stated. If every object has exactly m distinct transformed representations, their common orbit size permits division by m. For n distinct labels around a cycle, rotations give n distinct representations; repeated labels can have smaller orbits through periodicity. A transformation that leaves an object unchanged is a stabilizer. A group having m elements does not force every orbit to have m objects: a free action, in which only the identity stabilizes any object, supplies that additional condition."
+        },
+        {
+          "heading": "An inverse is a certificate for a bijection",
+          "body": "To count a difficult finite set A by a simpler set B, define a map in each direction and check that both compositions return the original object. This establishes both injectivity and surjectivity, so $|A|=|B|$. Complementing a subset of an n-element set gives an involution between its k-subsets and its $(n-k)$-subsets. Adding a parity-determined final bit similarly identifies arbitrary length-$(n-1)$ binary strings with even-parity strings of length n, for $n\\ge1$. A proposed correspondence that loses order, labels or boundary cases may fail to have an inverse and therefore may not preserve counts."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A record is a pair (a,b) with a in {1,2,3} and b an integer from 0 through a. Count the records.",
+          "steps": [
+            "The first coordinate partitions the records into three disjoint cases.",
+            "The cases have two, three and four possible second coordinates respectively.",
+            "The extension count is not constant across the first choices.",
+            "Add the branch sizes to get 2+3+4=9."
+          ],
+          "result": "There are nine records; multiplying three by the largest branch size would count impossible records."
+        },
+        {
+          "prompt": "Binary words of length three are identified when one is the reversal of the other. Count the resulting classes.",
+          "steps": [
+            "There are eight words in all.",
+            "A palindrome is specified by its first two bits, giving four one-word classes.",
+            "The remaining four words occur in two distinct reversed pairs.",
+            "There are four plus two classes altogether."
+          ],
+          "result": "There are six reversal classes, rather than eight divided by two."
+        }
+      ],
+      "questions": [
+        {
+          "id": "sum-product-division-and-bijection-principles-01",
+          "kind": "number",
+          "prompt": "A specification is either a tagged pair (a,b), with a in {0,1,2} and integer $0\\le b\\le a$, or a tagged symbol L or R. The two kinds remain distinct. How many specifications are there?",
+          "answer": 8,
+          "hints": [
+            "Count the allowable second coordinates for each first coordinate.",
+            "Add the two tagged symbol choices after counting the pairs."
+          ],
+          "solution": "The pair cases contribute $1+2+3=6$ possibilities. The separate symbol kind contributes two more, and the tags keep the cases disjoint. Thus the total is eight.",
+          "concept": "nonconstant branches and disjoint tags",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-02",
+          "kind": "number",
+          "prompt": "A surjection from a 42-element set onto a finite set B has exactly six preimages for every element of B. Find $|B|$.",
+          "answer": 7,
+          "hints": [
+            "Every domain object belongs to one fiber.",
+            "The common fiber size converts the domain count into the target count."
+          ],
+          "solution": "The six-element fibers form a disjoint partition of the 42-element domain. Hence $42=6|B|$ and $|B|=7$.",
+          "concept": "uniform-fiber division",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-03",
+          "kind": "number",
+          "prompt": "How many length-six binary strings have an even number of ones?",
+          "answer": 32,
+          "hints": [
+            "Leave the last bit undecided initially.",
+            "For each prefix there is exactly one parity-correct extension."
+          ],
+          "solution": "Choose the first five bits arbitrarily. Exactly one final bit makes the total number of ones even, so there are $2^5=32$ strings.",
+          "concept": "parity completion bijection",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-04",
+          "kind": "vector",
+          "prompt": "Consider binary words of length four with exactly two ones, identified up to cyclic rotation; reflections are not additionally identified. Enter [number of rotation classes, largest class size].",
+          "answer": [
+            2,
+            4
+          ],
+          "hints": [
+            "List a representative with adjacent ones and one with alternating ones.",
+            "Check whether all four rotations of each representative are distinct."
+          ],
+          "solution": "The rotations of 0011 give four words, while the rotations of 0101 give two words. These account for all six words with two ones. Thus there are two classes and the largest has size four; dividing all six words by four is invalid.",
+          "concept": "nonuniform rotational fibers",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-05",
+          "kind": "choice",
+          "prompt": "A finite group of m transformations acts on a finite representation set A. Which condition justifies counting equivalence classes by $|A|/m$?",
+          "answer": "Every representation has exactly m distinct transforms; equivalently, the action is free.",
+          "choices": [
+            "The group has m elements, even if some transformations fix a representation.",
+            "Every orbit has size at most m, which is enough to divide by m.",
+            "Every representation has exactly m distinct transforms; equivalently, the action is free.",
+            "At least one representation has m distinct transforms, regardless of the other orbits."
+          ],
+          "solution": "Division by m requires every equivalence class to contain exactly m representations. A free action supplies that uniform orbit size. The group order alone provides only an upper bound on orbit sizes, not equality for every object.",
+          "concept": "uniform orbit size versus group order",
+          "hints": [
+            "A divisor counts the actual number of representations per object.",
+            "A nontrivial stabilizer makes an orbit smaller than the group."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-06",
+          "kind": "vector",
+          "prompt": "All length-five binary words are identified up to reversal only. Enter [number of palindromic words, number of reversal classes].",
+          "answer": [
+            8,
+            20
+          ],
+          "hints": [
+            "Treat palindromes separately because reversal fixes them.",
+            "Only the nonpalindromes occur in two-word fibers."
+          ],
+          "solution": "A palindrome is specified by its first three bits, so there are eight. The other $32-8=24$ words form twelve two-word classes. There are $8+12=20$ classes in total.",
+          "concept": "reversal classes split by fixed points",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-07",
+          "kind": "proof",
+          "prompt": "A surjection $f:A\\to B$ between finite sets has exactly m preimages of each target, where $m\\ge1$. Order a proof that $|A|=m|B|$.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "choices": [
+            "The sum rule gives $|A|=\\sum_{b\\in B}|F_b|$.",
+            "For each $b\\in B$, let $F_b=\\{a\\in A:f(a)=b\\}$ be its fiber.",
+            "Each fiber has size m, giving $|A|=\\sum_{b\\in B}m=m|B|$.",
+            "Every element of A lies in exactly one fiber, so the fibers form a disjoint partition of A."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The fiber definition records all representations belonging to one target.",
+            "4": "A function assigns exactly one target to each domain element, which gives coverage and disjointness.",
+            "1": "A finite disjoint partition can be counted by adding the sizes of all its parts.",
+            "3": "The uniform-fiber hypothesis makes every summand equal to the same specified integer."
+          },
+          "solution": "Define the fibers, establish that they partition the domain, apply the sum rule, and substitute their common size. Uniformity is the reason that one division factor is valid.",
+          "concept": "counting a uniform-fiber partition",
+          "hints": [
+            "Identify the fibers before adding their sizes.",
+            "Use the common fiber size only after establishing a disjoint partition."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-08",
+          "kind": "choice",
+          "prompt": "A proposed counting correspondence has maps $f:A\\to B$ and $g:B\\to A$. Which verification establishes that they are mutually inverse bijections?",
+          "answer": "Check $g(f(a))=a$ for every a in A and $f(g(b))=b$ for every b in B.",
+          "choices": [
+            "Check $g(f(a))=a$ for every a in A and $f(g(b))=b$ for every b in B.",
+            "Check only that f sends at least one object of A to an object of B.",
+            "Check $g(f(a))=a$ only; this alone also guarantees that f is onto B.",
+            "Check that A and B have convenient descriptions, without checking either composition."
+          ],
+          "solution": "The first composition supplies a left inverse for f and hence injectivity. The second supplies a right inverse and hence surjectivity. Both checks certify the claimed correspondence rather than leaving unused targets or merged objects.",
+          "concept": "two-sided inverse certificate",
+          "hints": [
+            "Injectivity and surjectivity are separate requirements.",
+            "One composition can leave some target objects outside the image."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-09",
+          "kind": "number",
+          "prompt": "Functions from {1,2,3} to {0,1} are identified when one is obtained from the other by interchanging the output labels 0 and 1 everywhere. How many equivalence classes are there?",
+          "answer": 4,
+          "hints": [
+            "Represent each function by its three output bits.",
+            "A simultaneous output flip cannot fix such a bit string."
+          ],
+          "solution": "There are eight labeled functions. Complementing every output changes the value at every input, so no function is fixed by the swap. All fibers therefore have size two, giving $8/2=4$ classes.",
+          "concept": "free relabeling of function outputs",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "sum-product-division-and-bijection-principles-10",
+          "kind": "proof",
+          "prompt": "Let E be an n-element finite set and $0\\le k\\le n$. Order a bijection proof that the number of k-element subsets equals the number of $(n-k)$-element subsets.",
+          "answer": [
+            4,
+            2,
+            5,
+            1,
+            3
+          ],
+          "choices": [
+            "The same complement rule is therefore an inverse on the target family, giving a bijection.",
+            "Its complement has size $n-k$, so the map has the stated target family.",
+            "Finite sets in bijection have equal cardinality, proving the claimed equality.",
+            "Send each k-element subset S to its complement $E\\setminus S$.",
+            "Complementing a second time returns S: $E\\setminus(E\\setminus S)=S$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "4": "The proposed correspondence must first specify which target object belongs to every source subset.",
+            "2": "The sizes of a subset and its disjoint complement add to the size of the ambient set.",
+            "5": "The involution identity proves that the information needed to recover the source is retained.",
+            "1": "Applying the involution to either subset family supplies both required inverse compositions.",
+            "3": "The established bijection transfers cardinality between the two finite subset families."
+          },
+          "solution": "Complementation changes the subset size from k to n-k and is its own inverse. It gives a bijection between the two finite families and therefore equal counts.",
+          "concept": "complement involution and binomial symmetry",
+          "hints": [
+            "Use complementation relative to the fixed ambient set.",
+            "Verify that the same rule returns either family to its starting subset."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "permutations-combinations-and-multinomials",
+      "title": "Permutations, combinations, and multinomials",
+      "summary": "Separate ordered positions, selected subsets, repeated symbols and unlabeled blocks, then count structural constraints by suitable representations.",
+      "objectives": [
+        "Translate spacing and relative-order constraints into a reversible representation.",
+        "Distinguish repeated values from distinguishable tokens and labeled groups from unlabeled partitions.",
+        "Interpret coefficients with weights and signs, and enumerate a statistic such as inversion count."
+      ],
+      "sections": [
+        {
+          "heading": "Order, repetition and the underlying labels",
+          "body": "A permutation of n distinct labels fills n ordered positions in $n!$ ways. Choosing an unordered k-subset instead gives $\\binom nk=n!/[k!(n-k)!]$ for integers $0\\le k\\le n$. Arranging repeated symbols with multiplicities $m_1,\\ldots,m_s$ summing to n gives $n!/\\prod_i m_i!$: temporarily distinguish identical symbols, then forget their internal labels. The fiber size is constant because every final word has exactly those multiplicities. If the original objects are already distinguishable, deleting factorial factors without an equivalence rule would identify outcomes that the problem intended to keep different."
+        },
+        {
+          "heading": "A spacing constraint can change the available positions",
+          "body": "For positions $1\\le a_1<\\cdots<a_k\\le n$ with no two consecutive, put $b_i=a_i-(i-1)$. The spacing condition makes $1\\le b_1<\\cdots<b_k\\le n-k+1$. Adding the offsets back is an inverse, giving $\\binom{n-k+1}{k}$ such selections whenever the ranges admit one. This is a bijection, not an instruction to delete a fixed set of forbidden positions. Relative-order restrictions on distinct labels are another example: each possible internal order of a specified group occurs equally often, but simultaneous restrictions must be checked for compatibility before dividing by their apparent number."
+        },
+        {
+          "heading": "Unlabeled blocks and circular equality rules",
+          "body": "Selecting disjoint labeled blocks of sizes a and b from n distinct labels gives $\\binom na\\binom{n-a}{b}$. If blocks of equal size become unlabeled, swapping them may create multiple labeled representations of one partition; divide by the factorial of the number of genuinely interchangeable blocks. Unequal block sizes can already distinguish them, so an extra two-factor division is not automatic. Similarly, n distinct labels on a cycle give $(n-1)!$ arrangements up to rotation. If reflections also count as equal and $n\\ge3$, each unoriented cycle has two distinct orientations, giving $(n-1)!/2$. Repeated labels require renewed stabilizer analysis."
+        },
+        {
+          "heading": "Weighted coefficients and inversion statistics",
+          "body": "A multinomial coefficient counts ways to assign the n selected factors to categories. In a weighted expansion such as $(ax+by)^n$, the coefficient of $x^k y^{n-k}$ is $\\binom nk a^k b^{n-k}$, which can be negative when a weight is negative. Such a coefficient is not itself the cardinality of an ordinary object set. For a permutation $p_1,\\ldots,p_n$, an inversion is a pair $i<j$ with $p_i>p_j$. Inserting the largest label into a permutation of size $n-1$ creates any number of new inversions from zero through $n-1$. This supports a direct recursive enumeration of inversion counts rather than assuming all statistics have the same frequencies."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Choose two nonconsecutive positions from 1 through 7. Count the selections by a bijection.",
+          "steps": [
+            "Write the selected positions as $a_1<a_2$ with $a_2\\ge a_1+2$.",
+            "Map them to $b_1=a_1$ and $b_2=a_2-1$.",
+            "This produces an arbitrary two-element subset of positions 1 through 6, and adding one back to the second coordinate reverses the map.",
+            "The count is therefore $\\binom62=15$."
+          ],
+          "result": "There are fifteen selections; the reduced-position correspondence accounts for every allowed pair exactly once."
+        },
+        {
+          "prompt": "Split six distinct labels into two unlabeled blocks of sizes two and four. Explain why choosing the two-label block counts each partition once.",
+          "steps": [
+            "A two-element subset determines its complementary four-element block.",
+            "The blocks have unequal sizes, so every resulting partition has a unique two-element block.",
+            "The reverse map takes that two-element block from the partition.",
+            "Thus the answer is $\\binom62=15$, with no extra division by two."
+          ],
+          "result": "The count is fifteen. A block-label symmetry cannot be introduced when the different sizes already identify the blocks."
+        }
+      ],
+      "questions": [
+        {
+          "id": "permutations-combinations-and-multinomials-01",
+          "kind": "number",
+          "prompt": "How many three-element subsets of {1,2,3,4,5,6,7,8} contain no consecutive integers?",
+          "answer": 20,
+          "hints": [
+            "Use the ordered selected positions to encode the spacing restriction.",
+            "Subtract one extra offset for every earlier selected position."
+          ],
+          "solution": "For selected positions $a_1<a_2<a_3$, subtract 0, 1 and 2 respectively. This bijects the allowed selections with three-element subsets of {1,...,6}, giving $\\binom63=20$.",
+          "concept": "spacing-removal bijection",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-02",
+          "kind": "number",
+          "prompt": "How many permutations of the six distinct labels A,B,C,D,E,F place A before B and C before D?",
+          "answer": 180,
+          "hints": [
+            "The two constrained label pairs are disjoint.",
+            "Each orbit under swapping within either pair contains exactly one permitted order pattern."
+          ],
+          "solution": "In each permutation, independently swap the names A/B and C/D. The four transformations give the four possible relative-order patterns, all with one representative satisfying both requirements. Hence the count is $6!/4=180$.",
+          "concept": "compatible relative-order restrictions",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-03",
+          "kind": "number",
+          "prompt": "How many distinct words contain exactly two A's, two B's and two C's, with no adjacent A's?",
+          "answer": 60,
+          "hints": [
+            "First count all words with the fixed multiplicities.",
+            "A forbidden occurrence of AA can be treated as one block."
+          ],
+          "solution": "There are $6!/(2!2!2!)=90$ words with the required multiplicities. The forbidden words have the two A's as one block, giving $5!/(2!2!)=30$. Subtracting yields sixty.",
+          "concept": "multiset permutations with an adjacency restriction",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-04",
+          "kind": "vector",
+          "prompt": "Eight distinct labels are partitioned into two unlabeled blocks. Enter [number of partitions with block sizes 3 and 5, number with block sizes 4 and 4].",
+          "answer": [
+            56,
+            35
+          ],
+          "hints": [
+            "Ask whether a partition has one or two blocks of the size being selected.",
+            "Do not divide by two when the two sizes distinguish their roles."
+          ],
+          "solution": "For sizes 3 and 5, the smaller block uniquely identifies the partition, giving $\\binom83=56$. For sizes 4 and 4, either block could be chosen first, so $\\binom84/2=35$.",
+          "concept": "equal versus unequal block-size symmetry",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-05",
+          "kind": "number",
+          "prompt": "Find the coefficient of $x^2y^3$ in $(2x-y)^5$.",
+          "answer": -40,
+          "hints": [
+            "Count choices of which factors supply x.",
+            "Keep both the factor 2 and the negative sign in the remaining factors."
+          ],
+          "solution": "Choose the two factors that contribute 2x, giving $\\binom52$ choices. Their weight is $2^2$, while the other three factors contribute $(-1)^3$. The coefficient is $10(4)(-1)=-40$.",
+          "concept": "signed binomial coefficient weight",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-06",
+          "kind": "choice",
+          "prompt": "From n distinct people, choose disjoint labeled groups A and B of sizes a and b, with $a+b\\le n$. Which count is correct?",
+          "answer": "$\\binom na\\binom{n-a}{b}$.",
+          "choices": [
+            "$\\binom na\\binom nb$, since the two groups may be chosen independently even when they must be disjoint.",
+            "$\\binom n{a+b}$ only, because a union determines its two labeled groups.",
+            "$\\binom na\\binom{n-a}{b}/2$ always, because there are two groups.",
+            "$\\binom na\\binom{n-a}{b}$."
+          ],
+          "solution": "Choose group A first, then choose B from the remaining people. The group names preserve their roles, so there is no automatic division by two. Choosing a union alone does not determine the labeled split.",
+          "concept": "sequential disjoint labeled-group selection",
+          "hints": [
+            "After A is selected, remove its people from the pool for B.",
+            "The names A and B distinguish the two groups."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-07",
+          "kind": "vector",
+          "prompt": "Among permutations of {1,2,3,4}, an inversion is a pair of positions i<j whose entries satisfy $p_i>p_j$. Enter the numbers of permutations with respectively 0, 1 and 2 inversions.",
+          "answer": [
+            1,
+            3,
+            5
+          ],
+          "hints": [
+            "An inserted largest entry creates one inversion for every entry after it.",
+            "Enumerate the resulting inversion totals rather than assuming equal frequencies."
+          ],
+          "solution": "Insert the largest label into a permutation of size three, creating 0, 1, 2 or 3 additional inversions. The small-size inversion enumerator is $(1+q)(1+q+q^2)(1+q+q^2+q^3)$; its first three coefficients are 1, 3 and 5.",
+          "concept": "inversion-count distribution near its minimum",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-08",
+          "kind": "proof",
+          "prompt": "For nonnegative integers $m_1,\\ldots,m_s$ summing to n, order a uniform-fiber proof that words with these symbol multiplicities number $n!/\\prod_i m_i!$.",
+          "answer": [
+            3,
+            1,
+            4,
+            5,
+            2
+          ],
+          "choices": [
+            "The resulting n distinguishable occurrences have $n!$ linear orders.",
+            "Uniform-fiber division therefore gives $n!/\\prod_i m_i!$ words, using $0!=1$.",
+            "Temporarily give a distinct internal label to each of the n symbol occurrences.",
+            "Erase the internal labels to map these orders onto words with multiplicities $m_1,\\ldots,m_s$.",
+            "Every final word has exactly $\\prod_i m_i!$ preimages, obtained by permuting the internal labels within each symbol type."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "Temporary labels create an ordered representation set whose objects are all distinguishable.",
+            "1": "All n positions can now be filled by the usual distinct-label permutation count.",
+            "4": "Forgetting only the internal occurrence labels preserves the required symbol multiplicities and reaches every target word.",
+            "5": "Each word has the same multiplicities, so the independent internal reorderings give an identical fiber size.",
+            "2": "The established surjection with constant fiber size permits the specified division, including absent symbol types."
+          },
+          "solution": "Label repeated occurrences, count all distinct orders, and then erase only those temporary labels. Every final word has the product of the multiplicity factorials as its fiber, so the division rule gives the formula.",
+          "concept": "multinomial coefficient through labeled representations",
+          "hints": [
+            "Introduce labels only to make a simple representation count.",
+            "Count the preimages of one fixed final word before dividing."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-09",
+          "kind": "number",
+          "prompt": "Permute {1,2,3,4,5,6} into positions 1 through 6. Every even label must occupy an even position, and no even label may occupy its matching position. How many permutations satisfy both requirements?",
+          "answer": 12,
+          "hints": [
+            "Separate the even-position assignment from the remaining odd labels.",
+            "A derangement of three distinct objects has two possible orders."
+          ],
+          "solution": "The three even labels must be deranged within the three even positions; there are two such orders. The odd labels occupy the remaining positions in $3!=6$ orders. These choices combine to give twelve permutations.",
+          "concept": "position classes plus an internal derangement",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "permutations-combinations-and-multinomials-10",
+          "kind": "choice",
+          "prompt": "For n distinct labels on a cycle with $n\\ge3$, rotations and reflections both count as the same arrangement. Which argument gives the count?",
+          "answer": "There are n distinct rotations and two distinct orientations per arrangement, so the count is $n!/(2n)=(n-1)!/2$.",
+          "choices": [
+            "The count is $n!/2$, because reflections matter but rotations do not identify representations.",
+            "There are n distinct rotations and two distinct orientations per arrangement, so the count is $n!/(2n)=(n-1)!/2$.",
+            "The count is $(n-1)!$, because distinct labels make the two orientations identical.",
+            "The count is $n!/(2n)$ even with arbitrary repeated labels, without checking stabilizers."
+          ],
+          "solution": "With at least three distinct labels, no nonidentity rotation or reflection fixes a labeled cyclic order. Each unoriented cycle therefore has exactly 2n linear representations. Repeated labels can destroy that uniform size and require a new argument.",
+          "concept": "unoriented cycles and free dihedral symmetry",
+          "hints": [
+            "Use the equality rule stated for both rotations and reflections.",
+            "The distinct-label and n-at-least-three assumptions prevent nontrivial stabilizers."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "stars-and-bars",
+      "title": "Stars and bars",
+      "summary": "Encode integer allocations by separators, then handle support size, parity, unequal prices and simultaneous capacity restrictions explicitly.",
+      "objectives": [
+        "Use the weak/positive composition bijections only for the stated integer and labeling assumptions.",
+        "Translate lower bounds and count allocations with a prescribed number of positive coordinates.",
+        "Correct upper bounds by inclusion–exclusion and recognize when parity or weights require a different encoding."
+      ],
+      "sections": [
+        {
+          "heading": "Separators encode labeled integer coordinates",
+          "body": "A weak composition $x_1+\\cdots+x_k=n$ has nonnegative integer coordinates attached to k labeled positions. For $k\\ge1$ and $n\\ge0$, a word of n stars and k-1 bars records the coordinate sizes, giving $\\binom{n+k-1}{k-1}$ solutions. Consecutive bars and endpoint bars encode zero coordinates. Requiring every coordinate positive subtracts one from each coordinate first, giving $\\binom{n-1}{k-1}$ when $n\\ge k$ and zero when $n<k$. The one-coordinate case has one solution for every nonnegative n. Unlabeled boxes or noninteger quantities describe different object sets."
+        },
+        {
+          "heading": "Lower bounds and the number of active coordinates",
+          "body": "For specified nonnegative integer lower bounds $x_i\\ge\\ell_i$, translate to $y_i=x_i-\\ell_i\\ge0$ and reduce the total by $\\sum_i\\ell_i$. For $n>0$, exactly r positive coordinates among k labeled positions are counted by $\\binom kr\\binom{n-1}{r-1}$ when $1\\le r\\le\\min(k,n)$. The first choice selects the active labels; the second composes n positively on those labels. The zero-total case is separate: only the all-zero vector exists, with no positive coordinates. An inequality on the total can be converted into an equality by one additional nonnegative slack coordinate, whose meaning should remain distinct from an actual box."
+        },
+        {
+          "heading": "Upper bounds can overlap",
+          "body": "A capacity $x_i\\le b_i$ excludes solutions with $x_i\\ge b_i+1$. For a specified set J of violated bounds, subtract $b_i+1$ from each selected coordinate; the intersection becomes an unrestricted weak-composition problem with a smaller total. Inclusion–exclusion adds and subtracts these intersection counts. With one common bound b, the count is $\\sum_{j=0}^k(-1)^j\\binom kj\\binom{n-j(b+1)+k-1}{k-1}$. In this counting formula, a binomial with upper integer less than its lower nonnegative integer is defined as zero, so negative residual totals contribute nothing. This is the finite-composition convention, not a generalized negative-upper-index binomial."
+        },
+        {
+          "heading": "Parity and weights need their own substitutions",
+          "body": "A parity condition such as x even becomes $x=2a$ for an integer $a\\ge0$; an odd positive coordinate becomes $x=2a+1$. The resulting equation may have unequal weights, so the ordinary stars-and-bars formula cannot be applied blindly. An equation such as $x+2y+3z=n$ counts quantities with different costs, not n identical units split among equal-price coordinates. One can condition on z and then count the remaining possibilities for y, or use coefficients of a finite generating product when capacities are specified. Weakly increasing bounded integer sequences can instead be counted by their value-frequency vectors, provided the translation preserves every boundary requirement."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Count nonnegative solutions of $x+y+z=7$ with $x\\le2$ and $y\\le3$.",
+          "steps": [
+            "The unrestricted count is $\\binom92=36$.",
+            "The violations $x\\ge3$ and $y\\ge4$ have counts $\\binom62=15$ and $\\binom52=10$ after shifting.",
+            "Their intersection has x+y already at least seven, leaving exactly one solution after both shifts.",
+            "Inclusion–exclusion gives 36-15-10+1=12."
+          ],
+          "result": "There are twelve allocations; subtracting each capacity violation once without their intersection would undercount."
+        },
+        {
+          "prompt": "Count nonnegative triples satisfying $a+2b+3c=8$.",
+          "steps": [
+            "The possible values of c are zero, one and two.",
+            "For those cases the remaining totals a+2b are eight, five and two respectively.",
+            "The corresponding b choices are 0 through 4, 0 through 2, and 0 through 1.",
+            "The disjoint branch counts add to 5+3+2=10."
+          ],
+          "result": "There are ten triples. The unequal coefficients prevent interpreting this as an ordinary three-box allocation of eight equal-cost units."
+        }
+      ],
+      "questions": [
+        {
+          "id": "stars-and-bars-01",
+          "kind": "number",
+          "prompt": "How many integer triples satisfy $x_1+x_2+x_3=5$ and $0\\le x_i\\le3$ for all three coordinates?",
+          "answer": 12,
+          "hints": [
+            "Count all weak compositions before enforcing the caps.",
+            "Check whether intersections of two cap violations can occur at this total."
+          ],
+          "solution": "The unrestricted count is $\\binom72=21$. Violating a specified cap means subtracting four, leaving total one and $\\binom32=3$ possibilities. Two caps cannot be violated simultaneously because their minimum total would be eight. Thus the result is $21-3(3)=12$.",
+          "concept": "simultaneous identical capacities",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-02",
+          "kind": "vector",
+          "prompt": "Six identical units are allocated among four labeled positions. Enter [number of allocations with exactly two positive coordinates, number with exactly three positive coordinates].",
+          "answer": [
+            30,
+            40
+          ],
+          "hints": [
+            "Choose which labeled coordinates are positive.",
+            "On those coordinates use a positive, rather than weak, composition."
+          ],
+          "solution": "For two active positions choose their labels in $\\binom42$ ways and compose six positively into two parts in $\\binom51$ ways, giving thirty. For three active positions the product is $\\binom43\\binom52=40$.",
+          "concept": "choosing the support of a composition",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-03",
+          "kind": "number",
+          "prompt": "Count integer solutions of $x_1+x_2+x_3=9$ with $x_1\\ge0$ even, $x_2\\ge1$ odd, and $x_3\\ge0$.",
+          "answer": 15,
+          "hints": [
+            "Translate the two parity restrictions into integer substitutions.",
+            "Condition on the sum of the two new nonnegative coordinates."
+          ],
+          "solution": "Write $x_1=2a$ and $x_2=2b+1$. Then $2(a+b)+x_3=8$, so $s=a+b$ ranges from zero through four. Each s admits s+1 choices for a and b. The count is $1+2+3+4+5=15$.",
+          "concept": "parity-restricted allocations",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-04",
+          "kind": "number",
+          "prompt": "How many nonnegative integer triples satisfy $a+2b+3c=10$?",
+          "answer": 14,
+          "hints": [
+            "First bound c using its coefficient three.",
+            "For each c, count the allowed b values; a is then forced."
+          ],
+          "solution": "Condition on c=0,1,2,3. The remaining equations $a+2b=10,7,4,1$ respectively have 6,4,3,1 solutions. Their disjoint counts add to fourteen.",
+          "concept": "different integer costs",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-05",
+          "kind": "choice",
+          "prompt": "Which problem is counted directly by the ordinary weak-composition formula $\\binom{n+k-1}{k-1}$, for $n\\ge0$ and $k\\ge1$?",
+          "answer": "Distribute n identical units among k labeled positions, with nonnegative integer quantities and no capacities.",
+          "choices": [
+            "Distribute n distinguishable units among k labeled positions; labels of individual units matter.",
+            "Distribute n identical units among k labeled positions, with nonnegative integer quantities and no capacities.",
+            "Partition n identical units among k unlabeled boxes, identifying permutations of the boxes.",
+            "Choose arbitrary nonnegative real quantities summing to n in k positions."
+          ],
+          "solution": "Stars and bars encodes an ordered vector of nonnegative integer quantities, with each coordinate label retained. Distinguishable units, unlabeled boxes and real-valued quantities have different outcome spaces.",
+          "concept": "assumptions of the stars-and-bars bijection",
+          "hints": [
+            "Identify what the stars represent and what each bar separates.",
+            "The coordinate labels and integer unit sizes are part of the encoding."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "stars-and-bars-06",
+          "kind": "number",
+          "prompt": "Count nonnegative integer quadruples with $x_1+x_2+x_3+x_4\\le6$, $x_1\\le1$ and $x_2\\le2$.",
+          "answer": 110,
+          "hints": [
+            "Convert the inequality into an equality using one nonnegative slack variable.",
+            "Apply inclusion–exclusion to the two capacity violations in the enlarged coordinate list."
+          ],
+          "solution": "Introduce a slack coordinate to make total six. There are $\\binom{10}{4}=210$ unrestricted five-coordinate weak compositions. Violations $x_1\\ge2$ and $x_2\\ge3$ have counts $\\binom84=70$ and $\\binom74=35$. Their intersection contributes $\\binom54=5$, so $210-70-35+5=110$.",
+          "concept": "slack coordinate and intersecting caps",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-07",
+          "kind": "number",
+          "prompt": "How many weakly increasing length-four integer sequences have entries from {0,1,2,3,4} and contain both 0 and 4?",
+          "answer": 15,
+          "hints": [
+            "Remove one occurrence of each required endpoint.",
+            "The remaining increasing sequence is determined by a multiset of two values."
+          ],
+          "solution": "In a weakly increasing sequence, the required zero is at its beginning and the required four at its end. Removing one of each leaves a weakly increasing pair from five values. Such pairs are two-element multisets, counted by $\\binom62=15$.",
+          "concept": "frequency encoding with required endpoint values",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-08",
+          "kind": "proof",
+          "prompt": "For integers $n\\ge0$, $k\\ge1$ and $b\\ge0$, order an inclusion–exclusion proof for the number of weak compositions of n into k parts bounded by b. Interpret a count with a negative residual total as zero.",
+          "answer": [
+            3,
+            5,
+            2,
+            4,
+            1
+          ],
+          "choices": [
+            "There are $\\binom kj$ index sets of size j, giving $\\sum_{j=0}^k(-1)^j\\binom kj\\binom{n-j(b+1)+k-1}{k-1}$.",
+            "Thus the intersection count is $\\binom{n-|J|(b+1)+k-1}{k-1}$, or zero for a negative residual total.",
+            "In the unrestricted weak-composition set define $A_i=\\{x_i\\ge b+1\\}$ for each coordinate i.",
+            "Excluding all violations by inclusion–exclusion gives the sum of these counts over J with sign $(-1)^{|J|}$.",
+            "For any selected index set J, subtract b+1 from each coordinate in J; this bijects $\\bigcap_{i\\in J}A_i$ with weak compositions of $n-|J|(b+1)$ into k parts."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "3": "Each upper-cap failure is represented as a specific forbidden subset of the unrestricted composition family.",
+            "5": "The shift removes precisely the forced excess at the selected coordinates and has a reversible nonnegative inverse.",
+            "2": "Stars and bars counts the shifted family when its total is nonnegative, while a negative total has no solutions.",
+            "4": "The admissible vectors lie outside the union of all violation sets, which is exactly the inclusion–exclusion complement count.",
+            "1": "The common cap makes the intersection cardinality depend only on the number of selected indices, permitting grouping by that number."
+          },
+          "solution": "A selected collection of cap violations forces an additive shift in those coordinates. Count each resulting intersection by an unrestricted composition count, use inclusion–exclusion, and group the intersections by their selected-coordinate count.",
+          "concept": "bounded compositions via intersecting violations",
+          "hints": [
+            "Introduce the violation events in an unrestricted labeled composition family.",
+            "Shift all selected violations simultaneously before applying the alternating sum."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "stars-and-bars-09",
+          "kind": "number",
+          "prompt": "Count nonnegative integer quadruples satisfying $x_1+x_2+x_3+x_4=5$ with upper bounds $[2,3,4,1]$ respectively.",
+          "answer": 22,
+          "hints": [
+            "Each capacity has its own first forbidden value.",
+            "List the feasible intersections rather than assuming that every pair of violations contributes."
+          ],
+          "solution": "The unrestricted count is $\\binom83=56$. Single violations force shifts of 3,4,5,2 and have counts 10,4,1,20. Only the first and fourth violations can overlap at total five; their intersection has one solution. Thus $56-10-4-1-20+1=22$.",
+          "concept": "unequal capacities with one feasible overlap",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "stars-and-bars-10",
+          "kind": "choice",
+          "prompt": "A composition has k positive integer coordinates summing to n, with k positive. Which boundary statement is correct?",
+          "answer": "There are no solutions if n<k, and exactly one solution if n=k.",
+          "choices": [
+            "There are no solutions if n<k, and exactly one solution if n=k.",
+            "The formula always counts at least one composition, even when n<k.",
+            "When n=k there are k! solutions because the identical ones can be permuted.",
+            "The n=0 all-zero vector is a positive composition for every k."
+          ],
+          "solution": "Every positive coordinate contributes at least one, so n must be at least k. At equality all coordinates are forced to one, producing one ordered vector; permuting identical entries creates no new vector.",
+          "concept": "feasibility at the positive-composition boundary",
+          "hints": [
+            "Sum the minimum allowed value of every coordinate.",
+            "At the minimum feasible total, each coordinate is forced."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "inclusion-exclusion",
+      "title": "Inclusion–exclusion",
+      "summary": "Count unions, complements and exact memberships through intersection data, including forbidden placements with incompatible intersections.",
+      "objectives": [
+        "Use alternating intersection sums without counting one object more than once.",
+        "Recover exact membership levels and validate that proposed set data are feasible.",
+        "Apply the method to surjections, partial derangements and forbidden-position boards, while keeping bounds distinct from exact counts."
+      ],
+      "sections": [
+        {
+          "heading": "Alternating intersections repair multiple membership",
+          "body": "For a finite family of finite sets $A_1,\\ldots,A_m$, inclusion–exclusion counts their union by adding single-set sizes, subtracting pair intersections, adding triple intersections, and continuing with alternating signs. An object in exactly r sets receives coefficient $\\sum_{j=1}^r(-1)^{j+1}\\binom rj=1$, from the binomial identity $(1-1)^r=0$ for $r\\ge1$. An object in no set contributes zero. To count allowed objects outside all forbidden sets, start with the specified finite universe and use the same alternating sum beginning with its size. Choosing the universe is necessary; a union count alone cannot determine a complement."
+        },
+        {
+          "heading": "Exact membership is not the same as a union",
+          "body": "For three sets, write $s_1=|A|+|B|+|C|$, $s_2=|A\\cap B|+|A\\cap C|+|B\\cap C|$, and $s_3=|A\\cap B\\cap C|$. The counts in exactly three, exactly two and exactly one set are $s_3$, $s_2-3s_3$, and $s_1-2s_2+3s_3$. Pair intersections include the triple region, so they are not disjoint regions to add directly. All resulting regions must have nonnegative integer sizes; an intersection cannot exceed a containing set. Formula substitution into inconsistent input data can produce numbers but does not create a real family of sets."
+        },
+        {
+          "heading": "Forbidden placements can have empty intersections",
+          "body": "For permutations, a forbidden placement is an event saying that a specified label occupies a specified position. Requiring several compatible placements leaves a factorial number of ways to fill the remaining positions. Two requirements that place different labels into the same position, or the same label into two positions, have empty intersection and contribute zero. This is why the number of selected forbidden cells alone need not identify an intersection's size: selected cells must also be compatible. A derangement forbids every matching placement; a partial derangement forbids only the stated subset of matches and should not silently impose restrictions at other positions."
+        },
+        {
+          "heading": "Surjections, pattern events and partial-sum bounds",
+          "body": "A function onto a k-element labeled target avoids every event that a target label is missing. Thus its count from an n-element labeled domain is $\\sum_{j=0}^k(-1)^j\\binom kj(k-j)^n$, with the empty-domain case interpreted separately when it involves $0^0$. Further restrictions must be retained in each relevant intersection. Inclusion–exclusion also applies to whole-word events such as containing a pattern; overlapping pattern occurrences do not become independent just because the events have simple descriptions. Truncating the union sum after single sets gives an upper bound; truncating after pair intersections gives a lower bound. These Bonferroni bounds need not be exact and the lower expression may be negative."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A universe has 30 objects. Sets A, B and C have sizes 12, 11 and 10; their pair intersections AB, AC and BC have sizes 5, 4 and 3; the triple intersection has size 2. How many objects belong to no set?",
+          "steps": [
+            "The sum of individual sizes is 33; the sum of pair intersections is 12.",
+            "Add the triple region back to the union count: 33-12+2=23.",
+            "The complement is taken in the stated 30-object universe.",
+            "Subtract 23 from 30 to obtain seven."
+          ],
+          "result": "Seven objects lie outside all three sets. Their count depends on the stated universe size."
+        },
+        {
+          "prompt": "Permute four distinct labels into four positions, forbidding label 1 from position 1 and label 2 from position 2. Count the allowed permutations.",
+          "steps": [
+            "There are 4!=24 unrestricted permutations.",
+            "Each forbidden placement occurs in 3!=6 permutations.",
+            "Their compatible intersection fixes two positions and contains 2!=2 permutations.",
+            "Inclusion–exclusion gives 24-6-6+2=14."
+          ],
+          "result": "There are fourteen permitted permutations; the other two labels may still occupy their matching positions."
+        }
+      ],
+      "questions": [
+        {
+          "id": "inclusion-exclusion-01",
+          "kind": "number",
+          "prompt": "Sets A, B and C have sizes [12,10,9]. Their pair intersections AB, AC and BC have sizes [4,3,2], and the triple intersection has size 1. Find the size of their union.",
+          "answer": 23,
+          "hints": [
+            "Add singles, subtract pairs, then add the triple.",
+            "Pair intersection sizes include the triple region."
+          ],
+          "solution": "Inclusion–exclusion gives $12+10+9-4-3-2+1=23$. The triple region must be added after its three pair subtractions.",
+          "concept": "three-set union with a nonempty triple region",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-02",
+          "kind": "number",
+          "prompt": "For three finite sets, the pair intersections AB, AC and BC have sizes [5,4,3], and the triple intersection has size 2. How many objects belong to exactly two of the sets?",
+          "answer": 6,
+          "hints": [
+            "Separate the triple region from every pair intersection.",
+            "A triple member contributes three to the pair-intersection sum."
+          ],
+          "solution": "The pair-intersection sum is twelve. An object in the triple region was counted three times and should not be counted at all in the exactly-two total. Subtract $3(2)$ to obtain six.",
+          "concept": "exactly two memberships versus pair intersections",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-03",
+          "kind": "number",
+          "prompt": "Permute {1,2,3,4,5} into positions 1 through 5. Labels 1, 2 and 3 must avoid their own matching positions; labels 4 and 5 have no such restriction. How many permutations are allowed?",
+          "answer": 64,
+          "hints": [
+            "Do not forbid matching positions for labels 4 and 5.",
+            "A selected collection of matching placements is always compatible."
+          ],
+          "solution": "Only three matching-placement events are forbidden. Their inclusion–exclusion count is $5!-3(4!)+\\binom32(3!)-2!=120-72+18-2=64$.",
+          "concept": "partial derangement of selected labels",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-04",
+          "kind": "number",
+          "prompt": "Count functions $f:\\{1,2,3,4\\}\\to\\{1,2,3\\}$ that are onto and also satisfy $f(1)\\ne1$.",
+          "answer": 24,
+          "hints": [
+            "First ensure that every target value is used.",
+            "The target labels are symmetric among onto functions, including at the distinguished input."
+          ],
+          "solution": "There are $3^4-3(2^4)+3=36$ onto functions. Relabeling the three target values partitions them equally according to the value of f(1), so twelve have f(1)=1 and twenty-four have one of the other two values.",
+          "concept": "surjection with a distinguished-input restriction",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-05",
+          "kind": "choice",
+          "prompt": "For a finite family of finite sets, let $s_1$ be the sum of their sizes and $s_2$ the sum of all pair-intersection sizes. Which bound on union size U is always valid?",
+          "answer": "$s_1-s_2\\le U\\le s_1$; the lower expression may be negative.",
+          "choices": [
+            "$U=s_1-s_2$ for every number of sets.",
+            "$s_1\\le U\\le s_1+s_2$, because intersections create new union elements.",
+            "$s_1-s_2\\le U\\le s_1$; the lower expression may be negative.",
+            "$U\\le s_1-s_2$ always, even when triple intersections are nonempty."
+          ],
+          "solution": "These are the first two Bonferroni bounds. Single-set addition overcounts the union, while its pair-corrected partial sum is a lower bound. Missing higher intersection terms prevent treating the lower expression as an exact answer.",
+          "concept": "union bounds from truncated inclusion–exclusion",
+          "hints": [
+            "Track the coefficient of an object that lies in r sets.",
+            "A bound from truncation is not an identity when higher intersections are present."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "inclusion-exclusion-06",
+          "kind": "number",
+          "prompt": "How many length-six binary words contain at least one occurrence of 00 and at least one occurrence of 11? Occurrences may overlap.",
+          "answer": 24,
+          "hints": [
+            "Use complements of the two containing-pattern events.",
+            "A word avoiding both equal-adjacent patterns must alternate."
+          ],
+          "solution": "There are 64 words. Exactly 21 avoid 00, and by complementing bits exactly 21 avoid 11. Only the two alternating words avoid both patterns. Hence the number containing both is $64-21-21+2=24$.",
+          "concept": "inclusion–exclusion of whole-word pattern events",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-07",
+          "kind": "vector",
+          "prompt": "A 20-object universe has sets of sizes [10,9,8], pair-intersection sizes AB=5, AC=4, BC=3, and triple-intersection size 2. Enter the counts belonging to exactly [0,1,2,3] sets, in that order.",
+          "answer": [
+            3,
+            9,
+            6,
+            2
+          ],
+          "hints": [
+            "Start at the deepest intersection and work outward.",
+            "Subtract the total union from the stated universe to get the zero-membership count."
+          ],
+          "solution": "The intersection sums are $s_1=27,s_2=12,s_3=2$. Exactly three gives 2; exactly two gives $12-6=6$; exactly one gives $27-24+6=9$. The remaining $20-(2+6+9)=3$ belong to none.",
+          "concept": "recovering all membership levels",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-08",
+          "kind": "proof",
+          "prompt": "Order a pointwise coefficient proof of inclusion–exclusion for the union of a finite family of finite sets.",
+          "answer": [
+            3,
+            5,
+            1,
+            4,
+            2
+          ],
+          "choices": [
+            "The binomial identity $(1-1)^r=0$ shows that this coefficient equals one for $r\\ge1$.",
+            "Thus each union member is counted once and each nonmember zero times; summing over objects proves the union formula.",
+            "Fix one object and let r be the number of sets containing it.",
+            "If r=0, the object appears in no intersection term and has coefficient zero.",
+            "If $r\\ge1$, that object appears in $\\binom rj$ of the j-fold intersections, so its alternating union coefficient is $\\sum_{j=1}^r(-1)^{j+1}\\binom rj$."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "Fixing an arbitrary object permits comparison of its exact contribution to both sides of the desired identity.",
+            "5": "A j-fold intersection containing that object is determined by choosing j of its r containing sets.",
+            "1": "Expanding the zero power expression identifies the finite alternating binomial sum without any convergence issue.",
+            "4": "An object outside the whole family cannot contribute to any nonempty intersection in the union sum.",
+            "2": "The two membership cases have the exact indicator coefficients required by union cardinality, so finite summation establishes the formula."
+          },
+          "solution": "Fix an object, count the intersections in which it appears, and apply the finite binomial identity when its membership number is positive. The zero-membership case contributes nothing. Summing these indicator contributions yields the union cardinality.",
+          "concept": "per-object coefficients in inclusion–exclusion",
+          "hints": [
+            "Examine one object's coefficient according to how many sets contain it.",
+            "Treat zero memberships separately from the positive-r binomial identity."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "inclusion-exclusion-09",
+          "kind": "number",
+          "prompt": "Permute labels {1,2,3,4} into four ordered positions. Neither label 1 nor label 2 may occupy position 1 or position 2. How many permutations are allowed?",
+          "answer": 4,
+          "hints": [
+            "Selected forbidden cells sharing a label or a position cannot hold simultaneously.",
+            "The complementary allowed-position description also provides a direct check."
+          ],
+          "solution": "Positions 1 and 2 must contain labels 3 and 4 in either order. The other positions then contain labels 1 and 2 in either order, giving $2!2!=4$. Equivalently, inclusion–exclusion over the four forbidden cells has only two compatible double intersections.",
+          "concept": "incompatible forbidden-placement intersections",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "inclusion-exclusion-10",
+          "kind": "choice",
+          "prompt": "Proposed intersection data include $|A\\cap B|=1$ and $|A\\cap B\\cap C|=2$. Why can these not describe actual finite sets?",
+          "answer": "$A\\cap B\\cap C\\subseteq A\\cap B$, so its size cannot exceed one.",
+          "choices": [
+            "Every pair intersection must be empty whenever a triple intersection is nonempty.",
+            "Inclusion–exclusion requires that the three sets be independent events.",
+            "All three set sizes must be different for a triple intersection to be allowed.",
+            "$A\\cap B\\cap C\\subseteq A\\cap B$, so its size cannot exceed one."
+          ],
+          "solution": "The containment relation alone rules out the data: a subset cannot have more elements than the finite set containing it. No probabilistic independence assumption is involved in this cardinality argument.",
+          "concept": "feasibility before substituting set-size formulas",
+          "hints": [
+            "Compare the triple intersection to a set that contains it.",
+            "A numerical formula does not override monotonicity of finite cardinality."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "double-counting",
+      "title": "Double counting",
+      "summary": "Specify one incidence set and count it from two directions, deriving identities, degree constraints and design parameters without confusing necessity with existence.",
+      "objectives": [
+        "Define the same underlying object set in two counting descriptions.",
+        "Count marked subsets, comparable subset pairs and graph incidences by the appropriate distinguished object.",
+        "Derive necessary parameter relations and identify when a construction is still needed."
+      ],
+      "sections": [
+        {
+          "heading": "Two descriptions must count the same objects",
+          "body": "Double counting compares two decompositions of one explicitly defined finite set D. If D is a set of incidence pairs, summing the number incident with each object on the left equals summing the number incident with each object on the right. Both sides must retain the same labels, order and multiplicities. Counting ordered pairs on one side and unordered pairs on the other creates a factor-two error, not an identity. A weighted version is also valid when each incidence carries the same prescribed weight in both sums; the agreement follows by changing the order of a finite sum."
+        },
+        {
+          "heading": "Marked subsets explain algebraic identities",
+          "body": "Let D consist of pairs (S,x), where S is a k-subset of an n-element set and x is a distinguished member of S, with $1\\le k\\le n$. Choosing S first gives $k\\binom nk$. Choosing x first and the other k-1 members afterward gives $n\\binom{n-1}{k-1}$. Summing over all subset sizes gives $\\sum_{k=0}^n k\\binom nk=n2^{n-1}$ for $n\\ge1$: once x is fixed, every other label is either included or excluded. Other relations need their own incidence objects; a pair $S\\subseteq T$ has three membership states per ambient label, so its count is $3^n$, not $4^n$."
+        },
+        {
+          "heading": "Graph endpoints and pairs of neighbors",
+          "body": "In a finite undirected simple graph, the incidence set of an edge together with one endpoint has size $\\sum_v\\deg(v)$ from the vertex side and $2|E|$ from the edge side. This is the handshaking lemma. It implies that the number of odd-degree vertices is even, but it does not by itself characterize which degree sequences are realizable. A different incidence set consists of a vertex v and an unordered pair of its distinct neighbors. Its count is $\\sum_v\\binom{\\deg(v)}2$; counting by the neighbor pair instead gives the sum of their common-neighbor counts. A triangle, a path with a specified center and a three-vertex subset are distinct object types."
+        },
+        {
+          "heading": "Incidence constraints do not construct a design",
+          "body": "Suppose b blocks on v labels each contain k labels, every label lies in r blocks, and every unordered pair lies in exactly $\\lambda$ blocks. Counting point–block incidences gives $vr=bk$. Fixing one point and counting its co-members in blocks gives $r(k-1)=\\lambda(v-1)$. These equations are necessary for the stated regular structure. Integers satisfying them do not by themselves produce the required family; additional restrictions or an actual construction may be needed. When the problem assumes that a family exists, double counting can nevertheless determine parameters shared by every such family without finding it."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A collection contains nine clubs, each with four members. Every student in the collection belongs to exactly three clubs. How many students are there?",
+          "steps": [
+            "Let the counted objects be pairs consisting of a club and one of its members.",
+            "Counting by club gives 9 times 4, or 36 incidences.",
+            "If there are n students, counting by student gives 3n incidences.",
+            "Equate 3n=36 to obtain twelve students."
+          ],
+          "result": "The collection has twelve students. Membership overlaps are retained through incidences rather than incorrectly treated as disjoint clubs."
+        },
+        {
+          "prompt": "How many ordered pairs of subsets (S,T) of a four-element set satisfy $S\\subseteq T$?",
+          "steps": [
+            "For each ambient label, the allowed states are outside T, in T but outside S, or in both S and T.",
+            "There are three such states independently for each of the four labels.",
+            "These states determine S and T uniquely, so the product count is 3 to the fourth power.",
+            "Equivalently, choose T first and then choose an arbitrary subset S of it; the sum of those counts is the same."
+          ],
+          "result": "There are 81 ordered comparable subset pairs. The state 'in S but outside T' is forbidden."
+        }
+      ],
+      "questions": [
+        {
+          "id": "double-counting-01",
+          "kind": "number",
+          "prompt": "A finite undirected simple graph has vertex degrees [3,3,2,2,2,2]. How many edges does it have?",
+          "answer": 7,
+          "hints": [
+            "Add the degrees to count edge–endpoint incidences.",
+            "Every edge has exactly two distinct endpoints."
+          ],
+          "solution": "The degrees total fourteen. Each edge contributes one incidence at each of its two endpoints, so the edge count is fourteen divided by two, namely seven.",
+          "concept": "edge-endpoint incidence count",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-02",
+          "kind": "number",
+          "prompt": "A collection has twelve clubs of four members each, and every student in the collection belongs to exactly three clubs. How many students are in the collection?",
+          "answer": 16,
+          "hints": [
+            "Use member–club pairs as the common object set.",
+            "Each student contributes exactly three of these pairs."
+          ],
+          "solution": "Count pairs (club,member). The club side gives $12(4)=48$ incidences. The student side gives 3n, so $n=48/3=16$. The clubs need not have disjoint member sets.",
+          "concept": "bipartite membership incidences",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-03",
+          "kind": "number",
+          "prompt": "For a seven-element labeled set E, count pairs (S,x) in which S is any subset of E and x is a distinguished element of S.",
+          "answer": 448,
+          "hints": [
+            "Choosing x first makes its inclusion automatic.",
+            "Every remaining label has two membership choices."
+          ],
+          "solution": "Choose the distinguished element x in seven ways. Each of the other six labels may independently be included in S or excluded, giving $7\\cdot2^6=448$ pairs.",
+          "concept": "all marked subsets",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-04",
+          "kind": "number",
+          "prompt": "For a five-element labeled set, how many ordered pairs of subsets (S,T) satisfy $S\\subseteq T$?",
+          "answer": 243,
+          "hints": [
+            "List the allowed membership states of one ambient label.",
+            "The state in S but outside T is excluded by containment."
+          ],
+          "solution": "Each label is either outside T, in T alone, or in both sets. These three choices determine an ordered comparable pair, giving $3^5=243$.",
+          "concept": "three-state encoding of comparable subsets",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-05",
+          "kind": "choice",
+          "prompt": "To count pairs (S,x), where S is a k-subset of an n-element set and $x\\in S$, which expression counts the same objects by choosing x first? Assume $1\\le k\\le n$.",
+          "answer": "$n\\binom{n-1}{k-1}$.",
+          "choices": [
+            "$n\\binom{n-1}{k-1}$.",
+            "$n\\binom nk$, because S may omit the distinguished x.",
+            "$\\binom nk/k$, because marking an element always removes k representations.",
+            "$\\binom n{k-1}$, because the marked element has no label."
+          ],
+          "solution": "There are n choices for the marked element. The remaining k-1 members must then be selected from the other n-1 labels, guaranteeing that the chosen mark belongs to S.",
+          "concept": "matching both sides of a marked-subset count",
+          "hints": [
+            "The distinguished element must actually lie in the selected subset.",
+            "After selecting it, choose only the remaining members."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "double-counting-06",
+          "kind": "number",
+          "prompt": "In the complete bipartite graph with parts of sizes two and three, count objects $(v,\\{a,b\\})$ where a and b are two distinct neighbors of v and their pair is unordered.",
+          "answer": 9,
+          "hints": [
+            "Fix the center v before selecting its two neighbors.",
+            "The two sides have different degrees, so split the vertex sum by side."
+          ],
+          "solution": "The two vertices on the first side each have three neighbors and contribute $\\binom32=3$ objects. The other three vertices each contribute $\\binom22=1$. The total is $2(3)+3(1)=9$.",
+          "concept": "centered neighbor-pair incidences",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-07",
+          "kind": "number",
+          "prompt": "Let E have eight labels and let A be a fixed three-element subset. Compute the sum of $|S\\cap A|$ over all four-element subsets S of E.",
+          "answer": 105,
+          "hints": [
+            "Interpret each contribution as one choice of a marked element of A inside S.",
+            "Choose that marked element first and then fill the rest of S."
+          ],
+          "solution": "The sum counts pairs (S,a) with a in both S and A. Choose a from A in three ways, then choose the remaining three members of S from the other seven labels. This gives $3\\binom73=105$.",
+          "concept": "weighted subset sum as marked incidences",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-08",
+          "kind": "proof",
+          "prompt": "Order a double-counting and parity proof that every finite undirected simple graph has an even number of odd-degree vertices.",
+          "answer": [
+            3,
+            1,
+            5,
+            2,
+            4
+          ],
+          "choices": [
+            "Counting D by vertices gives $|D|=\\sum_v\\deg(v)$, while counting it by edges gives $|D|=2|E|$.",
+            "Modulo two, each even degree contributes zero and each odd degree contributes one, so the degree sum has the parity of the number of odd-degree vertices.",
+            "Let D contain pairs (e,v), where e is an edge and v is one of its endpoints.",
+            "Because that sum is even, the number of odd-degree vertices is even.",
+            "Thus the degree sum is even."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "proof_rationales": {
+            "3": "The incidence set retains one choice of endpoint, so it can be counted from either graph object type.",
+            "1": "Every vertex contributes its incident-edge count and every simple edge contributes its two distinct endpoints.",
+            "5": "Twice an integer edge count is even, which determines the parity of the equal degree sum.",
+            "2": "Replacing each integer degree by its parity turns the total into the count of odd summands modulo two.",
+            "4": "The already established even total forces an even count of the degrees contributing one modulo two."
+          },
+          "solution": "Count the same edge–endpoint pairs by vertices and by edges to obtain an even degree sum. Its parity equals the number of odd-degree vertices, so that number must be even.",
+          "concept": "handshaking and odd-degree parity",
+          "hints": [
+            "First count edge–endpoint incidences in two ways.",
+            "Then reduce the resulting degree sum modulo two."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "double-counting-09",
+          "kind": "vector",
+          "prompt": "A family of three-element subsets of seven labels is given in which every unordered pair of labels lies in exactly one block. Enter [number of blocks, number of blocks containing a fixed label].",
+          "answer": [
+            7,
+            3
+          ],
+          "hints": [
+            "Count pair–block incidences to get the total number of blocks.",
+            "For the fixed label, count its partners within the blocks containing it."
+          ],
+          "solution": "There are $\\binom72=21$ pairs and each block contains three pairs, so the family has seven blocks. For a fixed label, its six partners occur two at a time in blocks containing it, giving three such blocks. These are consequences of the assumed family, not an existence proof from integrality alone.",
+          "concept": "pair-balanced blocks by two incidence counts",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "double-counting-10",
+          "kind": "choice",
+          "prompt": "Nonnegative integers $v,b,k,r,\\lambda$ with $1\\le k\\le v$ satisfy $vr=bk$ and $r(k-1)=\\lambda(v-1)$. What follows from these two equalities alone?",
+          "answer": "They pass two necessary incidence-count consistency checks; existence of a block family still requires further justification.",
+          "choices": [
+            "A block family with all the required pair and point incidences necessarily exists.",
+            "Every family with b arbitrary k-element blocks automatically has those exact pair multiplicities.",
+            "They pass two necessary incidence-count consistency checks; existence of a block family still requires further justification.",
+            "No incidence construction can exist, because a design may not obey two counting equations at once."
+          ],
+          "solution": "Double counting derives necessary equations from a hypothetical regular family. Satisfying those equations does not reverse the implication or produce the blocks. A construction or an applicable existence theorem is still required.",
+          "concept": "necessary parameter relations versus existence",
+          "hints": [
+            "The derivation starts by assuming the incidence family exists.",
+            "A necessary condition cannot be reversed without an additional argument."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "pigeonhole-and-ramsey-style-arguments",
+      "title": "Pigeonhole and Ramsey-style arguments",
+      "summary": "Build finite classifications that force a repeated structure, distinguish sufficient thresholds from sharp ones, and prove the elementary two-color triangle theorem.",
+      "objectives": [
+        "Choose an exhaustive, unambiguous finite classification and derive a deterministic guarantee.",
+        "Prove sharpness using a construction that attains the proposed extremal bound.",
+        "Use the six-vertex same-color triangle argument and its five-cycle counterexample without claiming general Ramsey computations."
+      ],
+      "sections": [
+        {
+          "heading": "Choose the boxes and justify their capacities",
+          "body": "If n objects are assigned to b labeled boxes with $b\\ge1$, some box has at least $\\lceil n/b\\rceil$ objects. More generally, if avoiding a desired event restricts box i to at most $c_i$ objects, then $1+\\sum_i c_i$ objects force a violation. The classification must assign every object to one definite box. Shared boundaries in geometric partitions or overlapping descriptions need a tie rule. The conclusion concerns every permitted assignment, so an average under a random model is not a substitute for the universal guarantee."
+        },
+        {
+          "heading": "A sufficient threshold is not automatically the least one",
+          "body": "A partition can prove that N objects suffice without proving that fewer objects never suffice. To show that a threshold N is least for a property preserved when more objects are added, also construct N-1 permitted objects avoiding that property. For distance or difference problems, grouping into intervals or short chains can exploit the actual object constraints better than merely dividing the total by the number of categories. Any claimed minimum should match both the universal argument and its smaller counterexample, rather than only the first convenient partition found."
+        },
+        {
+          "heading": "Balancing gives a sharp repeated-pair bound",
+          "body": "If box i contains $n_i$ objects, the total number of unordered pairs sharing a box is $\\sum_i\\binom{n_i}{2}$. At a minimum, two loads cannot differ by at least two: moving one object from a load a to a load c with $a\\ge c+2$ lowers the pair count by $a-c-1>0$. Write $n=qb+r$ with $0\\le r<b$. Therefore a minimizing assignment has r boxes of size q+1 and b-r of size q, giving $r\\binom{q+1}{2}+(b-r)\\binom q2$. Such a balanced assignment exists, so this lower bound is attained, not merely sufficient. The argument concerns a finite deterministic allocation problem."
+        },
+        {
+          "heading": "The elementary two-color triangle theorem",
+          "body": "Color every edge of a complete graph on six vertices red or blue. From one vertex v, at least three of its five incident edges share a color; call it red and name the other endpoints a,b,c. If one edge among a,b,c is red, it completes a red triangle with v. If none is red, all three edges among a,b,c are blue, forming a blue triangle. Thus some monochromatic triangle exists, though its color is not prescribed. For five vertices, color the edges of a five-cycle red and its remaining edges blue; both color graphs are five-cycles with no triangle. This proves the exact elementary value $R(3,3)=6$. No values for larger Ramsey problems are inferred from this one proof."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Three categories can contain at most 1, 3 and 2 objects respectively if a prescribed violation is to be avoided. Find the least number of objects that forces a violation, assuming arbitrary placements into the categories are allowed.",
+          "steps": [
+            "Avoiding a violation permits at most 1+3+2=6 objects altogether.",
+            "Seven objects therefore exceed at least one category's permitted capacity.",
+            "To check minimality, put exactly 1, 3 and 2 objects in the three categories.",
+            "This six-object arrangement avoids every violation and supplies the smaller counterexample."
+          ],
+          "result": "Seven is the least forcing number under the stated placement rules."
+        },
+        {
+          "prompt": "Place eleven objects into four boxes. Find the minimum possible number of unordered same-box pairs.",
+          "steps": [
+            "Write $11=4(2)+3$.",
+            "A minimizing load vector must be balanced; a transfer between loads differing by two or more would reduce the pair count.",
+            "Use loads $[3,3,3,2]$, which sum to eleven.",
+            "Their pair count is $3\\binom32+\\binom22=9+1=10$, and this balanced allocation attains it."
+          ],
+          "result": "The sharp minimum is ten same-box pairs, rather than a statement about an expected random allocation."
+        }
+      ],
+      "questions": [
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-01",
+          "kind": "number",
+          "prompt": "Four categories may hold at most [2,4,1,3] objects respectively without a violation. Arbitrary category placements are allowed. What is the least number of objects that guarantees a category exceeds its own limit?",
+          "answer": 11,
+          "hints": [
+            "Add the permitted capacities when no violation occurs.",
+            "An allocation attaining all capacities proves the smaller case is possible."
+          ],
+          "solution": "Avoiding all violations permits at most $2+4+1+3=10$ objects. Eleven therefore force a violation. The allocation [2,4,1,3] shows that ten do not, proving minimality.",
+          "concept": "unequal-capacity pigeonhole threshold",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-02",
+          "kind": "number",
+          "prompt": "What is the least number of distinct integers selected from {0,1,...,8} that guarantees two selected values differ by at most two?",
+          "answer": 4,
+          "hints": [
+            "Partition the interval into three groups whose internal differences are small enough.",
+            "Find a three-element selection that avoids the requested pair."
+          ],
+          "solution": "The three groups {0,1,2}, {3,4,5}, {6,7,8} each have diameter two. Four selections force two into one group. The three values {0,3,6} have all pair distances at least three, so the threshold four is sharp.",
+          "concept": "sharp closeness threshold in a finite interval",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-03",
+          "kind": "vector",
+          "prompt": "Seventeen specimens are classified by three binary features, with all eight feature types allowed. Enter [the largest L such that some type must contain at least L specimens, the minimum possible number of unordered same-type specimen pairs].",
+          "answer": [
+            3,
+            10
+          ],
+          "hints": [
+            "The three binary features determine eight disjoint types.",
+            "For the pair count, compare balanced versus uneven type occupancies."
+          ],
+          "solution": "There are eight categories, so some type has at least $\\lceil17/8\\rceil=3$ specimens. To minimize same-type pairs, balance the loads as [3,2,2,2,2,2,2,2]. This has $\\binom32+7\\binom22=10$ pairs. The allocation is permitted and attains both bounds.",
+          "concept": "balanced multiplicities and repeated-pair guarantees",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-04",
+          "kind": "choice",
+          "prompt": "For a property preserved when additional objects are included, an argument proves every selection of N objects has the property. What else establishes that N is the least forcing size?",
+          "answer": "An allowed selection of N-1 objects that does not have the property.",
+          "choices": [
+            "One selection of N objects that does have the property.",
+            "An allowed selection of N-1 objects that does not have the property.",
+            "A random sample whose average behavior resembles the property.",
+            "A second proof of the same sufficient N, without any smaller counterexample."
+          ],
+          "solution": "The universal argument shows sufficiency. A property-avoiding selection of N-1 establishes failure at that size, and monotonicity rules out any smaller size as a universal forcing threshold. An example satisfying the property cannot show minimality.",
+          "concept": "sufficiency plus a sharpness witness",
+          "hints": [
+            "A least threshold needs both an upper and a lower bound.",
+            "The lower-bound witness must avoid the property."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-05",
+          "kind": "number",
+          "prompt": "On vertices {0,1,2,3,4}, color an edge red when its endpoints are consecutive modulo five, including {4,0}; color every other edge blue. How many vertex triples form a monochromatic triangle?",
+          "answer": 0,
+          "hints": [
+            "Inspect both color graphs rather than only the red one.",
+            "The complement of the five-cycle is another five-cycle."
+          ],
+          "solution": "The red edges form a five-cycle, which has no triangle. The blue complement is also a five-cycle, and also has no triangle. Thus none of the ten vertex triples is monochromatic; this is a five-vertex counterexample, not a six-vertex one.",
+          "concept": "explicit smaller Ramsey counterexample",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-06",
+          "kind": "choice",
+          "prompt": "Every edge of a complete graph on six vertices is colored red or blue. Which conclusion is forced by the elementary triangle argument?",
+          "answer": "There is a red triangle or a blue triangle, but a particular one of the two colors is not prescribed.",
+          "choices": [
+            "There must be a red triangle, even if every edge is blue.",
+            "There must be a triangle containing both colors.",
+            "Every selected triple of vertices has a monochromatic triangle.",
+            "There is a red triangle or a blue triangle, but a particular one of the two colors is not prescribed."
+          ],
+          "solution": "The argument first finds three same-color edges from one vertex, then splits into two cases. One case gives a triangle in that color and the other gives a triangle in the opposite color. All-blue and all-red colorings show why neither specific color is universally forced.",
+          "concept": "existence of one unspecified-color structure",
+          "hints": [
+            "The proof's two cases may end in different colors.",
+            "Check the two constant-color edge assignments before claiming a specific color."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-07",
+          "kind": "number",
+          "prompt": "Six distinct integers are selected from {1,2,...,8}. What is the minimum possible number of selected unordered pairs differing by exactly one?",
+          "answer": 3,
+          "hints": [
+            "Separate the selected integers into maximal consecutive runs.",
+            "Two unselected integers can split the selected values into at most three runs."
+          ],
+          "solution": "Encode a selection by an eight-bit membership string with six ones and two zeros. The ones form at most three runs, and a run of length t contributes t-1 adjacent selected pairs. Thus at least $6-3=3$ pairs occur. The selection {1,2,4,5,7,8} attains three.",
+          "concept": "density forces a sharp adjacent-pair count",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-08",
+          "kind": "proof",
+          "prompt": "Order the elementary proof that every red/blue edge coloring of the complete graph on six vertices contains a monochromatic triangle.",
+          "answer": [
+            2,
+            4,
+            1,
+            5,
+            3
+          ],
+          "choices": [
+            "If an edge among a,b,c is red, its endpoints and v form a red triangle.",
+            "Fix a vertex v and consider its five incident edges.",
+            "These cases exhaust the edges among a,b,c, so a monochromatic triangle always exists.",
+            "At least three of these edges share a color; rename that color red and call their other endpoints a,b,c.",
+            "If no edge among a,b,c is red, all three such edges are blue and a,b,c form a blue triangle."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "A complete graph on six vertices supplies exactly five edges at the chosen vertex.",
+            "4": "Five objects in two color categories force at least three in one category; renaming colors is permitted by the symmetry of the claim.",
+            "1": "Both endpoint-to-v edges are red by their selection, so a red edge between those endpoints completes the three red sides.",
+            "5": "Only two colors are allowed, so absence of a red edge on those three vertices forces every edge there to be blue.",
+            "3": "Either there is a red edge among the selected endpoints or there is none, and each established case gives the required structure."
+          },
+          "solution": "Choose a vertex, find three edges in one color, and inspect the edges between their other endpoints. A matching-color edge closes a triangle through the chosen vertex; if there is none, those three endpoints form an opposite-color triangle.",
+          "concept": "two-color six-vertex triangle proof",
+          "hints": [
+            "Use pigeonhole on the five edges incident with one vertex.",
+            "The two conditional triangle cases can be proved in either order."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-09",
+          "kind": "number",
+          "prompt": "What is the least number of distinct integers selected from {1,2,...,12} that guarantees a pair differing by exactly four?",
+          "answer": 9,
+          "hints": [
+            "Place values in chains linked by increments of four.",
+            "Each three-vertex chain has at most two selections without selecting neighboring chain values."
+          ],
+          "solution": "Partition into the four chains {1,5,9}, {2,6,10}, {3,7,11}, {4,8,12}. In each chain, avoiding difference four permits at most two selected values. Nine selections therefore force a forbidden pair. The eight values {1,2,3,4,9,10,11,12} avoid difference four, so nine is least.",
+          "concept": "chain capacities with an attaining smaller example",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pigeonhole-and-ramsey-style-arguments-10",
+          "kind": "proof",
+          "prompt": "Let n objects be allocated to b labeled boxes, where $b\\ge1$ and $n=qb+r$ with $0\\le r<b$. A box of size t contributes $\\binom t2$ unordered same-box pairs. Order a proof that the sharp minimum pair count is $r\\binom{q+1}{2}+(b-r)\\binom q2$.",
+          "answer": [
+            4,
+            2,
+            5,
+            3,
+            1
+          ],
+          "choices": [
+            "Its pair count is $r\\binom{q+1}{2}+(b-r)\\binom q2$, equal to the minimizing form and attained by this construction.",
+            "In a minimizing allocation, loads $a\\ge c+2$ are impossible: moving one object from a to c lowers the pair count by $a-c-1>0$.",
+            "An allocation with r boxes of size q+1 and b-r boxes of size q exists, since these are nonnegative integer loads summing to n.",
+            "The finite nonempty set of allocations has an allocation minimizing the nonnegative integer pair count.",
+            "Thus minimizing loads differ by at most one; their total forces exactly r loads q+1 and b-r loads q."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "4": "There are finitely many assignments into a positive finite number of boxes, and at least one exists, so a minimum is attained.",
+            "2": "The explicit change in the two affected binomial pair counts contradicts minimality whenever the loads differ by at least two.",
+            "5": "A balanced integer load vector with the stated total has only the quotient and quotient-plus-one as entries, with remainder-many larger entries.",
+            "3": "The quotient–remainder load vector is feasible independently of the argument that every minimizing vector must be balanced.",
+            "1": "Both the minimizing shape and a feasible allocation share the calculated pair cost, proving the lower bound is sharp."
+          },
+          "solution": "A minimum exists. A transfer lowers its pair count whenever two loads differ by at least two, so every minimizer has quotient–remainder-balanced loads. Such a load vector is feasible and has the stated pair count, which proves both the bound and its attainment.",
+          "concept": "exchange proof of a sharp repeated-pair bound",
+          "hints": [
+            "First ensure a minimum exists among the finite allocations.",
+            "Use a one-object transfer to rule out an unbalanced minimizer, then supply a balanced allocation."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    }
+  ]
+}
