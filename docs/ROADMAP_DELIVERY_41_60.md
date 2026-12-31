@@ -10,8 +10,8 @@ Every cycle requires a substantive implementation, review and improvement, relev
 | 42 | Vector spaces: third linear-algebra stage | Complete | `24bf00d`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52917383203) |
 | 43 | Differentiation: third calculus stage | Complete | `5ca9dee`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52919526592) |
 | 44 | Sequences and series: third real-analysis stage | Complete | `23c2af6`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52920715706) |
-| 45 | Enumerative combinatorics: third discrete-math stage | In progress | Final local verification complete; source push follows |
-| 46 | Discrete distributions and moments exploration | Pending | |
+| 45 | Enumerative combinatorics: third discrete-math stage | Complete | `37da0bd`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52921539756) |
+| 46 | Discrete distributions and moments exploration | In progress | Production/browser gates complete; push follows |
 | 47 | Bases, subspaces and dimension exploration | Pending | |
 | 48 | Derivative rules and local models exploration | Pending | |
 | 49 | Sequence tails, subsequences and series exploration | Pending | |
@@ -75,4 +75,12 @@ Two reviewers reworked every answer and read all teaching/examples. The independ
 
 The final full backend run passes 1,046 cases, mypy across 58 app files and Ruff check/format across 118 files. Strict rendering validates 8,947 fragments and 89 proof graphs. All five roadmaps now have three complete authored six-lesson stages: 90 lessons, 180 worked examples, 900 originals and 180 reserved items. Earlier banks and 144 alternate forms are unchanged. API journeys preserve frozen recovery and disambiguate the probability/discrete `stars-and-bars` identities.
 
-The frontend runtime and verified 557-page build remain unchanged. Read-only browser checks confirm the discrete third-stage lesson, the exact overlapping-capacity example 36−15−10+1=12, scoped exam/diagnostic links, thirty rendered formulas, zero KaTeX errors and no page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source push and remote evidence follow.
+The frontend runtime and verified 557-page build remain unchanged. Read-only browser checks confirm the discrete third-stage lesson, the exact overlapping-capacity example 36−15−10+1=12, scoped exam/diagnostic links, thirty rendered formulas, zero KaTeX errors and no page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source `37da0bd7c52194722d9ef04d167fd2b8783d2dc3` was pushed and all five CI jobs passed in [run 52921539756](https://github.com/akashew32/BrainHub/actions/runs/52921539756). Cycle 45 is complete.
+
+## Cycle 46 — discrete distributions and moments exploration
+
+Added the public Discrete Distributions Lab with exact weighted-record normalization, rational-value merging, inclusive CDF/lower quantiles, nonlinear/affine/capped transformations, independent-copy convolution versus repeated draws, and exact binomial laws. Bounded count laws expose PGFs, factorial second moments and the complete positive-level tail sum. Six canonical third-stage topics link to metadata-only discovery; all older routes remain. [DISTRIBUTIONS_LAB_REVIEW.md](DISTRIBUTIONS_LAB_REVIEW.md) specifies grammar, support and work limits.
+
+Independent review recomputed all thirteen n=12,p=1/3 masses, quantile boundaries, transformation and moment identities. Review added field-linked errors, reset of invalid queries, focus transfer to a surviving record, bounded functional row updates and a precise constant-variance explanation. The tail-sum identity is independently compared with weighted means. Forty-eight model cases enumerate 63 finite ticket laws and their transformed/independent-pair outcomes, plus labeled Bernoulli outcomes for every n=0..8 at five probabilities. Fifteen interaction/hydration cases and twelve route cases cover raw partial inputs, reset, hidden parameters, result invalidation, focus, actual server markup and no network/storage I/O.
+
+The first integrated run passed 1,524 frontend cases and found one stale probability-directory count. Updating the exact count passed all 57 directory cases; a clean full rerun passes all 1,525 cases. ESLint, TypeScript and Prettier pass. The production build generates 558 pages. Browser review confirms the merged PMF [1/4,3/4], mean 3/8, variance 3/64, lower-quantile boundary, preserved partial 1/ input with disabled stale reveals, a working reset, and binomial n=4,p=1/3 mean 4/3, variance 8/9 and G(1/2)=625/1296. At 390px there is no page overflow and all buttons are at least 47px. The lab makes no learning writes. The unchanged backend passed 1,046 cases in cycle45. Push and remote evidence follow.

@@ -23,14 +23,14 @@ afterEach(() => {
 });
 
 describe("server-rendered exploration directory route", () => {
-  it("renders all nine distinct lab URLs in ten subject-context cards with canonical topic and stage links", async () => {
+  it("renders all ten distinct lab URLs in eleven subject-context cards with canonical topic and stage links", async () => {
     render(await page());
     expect(metadata.title).toBe("Mathematics Exploration Labs — BrainHub");
     expect(screen.getByRole("heading", { level: 1, name: "Mathematics exploration labs" })).toBeVisible();
     const cards = screen.getAllByRole("article"),
       entries = explorationDirectory();
-    expect(cards).toHaveLength(10);
-    expect(screen.getByText(/Showing 10 of 10 curriculum connections · 9 distinct lab pages/)).toBeVisible();
+    expect(cards).toHaveLength(11);
+    expect(screen.getByText(/Showing 11 of 11 curriculum connections · 10 distinct lab pages/)).toBeVisible();
     for (const [index, entry] of entries.entries()) {
       const card = within(cards[index]);
       expect(card.getByRole("heading", { level: 3, name: entry.label })).toBeVisible();
@@ -81,9 +81,13 @@ describe("server-rendered exploration directory route", () => {
     "server-filters the $title subject with correct active and removal links",
     async ({ slug, title }) => {
       render(await page({ subject: slug }));
-      expect(screen.getAllByRole("article")).toHaveLength(2);
+      expect(screen.getAllByRole("article")).toHaveLength(slug === "probability" ? 3 : 2);
       expect(screen.getByRole("combobox", { name: "Subject" })).toHaveValue(slug);
-      expect(screen.getByText(new RegExp(`Showing 2 of 10 curriculum connections.*${title}`))).toBeVisible();
+      expect(
+        screen.getByText(
+          new RegExp(`Showing ${slug === "probability" ? 3 : 2} of 11 curriculum connections.*${title}`),
+        ),
+      ).toBeVisible();
       expect(screen.getByRole("link", { name: `Remove subject: ${title}` })).toHaveAttribute(
         "href",
         "/roadmaps/explore",
@@ -130,7 +134,7 @@ describe("server-rendered exploration directory route", () => {
     view.rerender(await page());
     expect(screen.getByRole("searchbox")).toHaveValue("");
     expect(screen.getByRole("combobox")).toHaveValue("all");
-    expect(screen.getAllByRole("article")).toHaveLength(10);
+    expect(screen.getAllByRole("article")).toHaveLength(11);
   });
   it.each([
     { subject: ["probability", "calculus"], q: ["conditional", "limits"] },
@@ -140,7 +144,7 @@ describe("server-rendered exploration directory route", () => {
     "ignores unknown, repeated and malformed fields visibly without exposing their raw values %#",
     async (query) => {
       render(await page(query));
-      expect(screen.getAllByRole("article")).toHaveLength(10);
+      expect(screen.getAllByRole("article")).toHaveLength(11);
       expect(screen.getByRole("searchbox")).toHaveValue("");
       expect(screen.getByRole("combobox")).toHaveValue("all");
       expect(screen.getByRole("status")).toHaveTextContent("Some URL filters were ignored.");
@@ -195,7 +199,7 @@ describe("server-rendered exploration directory route", () => {
     expect(
       screen.getByText(/Stage numbers below describe curriculum context, not completion or readiness/),
     ).toBeVisible();
-    expect(screen.getAllByText("Curriculum context")).toHaveLength(10);
+    expect(screen.getAllByText("Curriculum context")).toHaveLength(11);
   });
   it("adds a landing discovery link without displacing topic library or owned-data controls", () => {
     render(<RoadmapsPage />);

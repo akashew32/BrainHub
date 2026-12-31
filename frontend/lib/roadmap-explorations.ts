@@ -1,5 +1,6 @@
 import {
   RELATIONS_LAB_TOPICS,
+  DISTRIBUTIONS_LAB_TOPICS,
   LIMIT_TOPIC_MODES,
   ROW_REDUCTION_TOPICS,
 } from "@/lib/roadmap-exploration-connections";
@@ -11,6 +12,7 @@ import { LOGIC_LESSONS, type LogicMode } from "@/lib/logic-lab-types";
 export const LINEAR_ALGEBRA_LAB_URL = "/roadmaps/explore/linear-algebra";
 export const LINEAR_SYSTEMS_LAB_URL = "/roadmaps/explore/linear-algebra/systems";
 export const COUNTING_LAB_URL = "/roadmaps/explore/probability";
+export const DISTRIBUTIONS_LAB_URL = "/roadmaps/explore/probability/distributions";
 export const CONDITIONING_LAB_URL = "/roadmaps/explore/probability/conditioning";
 export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
 export const LIMITS_LAB_URL = "/roadmaps/explore/calculus/limits";
@@ -59,6 +61,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
       href: LIMITS_LAB_URL,
       label: "Explore limits and continuity",
       topics: LIMIT_TOPIC_MODES.map((item) => item.topic),
+    },
+    {
+      slug: "probability",
+      href: DISTRIBUTIONS_LAB_URL,
+      label: "Explore discrete distributions and moments",
+      topics: [...DISTRIBUTIONS_LAB_TOPICS],
     },
     ...(["real-analysis", "discrete-math"] as const).map((subject) => ({
       slug: subject,

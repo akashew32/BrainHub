@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import RoadmapPage from "@/app/roadmaps/[slug]/page";
 import {
   CONDITIONING_LAB_URL,
+  DISTRIBUTIONS_LAB_URL,
   COUNTING_LAB_URL,
   explorationForLesson,
   explorationForRoadmap,
@@ -18,11 +19,12 @@ it.each(["conditional-probability", "bayes-theorem-and-odds", "independence-and-
     expect(explorationForLesson("calculus", topic)).toBeNull();
   },
 );
-it("keeps the original counting discovery contract and lists both probability labs", () => {
+it("keeps the original counting discovery contract and lists all probability labs", () => {
   expect(explorationForRoadmap("probability")?.href).toBe(COUNTING_LAB_URL);
   expect(explorationsForRoadmap("probability").map((x) => x.href)).toEqual([
     COUNTING_LAB_URL,
     CONDITIONING_LAB_URL,
+    DISTRIBUTIONS_LAB_URL,
   ]);
   expect(explorationsForRoadmap("constructor")).toEqual([]);
   expect(explorationForLesson("probability", "kolmogorov-axioms")).toBeNull();

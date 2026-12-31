@@ -24,3 +24,12 @@ export const LIMIT_TOPIC_MODES = [
   { topic: "intermediate-and-extreme-value-theorems", mode: "bisection" },
   { topic: "epsilon-delta-intuition", mode: "epsilon-delta" },
 ] as const;
+
+export const DISTRIBUTIONS_LAB_TOPICS = [
+  "pmfs-and-cdfs",
+  "bernoulli-binomial-geometric-and-poisson-laws",
+  "expectation-and-tail-sum-formulas",
+  "variance-covariance-and-correlation",
+  "indicators-and-linearity-of-expectation",
+  "probability-generating-functions",
+] as const;
