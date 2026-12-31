@@ -14,7 +14,7 @@ from app.db.base import RoadmapAssessmentSession, RoadmapQuestionAttempt, Roadma
 from app.db.session import SessionLocal
 from app.services import study
 from app.services.assessment_sessions import freeze_questions
-from app.services.curriculum import questions_for, stage_for
+from app.services.curriculum import questions_for, stage_for, stages_for
 
 NOW = datetime(2026, 12, 11, 12)
 SUBJECT = "probability"
@@ -143,9 +143,13 @@ def test_initial_guidance_is_private_readonly_answer_free_and_advisory(client):
     assert [
         (stage["stage_index"], stage["ready_lessons"], len(stage["lessons"]))
         for stage in result["stages"]
-    ] == [(0, 0, 6), (1, 0, 6)]
+    ] == [(stage["stage_index"], 0, len(stage["lessons"])) for stage in stages_for(SUBJECT)]
     assert result["stages"][0]["readiness_url"] == f"/roadmaps/{SUBJECT}/exam"
     assert result["stages"][1]["readiness_url"] == f"/roadmaps/{SUBJECT}/exam?stage=2"
+    for stage in result["stages"]:
+        index = stage["stage_index"]
+        suffix = f"?stage={index + 1}" if index else ""
+        assert stage["readiness_url"] == f"/roadmaps/{SUBJECT}/exam{suffix}"
     assert "leaves every lesson available to browse" in result["notice"]
 
     def check(value):
@@ -313,14 +317,28 @@ def test_guidance_uses_compatible_owned_full_practice_not_legacy_flags_or_other_
 
 
 def test_all_current_authored_stages_can_be_complete_without_claiming_no_review_remains(client):
-    qualify_stage(client, 0)
-    qualify_stage(client, 1)
+    for stage in stages_for(SUBJECT):
+        qualify_stage(client, stage["stage_index"])
     result = guidance(client)
     assert result["focus_stage_index"] is None
     assert all(stage["ready_lessons"] == 6 and not stage["lessons"] for stage in result["stages"])
     assert (
         plan(client)["recommendation"] is not None
     )  # Unseen alternate forms remain legitimate practice.
+
+
+def test_third_stage_is_the_next_full_practice_gap_after_both_earlier_stages(client):
+    qualify_stage(client, 0)
+    qualify_stage(client, 1)
+    result = guidance(client)
+    assert result["focus_stage_index"] == 2
+    previous = [stage for stage in result["stages"] if stage["stage_index"] < 2]
+    assert all(stage["ready_lessons"] == 6 and not stage["lessons"] for stage in previous)
+    third = next(stage for stage in result["stages"] if stage["stage_index"] == 2)
+    assert third["ready_lessons"] == 0
+    assert {lesson["topic_slug"] for lesson in third["lessons"]} == {
+        lesson["topic_slug"] for lesson in stage_for(SUBJECT, 2)["lessons"]
+    }
 
 
 def test_guidance_outage_fails_honestly_but_frozen_assignment_answers_budget_and_uuid_replay_survive(

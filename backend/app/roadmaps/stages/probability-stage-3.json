@@ -1,0 +1,1485 @@
+{
+  "version": 1,
+  "roadmap_slug": "probability",
+  "stage_index": 2,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare 18.05: discrete random variables and expectation, Class 4 slides",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2014/resources/mit18_05s14_class4slides/"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.05: probability readings, including variance and covariance",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_probability.pdf"
+    },
+    {
+      "title": "University of Cambridge: Richard Weber probability notes, probability-generating functions",
+      "url": "https://www.statslab.cam.ac.uk/~rrw1/prob/prob-weber.pdf"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "pmfs-and-cdfs",
+      "title": "PMFs and CDFs",
+      "summary": "Turn masses into cumulative probabilities, recover jumps, and transform or condition a discrete law without losing endpoints.",
+      "objectives": [
+        "Normalize a countable mass function and distinguish point mass from cumulative mass.",
+        "Recover interval probabilities, atoms and quantiles from a right-continuous CDF.",
+        "Push a finite law through a many-to-one map and renormalize a conditioned law."
+      ],
+      "sections": [
+        {
+          "heading": "A mass function describes values, not labels of sample points",
+          "body": "A discrete random variable takes values in a finite or countable set S. Its probability mass function is $p_X(x)=P(X=x)$, with $p_X(x)\\ge0$ and $\\sum_{x\\in S}p_X(x)=1$. Different elementary outcomes may produce the same numerical value; their probabilities must be added before assigning that value a mass. A proposed table of nonnegative weights is not a probability law until its total has been checked or a stated normalization has been applied. Values outside the listed support have mass zero; a table entry equal to zero need not be retained as part of the positive-mass support."
+        },
+        {
+          "heading": "CDFs include their right endpoint",
+          "body": "The cumulative distribution function is $F_X(t)=P(X\\le t)$. It is nondecreasing, right-continuous, and tends to zero and one at the two ends of the real line. With finite support it is a step function. A countably infinite discrete support can instead be dense, so flat intervals between adjacent atoms need not exist. For every discrete law its jump at x is still $p_X(x)=F_X(x)-F_X(x^-)$, where $F_X(x^-)=P(X<x)$. In particular, $P(a<X\\le b)=F_X(b)-F_X(a)$, while $P(a\\le X\\le b)=F_X(b)-F_X(a^-)$ for $a\\le b$. Replacing a strict endpoint by an inclusive endpoint can change an answer by an entire atom."
+        },
+        {
+          "heading": "Quantiles and transformed values",
+          "body": "For $0<u<1$, use the lower quantile $q(u)=\\inf\\{x:F_X(x)\\ge u\\}$. This convention matters when a target cumulative probability lands on a jump. If $Y=g(X)$, calculate $P(Y=y)=\\sum_{x:g(x)=y}p_X(x)$; a non-injective map can merge several original atoms. Squaring a signed variable, for example, merges the positive and negative preimages of a nonzero square. Writing $p_Y(y)=p_X(g^{-1}(y))$ is unsafe when there is more than one preimage or when no inverse exists."
+        },
+        {
+          "heading": "Condition the law, not the coordinate system",
+          "body": "For an event B with positive probability, the conditional mass is $P(X=x\\mid B)=P(\\{X=x\\}\\cap B)/P(B)$. If B is an event determined by X, discard the excluded atoms and divide each remaining mass by their total. The remaining values keep their original numerical labels; conditioning does not relabel a value of six as a value of three merely because three atoms remain. A CDF alone determines the unconditional law of X, but conditioning on an event involving other variables generally needs their joint information."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A sensor emits values -1, 2 and 5 with respective weights 2, 3 and 5. Find its normalized masses and $P(-1<X\\le2)$.",
+          "steps": [
+            "The weights total ten, so divide each by ten.",
+            "The masses are $[1/5,3/10,1/2]$ at the stated values.",
+            "The interval $(-1,2]$ includes only the value 2; alternatively subtract $F(-1)$ from $F(2)$.",
+            "This gives $1/2-1/5=3/10$."
+          ],
+          "result": "The normalized mass vector is $[1/5,3/10,1/2]$ and the interval probability is $3/10$."
+        },
+        {
+          "prompt": "Let X be uniform on {-3,-1,1,3} and let $Y=|X|$. Find the law of Y and its lower 0.6 quantile.",
+          "steps": [
+            "The preimages of 1 are -1 and 1; the preimages of 3 are -3 and 3.",
+            "Each Y-value therefore has probability one half.",
+            "The CDF is zero below 1, one half from 1 through values below 3, and one from 3 onward.",
+            "The first value whose CDF reaches 0.6 is 3."
+          ],
+          "result": "$P(Y=1)=P(Y=3)=1/2$, and $q_Y(0.6)=3$."
+        }
+      ],
+      "questions": [
+        {
+          "id": "pmfs-and-cdfs-01",
+          "kind": "number",
+          "prompt": "X takes values -2, 0 and 3 with respective nonnegative weights 1, 2 and 5. After normalization, what is $P(X=0)$?",
+          "answer": 0.25,
+          "hints": [
+            "Add all weights before interpreting them as probabilities.",
+            "Use the weight of the requested atom divided by the total."
+          ],
+          "solution": "The total weight is $1+2+5=8$. The atom at zero has mass $2/8=1/4$; a mass is not its raw weight.",
+          "concept": "normalizing a mass function",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-02",
+          "kind": "number",
+          "prompt": "X takes values -2, 1 and 4 with respective probabilities 0.2, 0.5 and 0.3. What is its CDF value $F_X(-1)$?",
+          "answer": 0.2,
+          "hints": [
+            "A CDF accumulates all masses at values no greater than its argument.",
+            "List the support points that are at most -1."
+          ],
+          "solution": "The event $X\\le-1$ includes only the atom at -2. Its probability is 0.2, even though -1 itself is not a possible value.",
+          "concept": "CDF between support points",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-03",
+          "kind": "number",
+          "prompt": "X has masses 1/4, 1/2 and 1/4 at -1, 2 and 5. Find the CDF jump $F_X(2)-F_X(2^-)$.",
+          "answer": 0.5,
+          "hints": [
+            "The jump at a support value is the mass of that value.",
+            "Subtract the mass strictly below 2 from the mass at most 2."
+          ],
+          "solution": "The left limit includes only -1, while the CDF at 2 includes -1 and 2. The difference is the atom at 2, namely $1/2$.",
+          "concept": "recovering an atom from a jump",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-04",
+          "kind": "vector",
+          "prompt": "X has probabilities [0.1,0.2,0.4,0.3] at the ordered values [-1,1,4,7]. Enter $[P(1<X\\le4),P(1\\le X\\le4)]$.",
+          "answer": [
+            0.4,
+            0.6
+          ],
+          "hints": [
+            "Treat the two lower endpoints separately.",
+            "Identify which listed support values lie in each interval before summing."
+          ],
+          "solution": "The first interval excludes 1 and includes only the atom at 4, giving 0.4. The second includes both 1 and 4, so its mass is $0.2+0.4=0.6$. Changing that one endpoint adds an entire atom.",
+          "concept": "strict and inclusive interval endpoints",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-05",
+          "kind": "number",
+          "prompt": "X is uniform on {-2,-1,0,1,2} and $Y=X^2$. What is $P(Y=1)$?",
+          "answer": 0.4,
+          "hints": [
+            "Find all preimages of the requested Y-value.",
+            "Sum the probabilities of both signs that square to 1."
+          ],
+          "solution": "Both $X=-1$ and $X=1$ map to 1. These are disjoint atoms of probability $1/5$ each, so the transformed mass is $2/5$.",
+          "concept": "many-to-one transformation of atoms",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-06",
+          "kind": "choice",
+          "prompt": "A discrete random variable has positive mass at a real number a. Which statement about its CDF is always correct?",
+          "answer": "$F(a)=P(X\\le a)$ includes the mass at a, and $F(a)-F(a^-)=P(X=a)$.",
+          "choices": [
+            "$F(a)=P(X<a)$, so the mass at a is included only at larger arguments.",
+            "$F(a)-F(a^-)=0$ because every CDF is continuous.",
+            "$F(a)=P(X\\le a)$ includes the mass at a, and $F(a)-F(a^-)=P(X=a)$.",
+            "$F(a)=P(X=a)$ even when values smaller than a have positive mass."
+          ],
+          "solution": "By definition the CDF uses $X\\le a$. Its left limit uses $X<a$; their difference is exactly the positive atom. Right-continuity does not eliminate this jump.",
+          "concept": "CDF value versus left limit",
+          "hints": [
+            "Return to the inclusive inequality in the CDF definition.",
+            "Separate the events X<a and X=a."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "pmfs-and-cdfs-07",
+          "kind": "number",
+          "prompt": "The masses at 0, 2 and 6 are respectively 1/4, 1/2 and 1/4. With $q(u)=\\inf\\{x:F(x)\\ge u\\}$, find $q(0.6)$.",
+          "answer": 2,
+          "hints": [
+            "Build the cumulative totals at the three support points.",
+            "Select the first point whose total is at least 0.6."
+          ],
+          "solution": "The cumulative mass is $1/4$ at 0 and $3/4$ at 2. The first support value reaching 0.6 is therefore 2, not an interpolated value between 0 and 2.",
+          "concept": "lower discrete quantile",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-08",
+          "kind": "proof",
+          "prompt": "For real numbers $a\\le b$, order the steps proving that every CDF satisfies $F_X(a)\\le F_X(b)$.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "choices": [
+            "Monotonicity of probability gives $P(X\\le a)\\le P(X\\le b)$.",
+            "Since $a\\le b$, every outcome with $X\\le a$ also has $X\\le b$.",
+            "Using the CDF definition, this is $F_X(a)\\le F_X(b)$.",
+            "Thus $\\{X\\le a\\}\\subseteq\\{X\\le b\\}$."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The order relation on the real thresholds first determines which numerical values qualify.",
+            "4": "The pointwise implication yields a set inclusion between the corresponding events.",
+            "1": "Probability is nondecreasing under event inclusion, so the inclusion yields this inequality.",
+            "3": "Substituting the definition of the distribution function identifies the required claim."
+          },
+          "solution": "The threshold comparison gives the pointwise implication, then event inclusion. Probability monotonicity gives the inequality, and the CDF definition supplies the final notation.",
+          "concept": "CDF monotonicity from event inclusion",
+          "hints": [
+            "Start with the relation between the two events.",
+            "Use monotonicity of probability before substituting CDF notation."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "pmfs-and-cdfs-09",
+          "kind": "number",
+          "prompt": "X has probabilities [0.1,0.2,0.4,0.3] at [0,1,3,6]. Given $X\\ge1$, find $P(X\\le3\\mid X\\ge1)$.",
+          "answer": 0.6666666666666666,
+          "hints": [
+            "Find the total surviving mass first.",
+            "The numerator must satisfy both the condition and the requested event."
+          ],
+          "solution": "The conditioning event has mass $0.2+0.4+0.3=0.9$. Its intersection with $X\\le3$ contains 1 and 3, of mass 0.6. Divide to obtain $0.6/0.9=2/3$.",
+          "concept": "renormalizing a truncated discrete law",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "pmfs-and-cdfs-10",
+          "kind": "vector",
+          "prompt": "X is supported only at 0, 2 and 5. Its CDF satisfies $F(0)=0.2$, $F(2)=0.7$, and $F(5)=1$. Enter its mass vector at [0,2,5].",
+          "answer": [
+            0.2,
+            0.5,
+            0.3
+          ],
+          "hints": [
+            "A support mass is a jump, not the entire cumulative total.",
+            "Subtract consecutive cumulative totals, using zero before the first atom."
+          ],
+          "solution": "There is no mass below 0. Successive CDF differences give $[0.2,0.7-0.2,1-0.7]=[0.2,0.5,0.3]$. The result is nonnegative and sums to one.",
+          "concept": "reconstructing the whole PMF from CDF data",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "topic_slug": "bernoulli-binomial-geometric-and-poisson-laws",
+      "title": "Bernoulli, binomial, geometric, and Poisson laws",
+      "summary": "Choose a count model from its experiment, state geometric conventions, and separate exact laws from approximations and mixtures.",
+      "objectives": [
+        "Match Bernoulli and binomial laws to their independence and constant-probability assumptions.",
+        "Translate between trials-until-success and failures-before-success geometric conventions.",
+        "Use Poisson rate/exposure parameters and recognize when a mixture is not a single binomial law."
+      ],
+      "sections": [
+        {
+          "heading": "One indicator versus a fixed number of trials",
+          "body": "A Bernoulli(p) variable equals one with probability p and zero with probability $1-p$, for $0\\le p\\le1$. A binomial(n,p) count is the sum of n independent Bernoulli(p) trials: $P(K=k)=\\binom nkp^k(1-p)^{n-k}$ for $k=0,\\ldots,n$. Independence and a common success probability are both assumptions, not consequences of observing a count. Sampling without replacement from a small finite population generally gives dependent indicators and a hypergeometric count instead. A fixed sequence of unequal success probabilities also need not produce a binomial law."
+        },
+        {
+          "heading": "State the geometric support before calculating",
+          "body": "Here $T\\sim\\operatorname{Geom}_{1}(p)$ counts trials through the first success, so $P(T=t)=(1-p)^{t-1}p$ for integers $t\\ge1$. Its failure count $G=T-1$ instead has support $0,1,\\ldots$. For $0<p\\le1$, $P(T>m)=(1-p)^m$, $E[T]=1/p$, and $E[G]=(1-p)/p$. The variance of either version is $(1-p)/p^2$. If $0<p<1$ and m,n are nonnegative integers, $P(T>m+n\\mid T>m)=P(T>n)$. At p=1 the waiting time is identically one, and conditioning on an impossible survival event is not defined. At p=0 the first success never occurs, so no proper finite-valued geometric law is being asserted."
+        },
+        {
+          "heading": "Poisson counts use a dimensionless expected count",
+          "body": "For $\\lambda>0$, a Poisson($\\lambda$) law has $P(N=k)=e^{-\\lambda}\\lambda^k/k!$ for $k\\ge0$. The boundary case $\\lambda=0$ is the degenerate law $P(N=0)=1$, with zero mass at every positive integer; this avoids an unstated $0^0$ convention. The mean and variance are $\\lambda$ in both cases. If a homogeneous counting-process model has rate r events per unit time and exposure t, its count parameter is $\\lambda=rt$; the process assumptions justify this model, not the units alone. Independent Poisson counts add their parameters. Merely knowing that two marginals are Poisson does not establish independence, and therefore does not by itself justify adding them into a Poisson law."
+        },
+        {
+          "heading": "Mixtures, rare-event approximations and model checking",
+          "body": "For a binomial count, the approximation $\\operatorname{Bin}(n,p)\\approx\\operatorname{Pois}(np)$ is often useful when n is large and p is small. Its limiting justification keeps $np$ near a fixed value while p tends to zero; it does not turn the approximate probability into an exact finite-n identity. A latent environment selected once can also change the law: if a whole batch uses one randomly selected success probability, its outcomes may be independent conditional on that environment but dependent after averaging over environments. Compute the conditional law within each environment and then mix; substituting the average p into one binomial formula can lose the dependence."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A device is checked until its first success; independent checks succeed with probability 1/5. Find the chance it takes more than three checks and the mean number of failed checks.",
+          "steps": [
+            "Use the trials-count convention T, with G=T-1 failures.",
+            "The event $T>3$ requires three failures, of probability $(4/5)^3=64/125$.",
+            "The mean trial count is $1/(1/5)=5$.",
+            "Subtract the successful final check, giving four failed checks on average."
+          ],
+          "result": "$P(T>3)=64/125$ and $E[G]=4$."
+        },
+        {
+          "prompt": "Two independent Poisson sources have rates 0.4 and 0.7 events per minute. Under these stated process models, find the probability that their combined two-minute count is zero.",
+          "steps": [
+            "Multiply each rate by the two-minute exposure: the parameters are 0.8 and 1.4.",
+            "Independence allows addition of the counts into a Poisson law with parameter 2.2.",
+            "For a Poisson count the zero-count probability is $e^{-\\lambda}$.",
+            "Thus the requested probability is $e^{-2.2}\\approx0.110803$."
+          ],
+          "result": "The combined count is Poisson(2.2) and its zero-count probability is $e^{-2.2}$."
+        }
+      ],
+      "questions": [
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-01",
+          "kind": "number",
+          "prompt": "A Bernoulli variable B has success probability 0.3. What is $P(B=0)$?",
+          "answer": 0.7,
+          "hints": [
+            "A Bernoulli law has only zero and one as values.",
+            "The two masses must sum to one."
+          ],
+          "solution": "The two possible values have masses p and $1-p$. Here the probability of zero is $1-0.3=0.7$.",
+          "concept": "Bernoulli complement mass",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-02",
+          "kind": "number",
+          "prompt": "Five independent trials each succeed with probability 1/3. What is the probability of exactly two successes?",
+          "answer": 0.3292181069958848,
+          "hints": [
+            "Count the placements of the two successes.",
+            "Multiply each placement's probability by the number of placements."
+          ],
+          "solution": "There are $\\binom52=10$ choices for the two successful locations. Each pattern has probability $(1/3)^2(2/3)^3$, giving $80/243$.",
+          "concept": "binomial count from labeled trials",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-03",
+          "kind": "number",
+          "prompt": "Independent attempts succeed with probability 0.4. T counts attempts through the first success, starting at one. Find $P(T>3)$.",
+          "answer": 0.216,
+          "hints": [
+            "Translate the waiting-time inequality into failures of particular attempts.",
+            "The successful attempt after those failures is not specified, so do not multiply by another p."
+          ],
+          "solution": "Taking more than three attempts means the first three all fail. Their independent failure probability is $0.6^3=0.216$.",
+          "concept": "geometric survival with trial support",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-04",
+          "kind": "number",
+          "prompt": "N has the exact Poisson law with parameter 2. Find $P(N=1)$.",
+          "answer": 0.2706705664732254,
+          "hints": [
+            "Use the Poisson mass at the requested integer.",
+            "The parameter is the expected count, not a Bernoulli success probability."
+          ],
+          "solution": "Substitute $k=1$ and $\\lambda=2$ into the Poisson mass: $e^{-2}2^1/1!=2e^{-2}$, approximately 0.2706705665.",
+          "concept": "Poisson point probability",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-05",
+          "kind": "number",
+          "prompt": "Independent attempts succeed with probability 1/4. G counts failures before the first success, so G may be zero. Find $E[G]$.",
+          "answer": 3,
+          "hints": [
+            "Relate the failure count to a count that includes the successful attempt.",
+            "Subtract one from the mean trials-to-success."
+          ],
+          "solution": "The trial count $T=G+1$ has mean $1/p=4$. Removing the final successful attempt gives $E[G]=4-1=3$.",
+          "concept": "translating geometric support conventions",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-06",
+          "kind": "choice",
+          "prompt": "Which experiment necessarily has a binomial(6,0.2) success count under the assumptions as stated?",
+          "answer": "Six independent trials, each with success probability 0.2, counted over all six trials.",
+          "choices": [
+            "Six independent trials, each with success probability 0.2, counted over all six trials.",
+            "Six dependent trials, each having marginal success probability 0.2.",
+            "Independent trials with probabilities [0.1,0.1,0.2,0.2,0.3,0.3], since their average is 0.2.",
+            "Sampling six objects without replacement from ten objects, two of which are marked."
+          ],
+          "solution": "The binomial construction requires a fixed trial number, independence, and a common success probability. Equal marginals alone, an averaged probability, and finite sampling without replacement do not supply that construction.",
+          "concept": "binomial model assumptions",
+          "hints": [
+            "Check both independence and a common p.",
+            "A shared mean does not identify a distribution."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-07",
+          "kind": "number",
+          "prompt": "Independent variables A and B have Poisson parameters 1.2 and 0.8. What is $P(A+B=0)$?",
+          "answer": 0.1353352832366127,
+          "hints": [
+            "A nonnegative sum is zero exactly when both terms are zero.",
+            "Use the independence assumption for the two zero-count events."
+          ],
+          "solution": "A+B=0 requires A=0 and B=0 because both counts are nonnegative. Independence gives $e^{-1.2}e^{-0.8}=e^{-2}$. Equivalently their sum is Poisson(2).",
+          "concept": "independent Poisson aggregation",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-08",
+          "kind": "choice",
+          "prompt": "A binomial(200,0.015) count is approximated by a Poisson(3) law. Which interpretation is correct?",
+          "answer": "$e^{-3}$ is the Poisson approximation to its zero-count probability; the exact probability is $0.985^{200}$.",
+          "choices": [
+            "$e^{-3}=0.985^{200}$ exactly because the expected counts agree.",
+            "The approximation makes every count greater than three impossible.",
+            "The Poisson parameter is 0.015, because the parameter always equals the single-trial success chance.",
+            "$e^{-3}$ is the Poisson approximation to its zero-count probability; the exact probability is $0.985^{200}$."
+          ],
+          "solution": "The approximate parameter is $np=3$. Its zero mass is $e^{-3}$, while independence of the original 200 trials gives the exact zero mass $(1-0.015)^{200}$. The two laws share a mean, not every probability.",
+          "concept": "approximation versus exact finite law",
+          "hints": [
+            "Derive zero successes directly from the original trials.",
+            "Then calculate the zero mass in the approximating law and distinguish the two statements."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-09",
+          "kind": "number",
+          "prompt": "A mode is selected once, with equal chances of success probability 1/4 or 3/4. Given the selected mode, two trials are independent and use that same probability. Find the unconditional probability of exactly one success.",
+          "answer": 0.375,
+          "hints": [
+            "Keep the chosen mode fixed while computing the two-trial probability.",
+            "Average the two conditional probabilities only after calculating them."
+          ],
+          "solution": "Within either mode, exactly one success has probability $2p(1-p)=3/8$. Mixing the two equally likely conditional laws therefore still gives $3/8$. Substituting the average p=1/2 would instead give 1/2 and describe a different experiment.",
+          "concept": "one shared latent probability versus a fresh trial probability",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "bernoulli-binomial-geometric-and-poisson-laws-10",
+          "kind": "number",
+          "prompt": "Independent trials succeed with probability 0.3. T is the number of trials through the first success. Given $T>2$, find $P(T\\le4\\mid T>2)$.",
+          "answer": 0.51,
+          "hints": [
+            "After conditioning, focus on trials three and four.",
+            "Subtract the probability that both of these additional attempts fail from one."
+          ],
+          "solution": "Given two failures, success by trial four means a success within the next two independent attempts. Its probability is $1-0.7^2=0.51$. The excluded early successes do not remain in the conditional numerator.",
+          "concept": "geometric conditional window",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "topic_slug": "expectation-and-tail-sum-formulas",
+      "title": "Expectation and tail-sum formulas",
+      "summary": "Compute weighted outcomes, exploit linearity without inventing independence, and justify finite or infinite tail sums with their sign conditions.",
+      "objectives": [
+        "Calculate an expectation of a function directly from the law, including signed payoffs.",
+        "Use positive integer tail sums and truncated waiting-time identities with correct indexing.",
+        "Distinguish a finite expectation, an extended nonnegative expectation and an undefined signed difference."
+      ],
+      "sections": [
+        {
+          "heading": "A mean is a probability-weighted quantity",
+          "body": "For finite support, $E[h(X)]=\\sum_x h(x)p_X(x)$. In countably supported cases a nonnegative h has an extended expectation in $[0,\\infty]$; an integrable signed h satisfies $E[|h(X)|]<\\infty$. These conditions justify regrouping the relevant sums. In general $E[h(X)]$ is not $h(E[X])$: squaring, capping and thresholding change the values before they are averaged. An expectation need not be a possible observed value. Its units are the units of h(X), while probabilities are dimensionless."
+        },
+        {
+          "heading": "Linearity requires existence, not independent trials",
+          "body": "For finitely many integrable random variables and constants, $E[\\sum_i a_iX_i+b]=\\sum_i a_iE[X_i]+b$. The variables may be strongly dependent or even equal. Independence enters product formulas, such as $E[XY]=E[X]E[Y]$ under suitable integrability assumptions, rather than the finite sum rule. When dealing with signed infinite sums, one must supply an interchange condition instead of applying finite linearity without explanation. A statement like infinity minus infinity does not define an expectation; finite positive and negative parts or an appropriate one-sided extended definition must be considered."
+        },
+        {
+          "heading": "Integer tail sums count one level at a time",
+          "body": "For a nonnegative integer-valued N, the pointwise identity $N=\\sum_{k\\ge1}\\mathbf1_{\\{N\\ge k\\}}$ counts how many positive integer levels N reaches. Nonnegative partial sums increase to N, so monotone convergence yields $E[N]=\\sum_{k\\ge1}P(N\\ge k)=\\sum_{m\\ge0}P(N>m)$, allowing infinity. If N is bounded by M, this is a finite sum. For an integrable integer-valued X of either sign, $E[X]=\\sum_{k\\ge1}P(X\\ge k)-\\sum_{k\\ge1}P(X\\le-k)$. The last formula does not authorize subtracting two divergent series."
+        },
+        {
+          "heading": "Capped waiting times and higher moments",
+          "body": "For a positive integer-valued waiting time T and a positive integer m, $E[\\min(T,m)]=\\sum_{k=1}^m P(T\\ge k)$. The first term is one because a positive waiting time always reaches level one. A second pointwise identity, $N^2=\\sum_{k=1}^N(2k-1)$, gives $E[N^2]=\\sum_{k\\ge1}(2k-1)P(N\\ge k)$ for nonnegative integer N, again allowing infinity. Increments of another nondecreasing function can be used similarly. A finite table of early tail probabilities does not bound the omitted tail unless the problem supplies a support bound or a justified tail estimate."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A refund takes values -4, 1 and 6 with probabilities 1/5, 1/2 and 3/10. Compare $E[X]$ with $E[X^2]$.",
+          "steps": [
+            "Multiply each possible refund by its mass: $(-4)/5+1/2+18/10=3/2$.",
+            "For the second calculation, square each refund before weighting it.",
+            "This gives $16/5+1/2+108/10=29/2$.",
+            "The square of the mean is only $9/4$, so it does not equal the mean square."
+          ],
+          "result": "$E[X]=3/2$ and $E[X^2]=29/2$; nonlinear transformation and expectation do not commute."
+        },
+        {
+          "prompt": "Independent attempts succeed with probability 1/3. Let T count attempts through the first success, but stop paying for attempts after the fourth. Find $E[\\min(T,4)]$.",
+          "steps": [
+            "The capped cost reaches positive levels one through four only.",
+            "The survival probabilities $P(T\\ge k)$ are $1,2/3,4/9,8/27$.",
+            "Their sum is $(27+18+12+8)/27=65/27$.",
+            "The first term is one; using the chance of surviving one failure as the first term would shift the convention incorrectly."
+          ],
+          "result": "The expected capped trial cost is $65/27$, strictly less than the uncapped mean 3."
+        }
+      ],
+      "questions": [
+        {
+          "id": "expectation-and-tail-sum-formulas-01",
+          "kind": "number",
+          "prompt": "A payoff X has values [-3,1,4] with probabilities [1/4,1/2,1/4]. Find $E[X]$.",
+          "answer": 0.75,
+          "hints": [
+            "Multiply every value by its own probability.",
+            "Preserve the sign of the loss in the weighted sum."
+          ],
+          "solution": "Average the signed payoffs with their masses: $(-3)/4+1/2+4/4=3/4$. The negative outcome contributes its negative value rather than its magnitude.",
+          "concept": "signed weighted expectation",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-02",
+          "kind": "number",
+          "prompt": "X has values [-2,1,3] with respective probabilities [0.2,0.5,0.3]. Find $E[X^2]$.",
+          "answer": 4,
+          "hints": [
+            "Transform each value first.",
+            "Weight the squared values, not the square of the weighted mean."
+          ],
+          "solution": "Squaring before averaging gives $4(0.2)+1(0.5)+9(0.3)=0.8+0.5+2.7=4$. Squaring the mean would answer a different question.",
+          "concept": "expectation of a nonlinear payoff",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-03",
+          "kind": "number",
+          "prompt": "N takes integer values from 0 through 4. Its tail probabilities $P(N\\ge1),P(N\\ge2),P(N\\ge3),P(N\\ge4)$ are [0.8,0.5,0.2,0.1]. Find $E[N]$.",
+          "answer": 1.6,
+          "hints": [
+            "Use the positive-level version of the tail-sum identity.",
+            "The stated support bound makes the omitted tails zero."
+          ],
+          "solution": "Since no larger value is possible, the entire tail sum is $0.8+0.5+0.2+0.1=1.6$. There is no additional term $P(N\\ge0)$ in this indexing.",
+          "concept": "bounded nonnegative tail sum",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-04",
+          "kind": "number",
+          "prompt": "Independent attempts succeed with probability 0.2. T counts attempts through the first success. Find $E[\\min(T,3)]$.",
+          "answer": 2.44,
+          "hints": [
+            "The cap leaves only three possible positive levels to count.",
+            "The waiting time always reaches its first level."
+          ],
+          "solution": "The capped waiting time reaches levels 1, 2 and 3 with probabilities $1,0.8,0.8^2$. Their sum is $1+0.8+0.64=2.44$.",
+          "concept": "capped positive waiting time",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-05",
+          "kind": "choice",
+          "prompt": "X is an integrable integer-valued variable that can be positive or negative. Which tail formula has the correct signs and endpoints?",
+          "answer": "$E[X]=\\sum_{k\\ge1}P(X\\ge k)-\\sum_{k\\ge1}P(X\\le-k)$.",
+          "choices": [
+            "$E[X]=\\sum_{k\\ge0}P(X\\ge k)$ for every signed X.",
+            "$E[X]=\\sum_{k\\ge1}P(X\\ge k)-\\sum_{k\\ge1}P(X\\le-k)$.",
+            "$E[X]=\\sum_{k\\ge1}P(X\\ge k)+\\sum_{k\\ge1}P(X\\le-k)$.",
+            "$E[X]=P(X>0)-P(X<0)$, regardless of the magnitudes of the values."
+          ],
+          "solution": "Write X as its nonnegative positive part minus its nonnegative negative part. Their positive-level tail sums give the stated difference. Integrability ensures both tail sums are finite, rather than an undefined infinity-minus-infinity calculation.",
+          "concept": "signed tail decomposition",
+          "hints": [
+            "Separate positive and negative magnitudes before using a nonnegative formula.",
+            "A value of -3 must contribute three negative levels, not just one negative outcome."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-06",
+          "kind": "number",
+          "prompt": "Integrable X and Y satisfy $E[X]=2$ and $E[Y]=-1$. No independence is assumed. Find $E[3X+2Y+5]$.",
+          "answer": 9,
+          "hints": [
+            "Only a finite linear combination is involved.",
+            "Replace the expectations one term at a time, keeping the constant."
+          ],
+          "solution": "Finite linearity gives $3E[X]+2E[Y]+5=6-2+5=9$. Dependence does not change this sum identity.",
+          "concept": "linearity without independence",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-07",
+          "kind": "number",
+          "prompt": "X has values [0,2,5] with probabilities [0.3,0.4,0.3]. A capped net payoff is $Z=\\min(X,3)-1$. Find $E[Z]$.",
+          "answer": 0.7,
+          "hints": [
+            "Apply the cap and fee to each possible X-value.",
+            "Average the resulting three net payoffs."
+          ],
+          "solution": "The transformed values are -1, 1 and 2. Their weighted mean is $-0.3+0.4+0.6=0.7$. Capping the mean of X would not perform this state-dependent transformation.",
+          "concept": "bounded transformed net payoff",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-08",
+          "kind": "proof",
+          "prompt": "N is a finite-valued nonnegative integer random variable on each outcome, possibly unbounded in support. Order the steps proving $E[N]=\\sum_{k\\ge1}P(N\\ge k)$, with both sides allowed to be infinite.",
+          "answer": [
+            2,
+            5,
+            4,
+            1,
+            3
+          ],
+          "choices": [
+            "Finite linearity gives $E[S_m]=\\sum_{k=1}^mP(N\\ge k)$ for every m.",
+            "For each m define $S_m=\\sum_{k=1}^m\\mathbf1_{\\{N\\ge k\\}}=\\min(N,m)$.",
+            "Substitution and the definition of a nonnegative infinite series give $E[N]=\\sum_{k\\ge1}P(N\\ge k)$.",
+            "Monotone convergence gives $E[N]=\\lim_{m\\to\\infty}E[S_m]$ in $[0,\\infty]$.",
+            "These nonnegative partial sums satisfy $S_m\\uparrow N$ pointwise."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "2": "The truncated level count is a finite sum whose value can be identified for every outcome.",
+            "5": "The truncation increases to the finite outcome value, and all terms are nonnegative.",
+            "4": "Monotone convergence applies to the established increasing nonnegative sequence even when its expected limit is infinite.",
+            "1": "The expectation of each bounded finite sum is the sum of its indicator probabilities; independence is unnecessary.",
+            "3": "Replacing the finite expectations inside the justified limit produces precisely the nonnegative series asserted."
+          },
+          "solution": "The bounded level counts increase pointwise to N. Monotone convergence justifies passing to their expectations; finite linearity calculates each such expectation, and the resulting limit is the nonnegative tail series.",
+          "concept": "justifying an infinite tail sum",
+          "hints": [
+            "Use truncated level counts before taking an infinite sum.",
+            "Nonnegativity supplies the interchange theorem; independence is not needed."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-09",
+          "kind": "choice",
+          "prompt": "A positive integer N has masses $P(N=n)=1/[n(n+1)]$ for $n\\ge1$. What does its expectation equal?",
+          "answer": "$E[N]=+\\infty$; the masses normalize, but $P(N\\ge k)=1/k$ has a divergent tail sum.",
+          "choices": [
+            "$E[N]=1$ because its total probability is one.",
+            "$E[N]=0$ because each individual mass tends to zero.",
+            "$E[N]=+\\infty$; the masses normalize, but $P(N\\ge k)=1/k$ has a divergent tail sum.",
+            "The expectation is an undefined infinity-minus-infinity difference because N is positive."
+          ],
+          "solution": "The masses telescope as $1/n-1/(n+1)$ and sum to one. Summing from k onward gives $P(N\\ge k)=1/k$. The harmonic tail series diverges, so this nonnegative expectation is the well-defined extended value $+\\infty$.",
+          "concept": "a proper law with infinite mean",
+          "hints": [
+            "Telescope the masses to obtain the tail probability.",
+            "A nonnegative expectation can be infinite without being an undefined signed difference."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "expectation-and-tail-sum-formulas-10",
+          "kind": "vector",
+          "prompt": "A nonnegative integer N has $P(N\\ge k)=2^{-k}$ for every integer $k\\ge1$. Enter $[E[N],E[N^2]]$.",
+          "answer": [
+            1,
+            3
+          ],
+          "hints": [
+            "The square of a nonnegative integer is the sum of its first N odd numbers.",
+            "Apply geometric-series identities to the two resulting weighted tail sums."
+          ],
+          "solution": "The mean is $\\sum_{k\\ge1}2^{-k}=1$. For the second moment use $\\sum_{k\\ge1}(2k-1)2^{-k}=2\\sum k2^{-k}-\\sum2^{-k}=2(2)-1=3$. This also identifies N as a failures-before-success geometric variable with p=1/2.",
+          "concept": "first and second moment tail weights",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "topic_slug": "variance-covariance-and-correlation",
+      "title": "Variance, covariance, and correlation",
+      "summary": "Separate spread, linear co-movement and dependence; compute joint moments and identify the conditions behind covariance shortcuts.",
+      "objectives": [
+        "Compute variance from centered values or a first/second-moment difference.",
+        "Use covariance terms correctly in affine transformations and sums.",
+        "Calculate correlation only for positive finite variances and distinguish zero covariance from independence."
+      ],
+      "sections": [
+        {
+          "heading": "Variance has squared units and cannot be negative",
+          "body": "For a finite-second-moment variable, $\\operatorname{Var}(X)=E[(X-E[X])^2]=E[X^2]-E[X]^2\\ge0$. Translation changes the mean but not the variance, while scaling by a multiplies variance by $a^2$: $\\operatorname{Var}(aX+b)=a^2\\operatorname{Var}(X)$. A constant variable has variance zero. Conversely, variance zero means X equals its mean with probability one; exceptional zero-probability outcomes do not affect this almost-sure assertion. Standard deviation has the original units, whereas variance has their square."
+        },
+        {
+          "heading": "Covariance is a joint-law quantity",
+          "body": "For X and Y with finite second moments, $\\operatorname{Cov}(X,Y)=E[(X-E[X])(Y-E[Y])]=E[XY]-E[X]E[Y]$. A joint mass table determines the cross moment by summing $xy\\,p_{X,Y}(x,y)$. Separate marginal laws generally do not identify it. For constants a,b,c,d, $\\operatorname{Cov}(aX+b,cY+d)=ac\\operatorname{Cov}(X,Y)$, and $\\operatorname{Var}(X+Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)+2\\operatorname{Cov}(X,Y)$. The last term cannot simply be deleted because both variables have known variances."
+        },
+        {
+          "heading": "No linear co-movement is weaker than no dependence",
+          "body": "Independence implies zero covariance under these finite-moment conditions, because it factors the cross moment. The converse fails. Let X be uniform on $\\{-2,0,2\\}$ and put $Y=X^2$. Symmetry makes $E[X]=E[X^3]=0$, so the covariance is zero. Yet Y is completely determined by X and is not constant; for instance, observing Y=0 forces X=0. Zero covariance rules out a centered linear relationship measured by this moment, not all nonlinear relationships or all useful conditional information."
+        },
+        {
+          "heading": "Correlation normalizes only when both spreads are positive",
+          "body": "For $0<\\operatorname{Var}(X),\\operatorname{Var}(Y)<\\infty$, define $\\rho=\\operatorname{Cov}(X,Y)/(\\sigma_X\\sigma_Y)$. Standardizing to U and V gives $E[(U-tV)^2]=1-2t\\rho+t^2\\ge0$; choosing $t=\\rho$ yields $|\\rho|\\le1$. This argument also explains the finite-second-moment and positive-spread conditions. If either variance is zero, the displayed ratio is undefined, not automatically zero. A correlation of magnitude one characterizes an almost-sure affine relation with nonzero slope under these assumptions; it is not a statement that every point in an arbitrary diagram lies exactly on a line."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "X takes 1 and 5 with probabilities 3/4 and 1/4. Find its variance and the variance of $2X-7$.",
+          "steps": [
+            "The mean is $3/4+5/4=2$.",
+            "The second moment is $3/4+25/4=7$.",
+            "Thus $\\operatorname{Var}(X)=7-2^2=3$.",
+            "Scaling by two multiplies variance by four; the shift by -7 has no effect."
+          ],
+          "result": "$\\operatorname{Var}(X)=3$ and $\\operatorname{Var}(2X-7)=12$."
+        },
+        {
+          "prompt": "X and Y have variances 4 and 9 and covariance -2. Find the variance of $X+2Y$.",
+          "steps": [
+            "Expand the variance using both squared coefficients and their cross term.",
+            "The individual terms are $1^2(4)=4$ and $2^2(9)=36$.",
+            "The covariance term is $2(1)(2)(-2)=-8$.",
+            "Adding gives $4+36-8=32$."
+          ],
+          "result": "$\\operatorname{Var}(X+2Y)=32$; ignoring the covariance would incorrectly give 40."
+        }
+      ],
+      "questions": [
+        {
+          "id": "variance-covariance-and-correlation-01",
+          "kind": "number",
+          "prompt": "X has variance 4. Find the variance of $3X-2$.",
+          "answer": 36,
+          "hints": [
+            "Variance responds quadratically to a scale change.",
+            "Separate the scale factor from the additive shift."
+          ],
+          "solution": "An additive constant has no effect on spread, while scaling by three multiplies squared deviations by nine. Thus $\\operatorname{Var}(3X-2)=9(4)=36$.",
+          "concept": "variance under an affine transformation",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-02",
+          "kind": "number",
+          "prompt": "X takes values [0,1,3] with probabilities [1/4,1/2,1/4]. Find its variance.",
+          "answer": 1.1875,
+          "hints": [
+            "Compute a first moment and a second moment separately.",
+            "Subtract the square of the mean, not the mean itself."
+          ],
+          "solution": "The mean is $0+1/2+3/4=5/4$ and the second moment is $1/2+9/4=11/4$. Subtracting the squared mean gives $11/4-25/16=19/16$.",
+          "concept": "finite law central second moment",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-03",
+          "kind": "number",
+          "prompt": "The pairs $(X,Y)=(-1,1),(0,0),(1,1)$ are equally likely. Find $\\operatorname{Cov}(X,Y)$.",
+          "answer": 0,
+          "hints": [
+            "Use the stated joint outcomes rather than treating the marginals as independent.",
+            "Compute the average of XY and compare it to the product of the two averages."
+          ],
+          "solution": "The X-values and the products XY both average to zero by symmetry, while $E[Y]=2/3$. Therefore $E[XY]-E[X]E[Y]=0-0(2/3)=0$.",
+          "concept": "cross moment of a symmetric nonlinear pair",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-04",
+          "kind": "choice",
+          "prompt": "X is uniform on {-1,0,1} and $Y=X^2$. Their covariance is zero. Which conclusion is correct?",
+          "answer": "They are dependent: observing Y=0 forces X=0, even though their covariance vanishes.",
+          "choices": [
+            "They are dependent: observing Y=0 forces X=0, even though their covariance vanishes.",
+            "They are independent because every zero covariance implies independence.",
+            "They must both be constant, since covariance is zero.",
+            "They have correlation one because Y is a function of X."
+          ],
+          "solution": "Here $P(X=0,Y=0)=1/3$, but $P(X=0)P(Y=0)=1/9$. Thus independence fails. Covariance cancels by symmetry, and a nonlinear functional relation does not force correlation one.",
+          "concept": "uncorrelated does not mean independent",
+          "hints": [
+            "Test a pair of simple events using the joint construction.",
+            "Compare their intersection probability with the product of their marginal probabilities."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "variance-covariance-and-correlation-05",
+          "kind": "number",
+          "prompt": "X and Y have variances 9 and 4 and covariance -3. Find $\\operatorname{Var}(X+Y)$.",
+          "answer": 7,
+          "hints": [
+            "Retain the cross term in the sum-variance identity.",
+            "The covariance appears twice when expanding the square."
+          ],
+          "solution": "The sum variance is $9+4+2(-3)=7$. The negative covariance lowers the spread of the sum; the listed covariance is compatible with the bound $|\\operatorname{Cov}(X,Y)|\\le3\\cdot2$.",
+          "concept": "covariance contribution to a sum",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-06",
+          "kind": "number",
+          "prompt": "X and Y have variances 4 and 9 and covariance 3. Find their correlation.",
+          "answer": 0.5,
+          "hints": [
+            "The denominator uses standard deviations, not variances.",
+            "Both variances are positive, so the correlation ratio is defined."
+          ],
+          "solution": "The standard deviations are 2 and 3. Divide the covariance by their product: $\\rho=3/(2\\cdot3)=1/2$.",
+          "concept": "normalizing covariance by standard deviations",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-07",
+          "kind": "vector",
+          "prompt": "Events A and B are disjoint with probabilities 0.2 and 0.5. Put $I=\\mathbf1_A$ and $J=\\mathbf1_B$. Enter $[\\operatorname{Cov}(I,J),\\operatorname{Var}(I+J)]$.",
+          "answer": [
+            -0.1,
+            0.21
+          ],
+          "hints": [
+            "An intersection indicator is the product of two indicators.",
+            "The sum of disjoint indicators is itself an indicator."
+          ],
+          "solution": "Disjointness gives $IJ=0$, so the covariance is $0-0.2(0.5)=-0.1$. The sum is the indicator of $A\\cup B$, of probability 0.7, hence variance $0.7(0.3)=0.21$.",
+          "concept": "disjoint indicators and a union count",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-08",
+          "kind": "proof",
+          "prompt": "Assume X and Y have positive finite variances and let $\\rho$ be their correlation. Order a proof that $|\\rho|\\le1$ using a nonnegative square.",
+          "answer": [
+            4,
+            2,
+            5,
+            3,
+            1
+          ],
+          "choices": [
+            "It follows that $\\rho^2\\le1$, equivalently $|\\rho|\\le1$.",
+            "For every real t, the square $(U-tV)^2$ is nonnegative, so $E[(U-tV)^2]\\ge0$.",
+            "Choose $t=\\rho$ to obtain $1-\\rho^2\\ge0$.",
+            "Define $U=(X-E[X])/\\sigma_X$ and $V=(Y-E[Y])/\\sigma_Y$; their means are zero, variances are one, and $E[UV]=\\rho$.",
+            "Expanding this expectation gives $1-2t\\rho+t^2\\ge0$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "4": "Positive finite spreads justify standardization, and the centered normalized cross moment is the correlation.",
+            "2": "The standardized variables make every such square integrable, and a nonnegative variable has a nonnegative expectation.",
+            "5": "The already established standardized moments evaluate each of the three terms in the expanded square.",
+            "3": "The inequality holds for every real parameter, so this particular minimizing choice is allowed.",
+            "1": "The resulting scalar squared inequality is precisely the desired two-sided correlation bound."
+          },
+          "solution": "Standardization gives unit second moments and cross moment rho. The expected square is nonnegative for every t; expanding and setting t=rho leaves 1-rho squared nonnegative, which proves the bound.",
+          "concept": "correlation bound from a quadratic square",
+          "hints": [
+            "First normalize the centered variables to unit variance.",
+            "Use a nonnegative square and then select the parameter that minimizes its quadratic expression."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "variance-covariance-and-correlation-09",
+          "kind": "number",
+          "prompt": "The joint pairs (0,0), (0,2), (1,0), (1,2) have probabilities [0.1,0.3,0.4,0.2]. Find the correlation of X and Y.",
+          "answer": -0.4082482904638631,
+          "hints": [
+            "Compute the marginal moments and the joint cross moment from the four weighted pairs.",
+            "Use covariance divided by the product of the standard deviations."
+          ],
+          "solution": "The marginals give $E[X]=0.6$, $\\operatorname{Var}(X)=0.24$, $E[Y]=1$ and $\\operatorname{Var}(Y)=1$. Also $E[XY]=0.4$, so the covariance is $0.4-0.6=-0.2$. Correlation is $-0.2/\\sqrt{0.24}=-1/\\sqrt6$.",
+          "concept": "correlation from a nonproduct joint table",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "variance-covariance-and-correlation-10",
+          "kind": "choice",
+          "prompt": "X equals 7 almost surely, and Y has finite positive variance. What is the usual correlation of X and Y?",
+          "answer": "It is undefined, because the standard deviation of X is zero.",
+          "choices": [
+            "It equals zero because every zero covariance has a defined zero correlation.",
+            "It equals one because the constant value is perfectly predictable.",
+            "It equals seven because correlation uses the mean of X.",
+            "It is undefined, because the standard deviation of X is zero."
+          ],
+          "solution": "A constant X has covariance zero with Y, but the correlation denominator $\\sigma_X\\sigma_Y$ is also zero. The usual correlation ratio is therefore undefined; predictability of a constant does not create a nonzero linear-spread relationship.",
+          "concept": "zero spread prevents correlation normalization",
+          "hints": [
+            "Check the denominator before dividing.",
+            "Zero covariance does not resolve a zero-over-zero expression."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "indicators-and-linearity-of-expectation",
+      "title": "Indicators and linearity of expectation",
+      "summary": "Count complicated random objects by simpler event indicators, and retain overlap information when moving from means to variances.",
+      "objectives": [
+        "Choose indicators whose sum counts the desired objects exactly once.",
+        "Calculate expected occupancy, matches, collisions and substructures without assuming independent indicators.",
+        "Use intersection probabilities when an indicator sum's variance requires dependence information."
+      ],
+      "sections": [
+        {
+          "heading": "An indicator converts an event into a numerical unit",
+          "body": "For an event A, its indicator $I_A=\\mathbf1_A$ is one on A and zero elsewhere. Consequently $E[I_A]=P(A)$ and $\\operatorname{Var}(I_A)=P(A)(1-P(A))$. If a finite random count C is exactly $\\sum_i I_{A_i}$, then $E[C]=\\sum_iP(A_i)$ regardless of whether the events are independent. Choosing the index set is the main modeling step: label positions, boxes, pairs or subgraphs so that each object you intend to count corresponds to exactly one indicator. Overcounting an unordered pair twice changes the modeled count, not the linearity rule."
+        },
+        {
+          "heading": "Count occupied boxes through complements",
+          "body": "Place m balls independently and uniformly into b labeled boxes. For each box j, let $I_j$ indicate that it is occupied. The chance that all m balls avoid it is $(1-1/b)^m$, so $E[\\text{occupied}]=b[1-(1-1/b)^m]$ for positive b. Occupancy indicators are generally dependent: an additional ball can alter the status of only certain boxes, and the total count is bounded by both m and b. For nonuniform independent placements with a fixed per-ball box probability $p_j$, replace the common empty-box probability by $(1-p_j)^m$ and sum over j instead of imposing symmetry that the experiment does not have."
+        },
+        {
+          "heading": "Matches, pairs and local patterns use different indices",
+          "body": "In a uniform random permutation of n labeled objects, the indicator that position i contains its matching label has probability $1/n$. Summing over positions gives an expected one fixed point for every positive n; the match indicators are not independent. If instead the task counts collisions among balls, index the unordered ball pairs, not the boxes: under independent uniform placements each pair collides with probability $1/b$. For patterns in a sequence, index possible start positions; neighboring pattern indicators may share symbols. These are different count decompositions even though each uses the same expectation identity."
+        },
+        {
+          "heading": "For spread, intersections re-enter the calculation",
+          "body": "Indicator products satisfy $I_AI_B=I_{A\\cap B}$, giving $\\operatorname{Cov}(I_A,I_B)=P(A\\cap B)-P(A)P(B)$. Hence $\\operatorname{Var}(\\sum_iI_i)=\\sum_i p_i(1-p_i)+2\\sum_{i<j}[P(A_i\\cap A_j)-p_ip_j]$. Disjoint events have negative covariance when both probabilities are positive; overlapping sequence patterns may have positive covariance. Linearity made independence unnecessary for the mean, but it did not erase the joint-law information required by the second moment. For an infinite nonnegative count, truncated indicator sums and monotone convergence extend the mean identity, allowing an infinite value."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Seven balls are placed independently and uniformly into four boxes. Find the expected number of empty boxes.",
+          "steps": [
+            "Introduce one empty-box indicator for each of the four labeled boxes.",
+            "A specified box is avoided by each ball with probability $3/4$.",
+            "Independence of the seven ball placements makes its empty probability $(3/4)^7$.",
+            "Sum the four equal probabilities; independence between empty-box indicators is not required."
+          ],
+          "result": "The expected empty-box count is $4(3/4)^7=2187/4096$, approximately 0.533936."
+        },
+        {
+          "prompt": "A uniformly random permutation of five labels is placed into five labeled positions. Find the expected number of positions containing a different label.",
+          "steps": [
+            "For each position, use an indicator of a mismatch.",
+            "Each label is equally likely in that position, so its matching chance is 1/5.",
+            "Its mismatch chance is 4/5; sum this over all five positions.",
+            "The indicators can be dependent while the expectation calculation remains valid."
+          ],
+          "result": "The expected mismatch count is $5(4/5)=4$; it is not a claim that every permutation has four mismatches."
+        }
+      ],
+      "questions": [
+        {
+          "id": "indicators-and-linearity-of-expectation-01",
+          "kind": "number",
+          "prompt": "Eight event indicators each have probability 1/4 of being one. Their dependence is unspecified. Find the expectation of their sum.",
+          "answer": 2,
+          "hints": [
+            "Expectation of an indicator is its event probability.",
+            "The finite sum rule does not require independent events."
+          ],
+          "solution": "Finite linearity requires no independence: the expected sum is $8(1/4)=2$. The dependence would matter for many other features, including the sum's distribution and variance.",
+          "concept": "indicator means without independence",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-02",
+          "kind": "number",
+          "prompt": "Seven balls are placed independently and uniformly into five labeled boxes. Find the expected number of occupied boxes.",
+          "answer": 3.951424,
+          "hints": [
+            "Use one indicator per labeled box.",
+            "A box is empty precisely when every ball avoids it."
+          ],
+          "solution": "A specified box is empty with probability $(4/5)^7$. Its occupied indicator has mean $1-(4/5)^7$. Summing over five boxes gives $5[1-(4/5)^7]=3.951424$.",
+          "concept": "occupied boxes via empty-box complements",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-03",
+          "kind": "number",
+          "prompt": "A permutation of six labeled objects is selected uniformly from all 6! permutations. How many fixed points does it have in expectation?",
+          "answer": 1,
+          "hints": [
+            "A fixed-point indicator is attached to each position.",
+            "Every label is equally likely at a specified position."
+          ],
+          "solution": "Each of the six positions matches its own label with probability $1/6$. Summing the six indicator means gives one, without asserting independence between different matches.",
+          "concept": "fixed points in a uniform permutation",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-04",
+          "kind": "number",
+          "prompt": "Four balls independently choose one of three labeled boxes uniformly. A collision is an unordered pair of balls that choose the same box. Find the expected number of collision pairs.",
+          "answer": 2,
+          "hints": [
+            "Index unordered pairs of balls rather than boxes.",
+            "For a fixed pair, condition on one ball's chosen box."
+          ],
+          "solution": "There are $\\binom42=6$ unordered pairs. Each pair has chance $1/3$ to agree on a box. The expected pair count is $6/3=2$; a box containing three balls contributes three collision pairs.",
+          "concept": "pair-indexed collision counts",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-05",
+          "kind": "number",
+          "prompt": "Five independent fair coin tosses are written in order. Count each adjacent HH pattern by its starting position, allowing overlaps. Find the expected count.",
+          "answer": 1,
+          "hints": [
+            "Count the available starting positions.",
+            "Linearity applies to their indicators even when neighboring patterns overlap."
+          ],
+          "solution": "There are four possible starts. Each specified adjacent pair is HH with probability $1/4$. The mean count is $4(1/4)=1$, even though overlapping pattern indicators are dependent.",
+          "concept": "overlapping local-pattern means",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-06",
+          "kind": "choice",
+          "prompt": "For event indicators $I_1,\\ldots,I_n$, which assumption is needed for $E[I_1+\\cdots+I_n]=P(I_1=1)+\\cdots+P(I_n=1)$?",
+          "answer": "No independence assumption is needed; the identity follows from finite linearity.",
+          "choices": [
+            "The indicators must be mutually independent.",
+            "No independence assumption is needed; the identity follows from finite linearity.",
+            "The events must be disjoint.",
+            "All indicators must have the same success probability."
+          ],
+          "solution": "Each indicator is bounded and therefore integrable. Finite linearity and the identity E[I]=P(I=1) give the result directly. Independence, disjointness and identical marginals are all unnecessary.",
+          "concept": "conditions of the indicator-sum mean identity",
+          "hints": [
+            "Each term is bounded, so all expectations exist.",
+            "Separate assumptions about sums from assumptions used to factor products."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-07",
+          "kind": "number",
+          "prompt": "A sample of four objects is drawn uniformly without replacement from nine labeled objects, three of which are marked. Find the expected number of marked objects in the sample.",
+          "answer": 1.3333333333333333,
+          "hints": [
+            "Use one inclusion indicator for each marked object.",
+            "Uniform sampling gives each object the same chance to be among the four selected."
+          ],
+          "solution": "Each marked object is included with probability $4/9$. The three inclusion indicators give expected count $3(4/9)=4/3$. The sample positions are not independent, and independence is not required.",
+          "concept": "finite sampling without replacement",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-08",
+          "kind": "proof",
+          "prompt": "For a uniformly random permutation of n labeled objects, where n is a positive integer, order the steps proving that its expected number C of fixed points is one.",
+          "answer": [
+            3,
+            5,
+            1,
+            4,
+            2
+          ],
+          "choices": [
+            "Uniformity gives $P(I_i=1)=1/n$, so $E[I_i]=1/n$ for every i.",
+            "Substituting these indicator means gives $E[C]=n(1/n)=1$.",
+            "For each position i define $I_i=1$ if its label matches i, and zero otherwise.",
+            "Finite linearity yields $E[C]=\\sum_{i=1}^nE[I_i]$.",
+            "Each permutation outcome has exactly $C=\\sum_{i=1}^n I_i$ matching positions."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "3": "These indicators specify the event being counted separately for every labeled position.",
+            "5": "Each fixed point contributes one and each other position contributes zero, so this equality holds outcome by outcome.",
+            "1": "A specified position is equally likely to contain any of the n labels, and the mean of its indicator is that matching probability.",
+            "4": "The established finite count decomposition permits linearity whether or not matches at different positions are independent.",
+            "2": "Both the count decomposition and the individual means now give a sum of n identical terms equal to one."
+          },
+          "solution": "Define the indicators, identify their sum with the fixed-point count, and compute each mean from uniformity. Finite linearity then combines the means into one; no independence assertion is needed.",
+          "concept": "fixed-point mean by indicator decomposition",
+          "hints": [
+            "Introduce a labeled-position indicator before counting matches.",
+            "The counting identity and the indicator means can be derived in independent branches."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-09",
+          "kind": "number",
+          "prompt": "A simple graph has five labeled vertices. Each of its ten possible edges is included independently with probability 1/2. Find the expected number of triangles, counting each unordered triple of vertices once.",
+          "answer": 1.25,
+          "hints": [
+            "Use one indicator for each unordered triple of vertices.",
+            "Independence is needed for the three edges inside one triangle, not for different triangle indicators."
+          ],
+          "solution": "There are $\\binom53=10$ vertex triples. Each triple requires its three edges, of joint probability $(1/2)^3=1/8$. The expected count is $10/8=5/4$, although different triangle indicators can share edges.",
+          "concept": "random subgraph counts with shared edges",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "indicators-and-linearity-of-expectation-10",
+          "kind": "number",
+          "prompt": "In four independent fair coin tosses, let C count adjacent HH patterns at starts 1, 2 and 3, allowing overlaps. Find $\\operatorname{Var}(C)$.",
+          "answer": 0.8125,
+          "hints": [
+            "Expand the square of the sum of three pattern indicators.",
+            "Neighboring starts share a toss; starts 1 and 3 use disjoint toss pairs."
+          ],
+          "solution": "Each indicator has mean $1/4$, so $E[C]=3/4$. The first/second and second/third pairs both occur with probability $1/8$; the first/third pair occurs with probability $1/16$. Thus $E[C^2]=3/4+2(1/8+1/8+1/16)=11/8$, giving variance $11/8-9/16=13/16$.",
+          "concept": "overlap-sensitive second moment of a pattern count",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "topic_slug": "probability-generating-functions",
+      "title": "Probability-generating functions",
+      "summary": "Encode nonnegative integer laws as power series, extract coefficients and factorial moments, and combine independent or randomly many counts with the right conditions.",
+      "objectives": [
+        "Recognize a valid PGF and extract probabilities from its coefficients.",
+        "Recover first/second moments from derivatives with explicit finite-moment or extended-limit conditions.",
+        "Use products for independent sums and composition for a count independent of its identically distributed summands."
+      ],
+      "sections": [
+        {
+          "heading": "A generating function is an encoding of a nonnegative integer law",
+          "body": "For a random variable N taking values in $\\{0,1,2,\\ldots\\}$, its probability-generating function is $G_N(z)=E[z^N]=\\sum_{n\\ge0}p_nz^n$. Use $0^0=1$ in this expression, so $G_N(0)=P(N=0)$. A proper probability law has nonnegative coefficients with total one, hence $G_N(1)=1$ and the series converges absolutely for $|z|\\le1$. A finite-support law gives a polynomial. Negative coefficients or a negative power do not describe such a PGF, even if a proposed expression happens to evaluate to one at z=1."
+        },
+        {
+          "heading": "Coefficients and moments use different derivative evaluations",
+          "body": "Inside $|z|<1$, the power series can be differentiated term by term. Its coefficients are $P(N=n)=G_N^{(n)}(0)/n!$. As $z\\uparrow1$ through $0<z<1$, the nonnegative derivative terms give $G_N'(1^-)=E[N]$ and $G_N''(1^-)=E[N(N-1)]$ as extended limits. When the second moment is finite, $\\operatorname{Var}(N)=G_N''(1^-)+G_N'(1^-)-[G_N'(1^-)]^2$. The second derivative is a factorial moment, not $E[N^2]$. The identity $G_N(1)=1$ does not imply a finite derivative there, and an infinity-minus-infinity expression must not be used to manufacture a variance."
+        },
+        {
+          "heading": "Independent sums multiply their encodings",
+          "body": "If X and Y are independent nonnegative integer-valued variables, then for $0\\le z\\le1$, $G_{X+Y}(z)=E[z^Xz^Y]=G_X(z)G_Y(z)$. Multiplication of their series convolves the masses: the coefficient of $z^k$ is $\\sum_{j=0}^kP(X=j)P(Y=k-j)$. For independent Bernoulli(p) summands this yields $(1-p+pz)^n$ for a binomial law. Mere zero covariance does not supply the factorization of the two functions of X and Y. Nor does a shared latent mode permit unconditional multiplication unless the resulting counts are actually independent."
+        },
+        {
+          "heading": "A random number of summands gives composition",
+          "body": "Suppose N is a finite nonnegative integer almost surely and is independent of an iid sequence $X_1,X_2,\\ldots$ of nonnegative integer variables. Set $S=\\sum_{i=1}^N X_i$, with an empty sum equal to zero. Conditioning on $N=n$ gives $G_{S\\mid N=n}(z)=[G_X(z)]^n$, and averaging gives $G_S(z)=G_N(G_X(z))$ for $0\\le z\\le1$. If the relevant moments are finite, $E[S]=E[N]E[X]$ and $\\operatorname{Var}(S)=E[N]\\operatorname{Var}(X)+\\operatorname{Var}(N)(E[X])^2$. Dependence between N and its summands, or between the summands themselves, invalidates this simple composition unless separately justified."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "A count has PGF $G(z)=(2+z+z^3)/4$. Find its mean, second factorial moment and variance.",
+          "steps": [
+            "Differentiate the polynomial: $G'(z)=(1+3z^2)/4$ and $G''(z)=6z/4$.",
+            "Evaluate at one to get $E[N]=1$ and $E[N(N-1)]=3/2$.",
+            "Add the mean to the factorial moment to obtain $E[N^2]=5/2$.",
+            "Subtract the squared mean, giving variance $5/2-1=3/2$."
+          ],
+          "result": "The mean is 1, the second factorial moment is $3/2$, and the variance is $3/2$."
+        },
+        {
+          "prompt": "A batch count N is zero or one with equal probabilities. Independently of N, a potential item's size X is 3 with probability 1/4 or 4 with probability 3/4. The total size S is zero when N=0 and X when N=1. Find the total-size PGF and expected total size.",
+          "steps": [
+            "The batch count N is Bernoulli(1/2), with $G_N(w)=(1+w)/2$.",
+            "The item size has $G_X(z)=(z^3+3z^4)/4$ and mean $15/4$.",
+            "The stated independent size selection gives $G_S(z)=G_N(G_X(z))=1/2+z^3/8+3z^4/8$.",
+            "Differentiate at one, or multiply the means: $E[S]=(1/2)(15/4)=15/8$."
+          ],
+          "result": "$G_S(z)=1/2+z^3/8+3z^4/8$ and $E[S]=15/8$."
+        }
+      ],
+      "questions": [
+        {
+          "id": "probability-generating-functions-01",
+          "kind": "number",
+          "prompt": "A nonnegative integer X has PGF $G_X(z)=(1+2z+z^3)/4$. Find $P(X=3)$.",
+          "answer": 0.25,
+          "hints": [
+            "A PGF stores masses as coefficients of powers.",
+            "Read the coefficient of the requested power, not the value of the polynomial there."
+          ],
+          "solution": "The probability is the coefficient of $z^3$, namely $1/4$. Evaluating the PGF at z=3 would combine all masses and answer a different question.",
+          "concept": "PGF coefficient extraction",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-02",
+          "kind": "number",
+          "prompt": "X has masses [1/4,1/2,1/4] at [0,1,2]. Find $G_X(1/2)$.",
+          "answer": 0.5625,
+          "hints": [
+            "Write one power term per possible count.",
+            "Remember that z to the zeroth power equals one, including the PGF convention at zero."
+          ],
+          "solution": "The PGF is $1/4+z/2+z^2/4$. At z=1/2 it equals $1/4+1/4+1/16=9/16$. The term for X=0 contributes its full mass.",
+          "concept": "evaluating a PGF away from a coefficient",
+          "difficulty": "foundation",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-03",
+          "kind": "number",
+          "prompt": "X has PGF $G_X(z)=(0.4+0.6z)^3$. Find $E[X]$.",
+          "answer": 1.8,
+          "hints": [
+            "A first derivative evaluated at one gives the mean for this polynomial.",
+            "Differentiate the outer cube and the inner affine term."
+          ],
+          "solution": "The finite polynomial allows differentiation at one: $G'_X(1)=3(0.6)(0.4+0.6)^2=1.8$. It is also the mean of three independent Bernoulli(0.6) counts.",
+          "concept": "first derivative moment of a binomial PGF",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-04",
+          "kind": "vector",
+          "prompt": "X has PGF $G_X(z)=(1+z+z^2)/3$. Enter $[E[X],\\operatorname{Var}(X)]$.",
+          "answer": [
+            1,
+            0.6666666666666666
+          ],
+          "hints": [
+            "Compute the first two PGF derivatives.",
+            "Add the first derivative before subtracting the square of the mean."
+          ],
+          "solution": "The first derivative at one is $(1+2)/3=1$. The second derivative is $2/3$, so the second ordinary moment is $2/3+1=5/3$. Subtracting $1^2$ gives variance $2/3$.",
+          "concept": "factorial moment versus ordinary second moment",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-05",
+          "kind": "number",
+          "prompt": "Independent Bernoulli variables A and B have success probabilities 0.2 and 0.7. Find the coefficient of z in the PGF of A+B.",
+          "answer": 0.62,
+          "hints": [
+            "The coefficient of z describes one total success.",
+            "There are two disjoint ways to get exactly one success."
+          ],
+          "solution": "Multiply $(0.8+0.2z)(0.3+0.7z)$. Its linear coefficient is $0.8(0.7)+0.2(0.3)=0.62$, corresponding to exactly one success.",
+          "concept": "convolution coefficient of an independent sum",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-06",
+          "kind": "choice",
+          "prompt": "Which expression is the PGF of a proper nonnegative integer-valued random variable?",
+          "answer": "$(2+z^2)/3$.",
+          "choices": [
+            "$2-z$, because it evaluates to one at z=1.",
+            "$(z^{-1}+z)/2$, because its coefficients are positive.",
+            "$(2+z^2)/3$.",
+            "$(1+z)/3$, because both coefficients are nonnegative."
+          ],
+          "solution": "The valid polynomial has masses 2/3 at zero and 1/3 at two, which are nonnegative and sum to one. The alternatives respectively have a negative coefficient, a negative count value, and total mass only 2/3.",
+          "concept": "valid PGF coefficients and support",
+          "hints": [
+            "Check powers, signs and coefficient total separately.",
+            "Having the value one at z=1 is necessary but not sufficient."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "probability-generating-functions-07",
+          "kind": "number",
+          "prompt": "N is uniform on {0,1,2}. Independently of N, all item indicators are independent Bernoulli(1/2). Let S be their sum over the first N items, with S=0 when N=0. Find $P(S=0)$.",
+          "answer": 0.5833333333333334,
+          "hints": [
+            "Condition on how many indicators are included.",
+            "The empty sum contributes zero with probability one, not one half."
+          ],
+          "solution": "Condition on N: the zero-success probabilities are $1,1/2,1/4$. Their equal-weight average is $(1+1/2+1/4)/3=7/12$. This is also the composition value $G_N(G_X(0))=G_N(1/2)$.",
+          "concept": "PGF composition for a random item count",
+          "difficulty": "core",
+          "exam": false,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-08",
+          "kind": "proof",
+          "prompt": "X and Y are independent nonnegative integer-valued variables. For $0\\le z\\le1$, using $0^0=1$, order the steps proving $G_{X+Y}(z)=G_X(z)G_Y(z)$.",
+          "answer": [
+            4,
+            2,
+            5,
+            1,
+            3
+          ],
+          "choices": [
+            "Their product expectation factors: $E[z^Xz^Y]=E[z^X]E[z^Y]$.",
+            "The PGF definition therefore gives $G_{X+Y}(z)=E[z^Xz^Y]$.",
+            "Using the two marginal PGF definitions yields $G_{X+Y}(z)=G_X(z)G_Y(z)$.",
+            "For every outcome, $z^{X+Y}=z^Xz^Y$ under the stated convention.",
+            "Independence of X and Y makes the bounded functions $z^X$ and $z^Y$ independent."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "4": "The nonnegative integer exponents permit this pointwise power identity, including the stated value when an exponent is zero.",
+            "2": "Taking expectations of the pointwise identity rewrites the sum PGF as the expectation of the product.",
+            "5": "Functions of independent variables remain independent, and the chosen parameter range makes both functions bounded.",
+            "1": "Independence and boundedness justify factorization of this product expectation rather than an unproved covariance shortcut.",
+            "3": "Replacing the two marginal expectations by their defining PGF notation establishes the required factorization."
+          },
+          "solution": "The pointwise power identity rewrites the sum PGF as a product expectation. The bounded functions of the independent variables are independent, so their expectation factors, and each factor is its marginal PGF.",
+          "concept": "PGF product from independence of bounded functions",
+          "hints": [
+            "Start with a pointwise identity of powers.",
+            "Function independence supplies the product-expectation factorization."
+          ],
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "probability-generating-functions-09",
+          "kind": "number",
+          "prompt": "X has PGF $G_X(z)=0.2+0.3z+0.5z^3$. Find $\\operatorname{Var}(X)$.",
+          "answer": 1.56,
+          "hints": [
+            "The second derivative does not itself equal the ordinary second moment.",
+            "Add the mean and then subtract its square."
+          ],
+          "solution": "The mean is $G'(1)=0.3+1.5=1.8$, and $G''(1)=3$ is the second factorial moment. Thus $E[X^2]=3+1.8=4.8$ and variance is $4.8-1.8^2=1.56$.",
+          "concept": "second factorial moment correction in a nonuniform count law",
+          "difficulty": "stretch",
+          "exam": true,
+          "tolerance": 1e-09
+        },
+        {
+          "id": "probability-generating-functions-10",
+          "kind": "choice",
+          "prompt": "N takes only values $2^k$, with $P(N=2^k)=2^{-k-1}$ for integers $k\\ge0$. Its PGF satisfies $G_N(1)=1$. Which statement about the boundary derivative is correct?",
+          "answer": "$G_N'(1^-)=+\\infty$; normalization of a PGF does not imply a finite first moment.",
+          "choices": [
+            "$G_N'(1^-)=+\\infty$; normalization of a PGF does not imply a finite first moment.",
+            "$G_N'(1^-)=1$ because $G_N(1)=1$.",
+            "The law has no PGF on [0,1], since its first moment diverges.",
+            "$G_N'(1^-)=0$ because all the individual masses tend to zero."
+          ],
+          "solution": "The probabilities form a geometric series summing to one, so the PGF exists on [0,1]. However, every term $2^kP(N=2^k)$ in the mean sum equals 1/2. The mean therefore diverges, and the derivative approached from inside the unit interval has extended value $+\\infty$; normalization is not a finite-moment condition.",
+          "concept": "boundary derivative and infinite mean",
+          "hints": [
+            "Distinguish the sum of probabilities from the probability-weighted values.",
+            "Multiply the mass at each power of two by that support value and inspect the resulting infinite series."
+          ],
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    }
+  ]
+}

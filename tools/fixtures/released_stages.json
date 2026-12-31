@@ -20,6 +20,10 @@
     {
       "roadmap_slug": "discrete-math",
       "stage_index": 1
+    },
+    {
+      "roadmap_slug": "probability",
+      "stage_index": 2
     }
   ]
 }
