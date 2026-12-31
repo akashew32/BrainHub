@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "roadmap_slug": "calculus",
+  "forms": [
+    {
+      "id": "numerical-graphical-and-algebraic-limits-01--alt-01",
+      "family_id": "numerical-graphical-and-algebraic-limits-01",
+      "kind": "number",
+      "prompt": "A real parameter a satisfies $\\lim_{x\\to a}(x^2-a^2)/(x-a)=-8$. Recover a using a factorization on the punctured neighborhood.",
+      "answer": -4,
+      "hints": [
+        "Cancel the factor only when x differs from a.",
+        "Express the resulting limit in terms of a, then solve for a."
+      ],
+      "solution": "For $x\\ne a$, factorization gives $(x^2-a^2)/(x-a)=x+a$. Its limit at a is therefore $2a$. The prescribed value gives $2a=-8$, so $a=-4$. No value at the canceled input is required.",
+      "concept": "Factoring a removable singularity",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "numerical-graphical-and-algebraic-limits-03--alt-01",
+      "family_id": "numerical-graphical-and-algebraic-limits-03",
+      "kind": "number",
+      "prompt": "For a positive real number b, $\\lim_{h\\to0}(\\sqrt{b+h}-\\sqrt b)/h=1/10$. Recover b by rationalizing, without a differentiation rule.",
+      "answer": 25,
+      "hints": [
+        "Use the conjugate to obtain the reciprocal of a sum of square roots.",
+        "Solve the prescribed reciprocal limit for the positive square root of b."
+      ],
+      "solution": "Because $b>0$, all sufficiently small positive and negative h lie in the radical domain. For nonzero h, rationalization gives $1/(\\sqrt{b+h}+\\sqrt b)$, with limit $1/(2\\sqrt b)$. Thus $\\sqrt b=5$ and $b=25$. Positivity removes the sign ambiguity.",
+      "concept": "Rationalizing a radical difference",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "numerical-graphical-and-algebraic-limits-05--alt-01",
+      "family_id": "numerical-graphical-and-algebraic-limits-05",
+      "kind": "choice",
+      "prompt": "A nonempty finite set S of nonzero sampled inputs near 0 records $f(s)=2$ for every $s\\in S$. Which construction shows that these samples alone do not force the limit at 0 to be 2?",
+      "answer": "Define $f(x)=2$ on S and $f(x)=3$ at all other nonzero inputs; its limit at 0 is 3.",
+      "hints": [
+        "A finite nonzero sample set has a positive minimum distance from zero.",
+        "Inspect what happens closer to zero than every sample."
+      ],
+      "solution": "Let $d=\\min_{s\\in S}|s|>0$. For every $0<|x|<d$, x is not sampled and the proposed function equals 3. Therefore its limit is 3 while all sampled values remain 2. Finite evidence cannot control the entire punctured neighborhood.",
+      "concept": "Numerical evidence and unsampled behavior",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "Keep $f(x)=2$ for every nonzero x and change only $f(0)$ to 3; the limit then becomes 3.",
+        "Define $f(x)=2$ on S and $f(x)=3$ at all other nonzero inputs; its limit at 0 is 3.",
+        "Every function agreeing on S must be constant 2 on some punctured neighborhood.",
+        "Changing the recorded values on S is necessary to obtain any limit other than 2."
+      ]
+    },
+    {
+      "id": "numerical-graphical-and-algebraic-limits-08--alt-01",
+      "family_id": "numerical-graphical-and-algebraic-limits-08",
+      "kind": "vector",
+      "prompt": "Choose real a and b so that $(x^2+ax+b)/(x-1)$ has a finite limit of 4 as $x\\to1$. Return $[a,b]$, checking both cancellation and the prescribed limit.",
+      "answer": [
+        2,
+        -3
+      ],
+      "hints": [
+        "A finite limit requires the numerator to vanish at one.",
+        "After cancellation, match the limit of the remaining monic linear factor."
+      ],
+      "solution": "Write the numerator as $(x-1)(x+c)$. The canceled quotient tends to $1+c$, so c must be 3. Expanding gives $(x-1)(x+3)=x^2+2x-3$, hence $(a,b)=(2,-3)$. This verifies the limit rather than stopping at the necessary numerator-zero condition.",
+      "concept": "Parameter cancellation and verification",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "one-sided-and-infinite-limits-01--alt-01",
+      "family_id": "one-sided-and-infinite-limits-01",
+      "kind": "vector",
+      "prompt": "For $f_c(x)=c|x-2|/(x-2)$ on $x\\ne2$, the left-hand limit at 2 is 6. Recover $[c,\\text{the right-hand limit at }2]$.",
+      "answer": [
+        -6,
+        -6
+      ],
+      "hints": [
+        "On the left, the absolute-value ratio is minus one.",
+        "Use the observed left limit to infer the scale before evaluating the right side."
+      ],
+      "solution": "For $x<2$, the ratio $|x-2|/(x-2)$ equals -1, so the left limit is $-c=6$. Hence $c=-6$. On the right the ratio is 1, making the right limit equal to c, also -6. The parameter is inferred from the approach direction.",
+      "concept": "Absolute value and approach direction",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "one-sided-and-infinite-limits-04--alt-01",
+      "family_id": "one-sided-and-infinite-limits-04",
+      "kind": "choice",
+      "prompt": "For $r(x)=(x-2)/(x+1)$ near $x=-1$, a learner checks only the denominator and predicts left/right limits $(-\\infty,+\\infty)$. Which correction accounts for the numerator?",
+      "answer": "The numerator is negative near -1, so the actual left/right limits are $(+\\infty,-\\infty)$.",
+      "hints": [
+        "The numerator approaches minus three, not a positive number.",
+        "Determine the quotient sign separately on each side of the pole."
+      ],
+      "solution": "Near -1 the numerator is bounded away from zero and negative. On the left, x+1 is negative and approaches zero, so the quotient tends to positive infinity. On the right the denominator is positive and approaches zero, giving negative infinity. Both signs reverse the learner's prediction.",
+      "concept": "Sign changes across a simple pole",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "The learner is correct because the numerator never affects signs of infinite limits.",
+        "Both one-sided limits are $+\\infty$ because the denominator tends to zero.",
+        "Both one-sided limits are zero because the denominator changes sign.",
+        "The numerator is negative near -1, so the actual left/right limits are $(+\\infty,-\\infty)$."
+      ]
+    },
+    {
+      "id": "one-sided-and-infinite-limits-07--alt-01",
+      "family_id": "one-sided-and-infinite-limits-07",
+      "kind": "number",
+      "prompt": "Fix $\\delta=1/6$. What is the largest integer M such that every real x with $0<|x-1|<\\delta$ satisfies $2/(x-1)^2>M$?",
+      "answer": 72,
+      "hints": [
+        "Find the infimum of the expression over the punctured open interval.",
+        "The boundary is excluded, so equality with that infimum can still be a valid strict lower bound."
+      ],
+      "solution": "The strict input bound gives $(x-1)^2<1/36$ and hence $2/(x-1)^2>72$. Values approach 72 as the distance approaches $1/6$ from below. Any integer above 72 fails for inputs sufficiently close to that boundary, so the largest valid integer is 72.",
+      "concept": "An exact punctured-neighborhood threshold",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "one-sided-and-infinite-limits-08--alt-01",
+      "family_id": "one-sided-and-infinite-limits-08",
+      "kind": "number",
+      "prompt": "For $q(x)=x/(x+1)$, an accuracy guarantee must include the endpoint $x=19$ as well as every larger real input. What is the largest positive integer m such that $|q(x)-1|<1/m$ for all $x\\ge19$?",
+      "answer": 19,
+      "hints": [
+        "The error equals 1/(x+1) on this positive tail.",
+        "At the included endpoint, the error equals 1/20 and the output inequality is strict."
+      ],
+      "solution": "For $x\\ge19$, the largest error is attained at 19 and equals $1/20$. The desired strict inequality requires $1/20<1/m$, or $m<20$. Therefore m=19 works and is the largest positive integer that works. The excluded-endpoint version would have a different answer.",
+      "concept": "A strict tail bound with an excluded endpoint",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "limit-laws-and-squeeze-theorem-01--alt-01",
+      "family_id": "limit-laws-and-squeeze-theorem-01",
+      "kind": "number",
+      "prompt": "As $x\\to a$, f has an unknown finite limit L, $g(x)\\to-2$, and $3f(x)-2g(x)\\to10$. Recover L using the finite-limit laws.",
+      "answer": 2,
+      "hints": [
+        "Write the limit equation in terms of L.",
+        "Be careful with the negative coefficient multiplying the negative limit."
+      ],
+      "solution": "The finite-limit laws give $3L-2(-2)=10$, or $3L+4=10$. Therefore $L=2$. This uses the existence and finiteness of both individual limits before solving backward from the observed linear combination.",
+      "concept": "Linear combinations of finite limits",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "limit-laws-and-squeeze-theorem-04--alt-01",
+      "family_id": "limit-laws-and-squeeze-theorem-04",
+      "kind": "number",
+      "prompt": "Angles are in radians and k is positive. If $\\lim_{x\\to0}(1-\\cos(kx))/x^2=18$, recover k using the half-angle identity and the fundamental sine limit.",
+      "answer": 6,
+      "hints": [
+        "Write 1-cos(kx) as twice the square of sin(kx/2).",
+        "The positive-parameter condition selects one of the two possible signs."
+      ],
+      "solution": "The half-angle identity writes the quotient as $2(\\sin(kx/2)/(kx/2))^2(k/2)^2$. The sine ratio tends to one in radians, so the limit is $k^2/2$. Thus $k^2=36$ and positivity gives $k=6$. No derivative or infinite expansion is used.",
+      "concept": "A half-angle identity removes an indeterminate form",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "limit-laws-and-squeeze-theorem-05--alt-01",
+      "family_id": "limit-laws-and-squeeze-theorem-05",
+      "kind": "choice",
+      "prompt": "Real functions u and v are defined in a neighborhood of a, with $u(x)\\to3$, $v(x)\\to-2$ as $x\\to a$, but $v(a)=0$. A learner rejects the quotient law solely because of that point value. Which statement is correct?",
+      "answer": "The quotient still tends to $-3/2$; its denominator is eventually nonzero away from a, although the quotient is undefined at a.",
+      "hints": [
+        "The quotient theorem concerns the limiting denominator.",
+        "A nonzero denominator limit controls a sufficiently small punctured neighborhood."
+      ],
+      "solution": "The denominator limit -2 is nonzero, so v stays bounded away from zero at sufficiently near inputs other than a. The quotient law gives $3/(-2)=-3/2$ there. The isolated assignment v(a)=0 prevents evaluating the quotient at a but does not affect its limit.",
+      "concept": "The nonzero denominator hypothesis",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "The quotient still tends to $-3/2$; its denominator is eventually nonzero away from a, although the quotient is undefined at a.",
+        "The quotient has no limit because every function with a limit must be defined at the approached input.",
+        "The quotient law gives zero because the assigned denominator at a is zero.",
+        "The quotient tends to $+\\infty$ whenever the denominator vanishes at a single input."
+      ]
+    },
+    {
+      "id": "limit-laws-and-squeeze-theorem-06--alt-01",
+      "family_id": "limit-laws-and-squeeze-theorem-06",
+      "kind": "choice",
+      "prompt": "Near 0, bounds $-|x|\\le h(x)\\le1+|x|$ have different limiting outer values. A learner concludes that h therefore cannot have a finite limit. Which pair refutes that conclusion?",
+      "answer": "Both $h(x)=0$ and $h(x)=1$ satisfy the bounds and have finite limits; unequal outer limits do not prove nonexistence.",
+      "hints": [
+        "Test constant functions inside the entire allowed band.",
+        "Failure of a theorem hypothesis is not the negation of its conclusion."
+      ],
+      "solution": "The constant zero and constant one functions lie between the lower and upper bounds for every real x. Their limits exist and are respectively zero and one. Thus these bounds do not give the squeeze theorem's common-limit conclusion, but they also do not rule out a limit.",
+      "concept": "Different outer limits do not squeeze",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "The bounds force every permitted h to oscillate without a limit.",
+        "Only the lower-bound function is permitted; all other functions violate the inequalities.",
+        "Both $h(x)=0$ and $h(x)=1$ satisfy the bounds and have finite limits; unequal outer limits do not prove nonexistence.",
+        "The bounds force a limit of $1/2$, the midpoint of the two outer limits."
+      ]
+    },
+    {
+      "id": "continuity-and-discontinuities-02--alt-01",
+      "family_id": "continuity-and-discontinuities-02",
+      "kind": "vector",
+      "prompt": "Define $F(x)=x+a$ for $x<0$, $F(x)=bx+1$ for $0\\le x\\le2$, and $F(x)=3x-1$ for $x>2$. Find $[a,b]$ so F is continuous at both joining inputs.",
+      "answer": [
+        1,
+        2
+      ],
+      "hints": [
+        "At zero, match the left branch with the middle branch value.",
+        "At two, match the middle value with the right-hand limit."
+      ],
+      "solution": "At zero the middle branch assigns 1, so matching the left limit gives a=1. At two the right-hand limit is $3(2)-1=5$ and the middle branch assigns $2b+1$. Hence $2b+1=5$ and b=2. Both branches are otherwise continuous polynomials.",
+      "concept": "Two branch conditions and the assigned value",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "continuity-and-discontinuities-04--alt-01",
+      "family_id": "continuity-and-discontinuities-04",
+      "kind": "vector",
+      "prompt": "For $a>0$ with $a\\ne2$, let $r(x)=(x^2-a^2)/((x-a)(x+2))$ on its original domain. Its removable hole has height $3/2$. Recover $[a,\\text{location of the remaining pole}]$.",
+      "answer": [
+        6,
+        -2
+      ],
+      "hints": [
+        "After cancellation, express the hole height in terms of a.",
+        "Retain the other denominator zero and check that its numerator does not vanish."
+      ],
+      "solution": "The simplified expression is $(x+a)/(x+2)$ away from the original exclusions. At x=a its limiting height is $2a/(a+2)=3/2$, giving $4a=3a+6$ and a=6. The other excluded input is -2, where the remaining numerator equals 4 rather than zero, so it is a pole.",
+      "concept": "Distinguishing cancellation from a remaining pole",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "continuity-and-discontinuities-05--alt-01",
+      "family_id": "continuity-and-discontinuities-05",
+      "kind": "choice",
+      "prompt": "Let $g(x)=x^2$ on the reals and let $f(t)=1$ for $t\\ge0$, $f(t)=0$ for $t<0$. What does the composite $f(g(x))$ at 0 show about the usual continuity-composition theorem?",
+      "answer": "The composite is constant 1 and continuous at 0 even though f is discontinuous at g(0); the usual hypotheses are sufficient, not necessary.",
+      "hints": [
+        "Every value reached by g is nonnegative.",
+        "Check the composite directly before interpreting the theorem's converse."
+      ],
+      "solution": "The square is always nonnegative, so f(g(x))=1 for every real x, including zero. In contrast f has different left and right limits at zero. The standard continuity hypotheses guarantee a continuous composite when they hold, but this example disproves their necessity.",
+      "concept": "The correct points in a composition theorem",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "The composite is discontinuous because any discontinuous outer function makes every composite discontinuous.",
+        "The composite is undefined at zero because g(0)=0.",
+        "The composite has limit zero but assigned value one.",
+        "The composite is constant 1 and continuous at 0 even though f is discontinuous at g(0); the usual hypotheses are sufficient, not necessary."
+      ]
+    },
+    {
+      "id": "continuity-and-discontinuities-07--alt-01",
+      "family_id": "continuity-and-discontinuities-07",
+      "kind": "number",
+      "prompt": "For $f(x)=a\\lfloor x\\rfloor$ with real a, the signed jump $\\lim_{x\\to2^+}f(x)-\\lim_{x\\to2^-}f(x)$ equals -3. Recover a.",
+      "answer": -3,
+      "hints": [
+        "The floor function approaches one from the left and two from the right at this input.",
+        "Use the signed right-minus-left difference rather than an absolute jump magnitude."
+      ],
+      "solution": "The one-sided values are a on the left and 2a on the right. Their signed difference is $2a-a=a$. Matching the observed jump -3 gives $a=-3$. A negative scale reverses the direction of the usual upward floor jump.",
+      "concept": "Measuring a floor-function jump",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "intermediate-and-extreme-value-theorems-01--alt-01",
+      "family_id": "intermediate-and-extreme-value-theorems-01",
+      "kind": "choice",
+      "prompt": "A learner claims that every continuous f on $[-2,2]$ with $f(-2)=-6$ and $f(2)=6$ has exactly one zero, by the intermediate value theorem. Which candidate meets the endpoint data and refutes uniqueness?",
+      "answer": "$f(x)=x^3-x$, whose zeros are $-1,0,1$.",
+      "hints": [
+        "Check both endpoint values of the proposed counterexample.",
+        "A counterexample needs more than one zero while satisfying every stated assumption."
+      ],
+      "solution": "The polynomial $x^3-x=x(x-1)(x+1)$ is continuous and has endpoint values -6 and 6. Its three distinct zeros -1, 0 and 1 lie inside the interval. IVT guarantees at least one zero here; it does not assert uniqueness.",
+      "concept": "Existence does not imply uniqueness",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "$f(x)=x$, because its endpoint values are $-6$ and $6$.",
+        "$f(x)=x^3-x$, whose zeros are $-1,0,1$.",
+        "$f(x)=x^3+2$, because its endpoint values are $-6$ and $6$.",
+        "$f(x)=0$, because both endpoint values meet the data."
+      ]
+    },
+    {
+      "id": "intermediate-and-extreme-value-theorems-02--alt-01",
+      "family_id": "intermediate-and-extreme-value-theorems-02",
+      "kind": "vector",
+      "prompt": "For $f(x)=x^2-5$, an exact bisection update retains $[2,3]$, and this is the right half of its previous bracket. Recover the previous bracket $[\\text{left},\\text{right}]$ and verify the sign-changing condition.",
+      "answer": [
+        1,
+        3
+      ],
+      "hints": [
+        "The retained left endpoint was the previous midpoint.",
+        "Recover the equally long discarded left half, then check the function signs."
+      ],
+      "solution": "The retained half has width one and right endpoint three. The previous interval therefore extended one more unit left, giving [1,3] and midpoint two. The values are f(1)=-4, f(2)=-1 and f(3)=4, so both the original bracket and retained right half have opposite endpoint signs.",
+      "concept": "Preserving a sign-changing bracket",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "intermediate-and-extreme-value-theorems-05--alt-01",
+      "family_id": "intermediate-and-extreme-value-theorems-05",
+      "kind": "number",
+      "prompt": "A bisection routine starts with bracket width 4 and, after n exact halvings, reports the midpoint with bound $\\text{width}/2$. Its stopping rule requires that reported bound itself be strictly less than $1/8$. Assuming no exact root is found, what is the least n meeting that rule?",
+      "answer": 5,
+      "hints": [
+        "Express the reported bound as 4 divided by twice the halving factor.",
+        "Equality with the stopping threshold does not satisfy this routine's strict rule."
+      ],
+      "solution": "After n halvings the reported bound is $4/2^{n+1}$. At n=4 it equals 1/8, so the stated strict stopping rule does not stop. At n=5 it equals 1/16 and the rule is met. This concerns the reported certificate, not an unknown sharper actual root error.",
+      "concept": "An exact bisection stopping count",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "intermediate-and-extreme-value-theorems-08--alt-01",
+      "family_id": "intermediate-and-extreme-value-theorems-08",
+      "kind": "vector",
+      "prompt": "For $-1\\le c\\le3$, define $q_c(x)=|x-c|+|x+2|$ on $[-4,5]$. Its minimum value is 4. Recover $[c,\\text{maximum value of }q_c]$.",
+      "answer": [
+        2,
+        10
+      ],
+      "hints": [
+        "Between the two centers, the sum of distances equals their separation.",
+        "After recovering c, compare the interval endpoints and the piecewise-linear breakpoints."
+      ],
+      "solution": "The two centers -2 and c lie inside the domain and c is greater than -2. The minimum is their separation $c+2$, so c=2. For this value the sum is 4 on [-2,2], decreases toward that segment from the left and increases to its right. The endpoint values are 8 at -4 and 10 at 5, giving maximum 10.",
+      "concept": "Piecewise linear extrema",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "epsilon-delta-intuition-01--alt-01",
+      "family_id": "epsilon-delta-intuition-01",
+      "kind": "number",
+      "prompt": "For $f(x)=mx+1$ with positive integer m at $a=2$, fix $\\delta=1/40$ and $\\epsilon=3/20$. What is the largest m such that every $0<|x-2|<\\delta$ gives $|f(x)-f(2)|<\\epsilon$?",
+      "answer": 6,
+      "hints": [
+        "The exact output error is m times the input distance.",
+        "Because the input inequality is strict, equality of m times delta with epsilon can still work."
+      ],
+      "solution": "The output error equals $m|x-2|<m/40$. Every allowed input is controlled exactly when $m/40\\le3/20$, so m can be at most 6. At m=6 the output error is strictly below epsilon because the input distance is strictly below delta. Larger m fails for inputs sufficiently near the boundary.",
+      "concept": "An exact linear epsilon–delta threshold",
+      "difficulty": "foundation",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "epsilon-delta-intuition-03--alt-01",
+      "family_id": "epsilon-delta-intuition-03",
+      "kind": "choice",
+      "prompt": "A function is defined on a real neighborhood of a. A proposed proof chooses, for each $\\epsilon>0$ and each domain input $x\\ne a$, the radius $\\delta=|x-a|/2$. Its implication is then vacuous for that x, so the author claims to have proved any candidate limit L. Which quantifier issue invalidates the argument?",
+      "answer": "A single positive delta must be chosen before the universal input x and work for every later permitted x; choosing it after x does not prove a limit.",
+      "hints": [
+        "Identify the order of the radius choice and the input quantifier.",
+        "One radius must control an entire punctured neighborhood, not just make one antecedent false."
+      ],
+      "solution": "The limit definition requires that for each epsilon there exists one positive delta that works for all domain inputs satisfying the distance restriction. The proposed radius depends on the subsequently quantified x instead. Making the implication vacuous separately for each input reverses the required quantifier order.",
+      "concept": "The neighborhood must work for every later input",
+      "difficulty": "core",
+      "exam": false,
+      "choices": [
+        "The proof works, because any false antecedent proves a limit for every function.",
+        "The only issue is that delta must be negative rather than positive.",
+        "A single positive delta must be chosen before the universal input x and work for every later permitted x; choosing it after x does not prove a limit.",
+        "The proof fails only because the point value f(a) was not included."
+      ]
+    },
+    {
+      "id": "epsilon-delta-intuition-04--alt-01",
+      "family_id": "epsilon-delta-intuition-04",
+      "kind": "number",
+      "prompt": "Use only the certificate $|x^2-4|<5\\delta$ for $0<|x-2|<\\delta\\le1$. A routine fixes $\\delta=1/12$ and represents its requested output tolerance as $\\epsilon=p/100$ for a positive integer p. What is the smallest p certified by $5/12\\le p/100$? Do not optimize the actual quadratic error.",
+      "answer": 42,
+      "hints": [
+        "The requested tolerance must dominate the stated sufficient bound.",
+        "Round the exact scaled bound upward to the next permitted integer."
+      ],
+      "solution": "The sufficient certificate gives output error strictly below 5/12. It therefore certifies any tolerance p/100 with $p\\ge100(5/12)=125/3$. The smallest permitted integer is 42. A smaller tolerance might succeed through a sharper argument, but not through the certificate stipulated here.",
+      "concept": "A sufficient bound versus the largest valid radius",
+      "difficulty": "core",
+      "exam": false,
+      "tolerance": 1e-09
+    },
+    {
+      "id": "epsilon-delta-intuition-08--alt-01",
+      "family_id": "epsilon-delta-intuition-08",
+      "kind": "choice",
+      "prompt": "For $f(x)=x$ at 0 and $\\epsilon=1$, radius $\\delta_0=1$ works. A reviewer enlarges it to $\\delta=2$, arguing that a larger neighborhood should preserve the guarantee. Which response supplies a valid check?",
+      "answer": "The enlargement fails: $x=3/2$ is inside the new punctured neighborhood but has error $3/2\\ge1$; a smaller radius $1/2$ would still work.",
+      "hints": [
+        "A larger neighborhood introduces new inputs that also need control.",
+        "Test an input between the old and the proposed boundary."
+      ],
+      "solution": "The input 3/2 satisfies $0<|x|<2$, but its output error from zero is 3/2 and violates the required bound below one. A smaller positive radius such as 1/2 only removes inputs from a neighborhood already controlled, so it retains the guarantee. Successful radii need not be unique.",
+      "concept": "A smaller neighborhood preserves a guarantee",
+      "difficulty": "foundation",
+      "exam": false,
+      "choices": [
+        "The enlargement fails: $x=3/2$ is inside the new punctured neighborhood but has error $3/2\\ge1$; a smaller radius $1/2$ would still work.",
+        "The enlargement works because a guarantee on fewer inputs automatically extends to more inputs.",
+        "The enlargement fails only because x=0 is excluded from the test.",
+        "Neither radius works, because the successful radius must be unique."
+      ]
+    }
+  ]
+}

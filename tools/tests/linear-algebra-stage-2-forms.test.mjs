@@ -57,7 +57,7 @@ test("only the reviewed 24 later-stage forms are released, with complete numeric
     errors: [],
     counts: { forms: 24, numeric: 16, choices: 8 },
   });
-  assert.equal(sourceManifest.releases.length, 2);
+  assert.equal(sourceManifest.releases.length, 3);
   assert.equal(sourceManifest.releases[1].roadmap_slug, "linear-algebra");
   assert.equal(sourceManifest.releases[1].stage_index, 1);
 });
@@ -279,7 +279,7 @@ function repositoryFixture() {
     writeFileSync(target, JSON.stringify(value));
   };
   write("tools/fixtures/released_stage_forms.json", sourceManifest);
-  for (const subject of ["probability", "linear-algebra"]) {
+  for (const subject of ["probability", "linear-algebra", "calculus"]) {
     const bankPath =
       "backend/app/roadmaps/variants/stages/" + subject + "-stage-2.json";
     write(bankPath, load(bankPath));
@@ -300,7 +300,7 @@ function repositoryFixture() {
 async function auditRepository(
   temp,
   stages = new Map(
-    ["probability", "linear-algebra"].map((subject) => [
+    ["probability", "linear-algebra", "calculus"].map((subject) => [
       subject + ":1",
       load("backend/app/roadmaps/stages/" + subject + "-stage-2.json"),
     ]),
@@ -317,15 +317,15 @@ async function auditRepository(
   });
   return { errors, counts };
 }
-test("file discovery permits the two exact audited releases and detects unmanifested extra files", async () => {
+test("file discovery permits the three exact audited releases and detects unmanifested extra files", async () => {
   const fixture = repositoryFixture();
   try {
     assert.deepEqual(await auditRepository(fixture.temp), {
       errors: [],
-      counts: { releases: 2, forms: 48, numeric: 33, choices: 15 },
+      counts: { releases: 3, forms: 72, numeric: 49, choices: 23 },
     });
     fixture.write(
-      "backend/app/roadmaps/variants/stages/calculus-stage-2.json",
+      "backend/app/roadmaps/variants/stages/real-analysis-stage-2.json",
       sourceBank,
     );
     assert.match(
@@ -356,7 +356,7 @@ test("missing model files, unregistered stages and widened release manifests fai
       version: 1,
       releases: [
         ...sourceManifest.releases,
-        { ...sourceManifest.releases[0], roadmap_slug: "calculus" },
+        { ...sourceManifest.releases[0], roadmap_slug: "real-analysis" },
       ],
     });
     assert.match(
@@ -368,12 +368,15 @@ test("missing model files, unregistered stages and widened release manifests fai
   }
 });
 
-test("both literal reviewed identities are required; omission, duplication and third releases fail", async () => {
+test("all three literal reviewed identities are required; omission, duplication and fourth releases fail", async () => {
   for (const mutate of [
     (data) => data.releases.pop(),
     (data) => (data.releases[1] = structuredClone(data.releases[0])),
     (data) =>
-      data.releases.push({ ...data.releases[1], roadmap_slug: "calculus" }),
+      data.releases.push({
+        ...data.releases[1],
+        roadmap_slug: "real-analysis",
+      }),
   ]) {
     const fixture = repositoryFixture();
     try {
@@ -439,34 +442,37 @@ test("even a complete unreviewed source and model cannot widen the explicit load
   try {
     const unauthorized = {
       ...sourceManifest.releases[1],
-      roadmap_slug: "calculus",
+      roadmap_slug: "real-analysis",
     };
     fixture.write("tools/fixtures/released_stage_forms.json", {
       version: 1,
       releases: [...sourceManifest.releases, unauthorized],
     });
     fixture.write(
-      "backend/app/roadmaps/variants/stages/calculus-stage-2.json",
-      { ...sourceBank, roadmap_slug: "calculus" },
+      "backend/app/roadmaps/variants/stages/real-analysis-stage-2.json",
+      { ...sourceBank, roadmap_slug: "real-analysis" },
     );
     copyFileSync(
       join(root, "tools/stages/linear-algebra-stage-2-forms.mjs"),
-      join(fixture.temp, "tools/stages/calculus-stage-2-forms.mjs"),
+      join(fixture.temp, "tools/stages/real-analysis-stage-2-forms.mjs"),
     );
     const stages = new Map(
-      ["probability", "linear-algebra"].map((subject) => [
+      ["probability", "linear-algebra", "calculus"].map((subject) => [
         subject + ":1",
         load("backend/app/roadmaps/stages/" + subject + "-stage-2.json"),
       ]),
     );
-    stages.set("calculus:1", { ...sourceStage, roadmap_slug: "calculus" });
+    stages.set("real-analysis:1", {
+      ...sourceStage,
+      roadmap_slug: "real-analysis",
+    });
     const result = await auditRepository(fixture.temp, stages);
     assert.match(result.errors.join("\n"), /Only explicitly audited/);
     assert.deepEqual(result.counts, {
-      releases: 2,
-      forms: 48,
-      numeric: 33,
-      choices: 15,
+      releases: 3,
+      forms: 72,
+      numeric: 49,
+      choices: 23,
     });
   } finally {
     fixture.cleanup();
