@@ -15,6 +15,7 @@ import { readLessonCache, saveLessonCache, validAuthoredLesson } from "@/lib/les
 import { useCurriculumIndex } from "@/lib/use-curriculum-index";
 import { stageHref } from "@/lib/curriculum-stages";
 import { roadmapMap } from "@/lib/roadmaps";
+import { canonicalStudyTopics, studyHref } from "@/lib/study-focus";
 
 export function AuthoredLesson({
   roadmapSlug,
@@ -123,6 +124,9 @@ export function AuthoredLesson({
       </div>
     );
   const explorationUrl = explorationForLesson(roadmapSlug, lesson.topic_slug);
+  const focusHref = canonicalStudyTopics(roadmapSlug, [topicSlug]).length
+    ? studyHref(roadmapSlug, [topicSlug])
+    : null;
   return (
     <article className="space-y-6">
       {offlineCopy ? (
@@ -177,6 +181,11 @@ export function AuthoredLesson({
           <Link className="btn" href="/roadmaps/review">
             Review mistakes
           </Link>
+          {focusHref ? (
+            <Link className="btn min-h-11" href={focusHref} target="_blank" rel="noopener">
+              Plan study for this topic · new tab
+            </Link>
+          ) : null}
           {explorationUrl ? (
             <Link className="btn" href={explorationUrl}>
               Open this experiment

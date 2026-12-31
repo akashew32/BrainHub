@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useClientReady } from "@/lib/use-client-ready";
@@ -12,31 +13,41 @@ import { DailyStudyGoalCard, recordedDuration } from "@/components/roadmaps/dail
 import { StudyStageGuidance } from "@/components/roadmaps/study-stage-guidance";
 import { validStudyGuidance } from "@/lib/study-guidance";
 
-type Choice = { version: 1; id: string; roadmapSlug: string; budgetMinutes: number };
-type Options = { subject: string; budget: string };
-const CHOICE_KEY = "brainhub:study-choice:v1:local-quant";
+import { useCurriculumIndex } from "@/lib/use-curriculum-index";
+import { StudyFocusLabel } from "@/components/roadmaps/study-focus-label";
+import {
+  EMPTY_STUDY_LOCATION,
+  STUDY_CHOICE_KEY,
+  canonicalStudyTopics,
+  focusAvailabilityError,
+  isStudySubject,
+  parseStudyLocation,
+  readStudyChoice,
+  studyHref,
+  studyOptionsError,
+  studyTopicKey,
+  validStudyPreview,
+  type StudyChoice as Choice,
+  type StudyLocation,
+  type StudyOptions as Options,
+} from "@/lib/study-focus";
+
 function readChoice(): Choice | null {
   try {
-    const raw = localStorage.getItem(CHOICE_KEY);
-    const value = raw ? (JSON.parse(raw) as Partial<Choice>) : null;
-    return value?.version === 1 &&
-      typeof value.id === "string" &&
-      typeof value.roadmapSlug === "string" &&
-      Boolean(roadmapMap[value.roadmapSlug]) &&
-      Number.isInteger(value.budgetMinutes) &&
-      (value.budgetMinutes ?? 0) >= 5 &&
-      (value.budgetMinutes ?? 61) <= 60
-      ? (value as Choice)
-      : null;
+    return readStudyChoice(localStorage.getItem(STUDY_CHOICE_KEY));
   } catch {
     return null;
   }
 }
 
-export function StudyPlanner() {
+export function StudyPlanner({
+  initialLocation = EMPTY_STUDY_LOCATION,
+}: {
+  initialLocation?: StudyLocation;
+}) {
   const ready = useClientReady();
   return ready ? (
-    <StudyPlannerWorkspace />
+    <StudyPlannerWorkspace initialLocation={initialLocation} />
   ) : (
     <p className="panel p-6" role="status">
       Loading your study planner…
@@ -44,9 +55,21 @@ export function StudyPlanner() {
   );
 }
 
-function StudyPlannerWorkspace() {
-  const [options, setOptions] = useState<Options>({ subject: "", budget: "" });
-  const [applied, setApplied] = useState<Options>({ subject: "", budget: "" });
+function StudyPlannerWorkspace({ initialLocation }: { initialLocation: StudyLocation }) {
+  const search = useSearchParams();
+  const [backLocation, setBackLocation] = useState<StudyLocation | null>(null);
+  const incoming = search
+    ? parseStudyLocation(new URLSearchParams(search.toString()))
+    : (backLocation ?? initialLocation);
+  const incomingKey = JSON.stringify(incoming);
+  const observedLocation = useRef(incomingKey);
+  const [navigationKey, setNavigationKey] = useState(incomingKey);
+  const previewGeneration = useRef(0);
+  const confirmedGeneration = useRef<number | null>(null);
+  const [options, setOptions] = useState<Options>(() => incoming.options);
+  const [applied, setApplied] = useState<Options>(() => incoming.options);
+  const [locationError, setLocationError] = useState<string | null>(() => incoming.error);
+  const availability = useCurriculumIndex();
   const [plan, setPlan] = useState<StudyPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,47 +80,116 @@ function StudyPlannerWorkspace() {
   const currentChoice = useRef<Choice | null>(choice);
   const queryKey = JSON.stringify(applied);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const scopeError = locationError ?? focusAvailabilityError(applied, availability.authoredKeys);
+  const topicOptions =
+    availability.index?.roadmaps
+      .filter((stage) => stage.slug === options.subject)
+      .sort((a, b) => a.stage_index - b.stage_index)
+      .flatMap((stage) => stage.lessons.map((lesson) => ({ ...lesson, stageIndex: stage.stage_index }))) ??
+    [];
+  useEffect(() => {
+    const back = () => {
+      const location = parseStudyLocation(new URLSearchParams(window.location.search));
+      previewGeneration.current += 1;
+      confirmedGeneration.current = null;
+      setBackLocation(location);
+      setNavigationKey(JSON.stringify(location));
+      setOptions(location.options);
+      setApplied(location.options);
+      setLocationError(location.error);
+      setLoadedKey(null);
+      setLoading(true);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  useEffect(() => {
+    if (observedLocation.current === incomingKey) return;
+    observedLocation.current = incomingKey;
+    previewGeneration.current += 1;
+    confirmedGeneration.current = null;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const next = JSON.parse(incomingKey) as StudyLocation;
+      setNavigationKey(incomingKey);
+      setOptions(next.options);
+      setApplied(next.options);
+      setLocationError(next.error);
+      setLoadedKey(null);
+      setLoading(true);
+      setRevision((value) => value + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [incomingKey]);
   const refresh = useCallback(() => {
+    previewGeneration.current += 1;
+    confirmedGeneration.current = null;
     setLoading(true);
     setRevision((value) => value + 1);
   }, []);
   useEffect(() => {
     let active = true;
+    const generation = previewGeneration.current;
+    if (scopeError) {
+      queueMicrotask(() => {
+        if (active) {
+          setError(scopeError);
+          setLoading(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
     api
       .studyPlan({
         roadmap_slug: applied.subject || undefined,
         budget_minutes: applied.budget ? Number(applied.budget) : undefined,
+        topics: applied.topics.length ? applied.topics : undefined,
       })
       .then((response) => {
-        if (active) {
+        if (!validStudyPreview(response, applied))
+          throw new Error(
+            "The preview did not confirm the exact chosen subject, topics and budget. No broader scope was substituted.",
+          );
+        if (active && generation === previewGeneration.current) {
+          confirmedGeneration.current = generation;
           setPlan(response);
           setLoadedKey(queryKey);
           setError(null);
         }
       })
       .catch((problem: unknown) => {
-        if (active) setError(problem instanceof Error ? problem.message : "Unable to load your study plan.");
+        if (active && generation === previewGeneration.current)
+          setError(problem instanceof Error ? problem.message : "Unable to load your study plan.");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active && generation === previewGeneration.current) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [applied.subject, applied.budget, queryKey, revision]);
+  }, [applied, queryKey, revision, scopeError]);
   const completed = useCallback(() => {
     setPhase("completed");
     const active = currentChoice.current;
     try {
-      if (active && readChoice()?.id === active.id) localStorage.removeItem(CHOICE_KEY);
+      if (active && readChoice()?.id === active.id) localStorage.removeItem(STUDY_CHOICE_KEY);
     } catch {
       /* Keep the current session visible if removal fails. */
     }
     refresh();
   }, [refresh]);
   const phaseChanged = useCallback((next: AssessmentPhase) => setPhase(next), []);
-  const optionsChanged = options.subject !== applied.subject || options.budget !== applied.budget;
-  const visiblePlan = loadedKey === queryKey ? plan : null;
+  const optionsChanged =
+    options.subject !== applied.subject ||
+    options.budget !== applied.budget ||
+    studyTopicKey(options.topics) !== studyTopicKey(applied.topics) ||
+    Boolean(locationError);
+  const visiblePlan = loadedKey === queryKey && navigationKey === incomingKey && !scopeError ? plan : null;
   const recommendation = !loading && !error && !optionsChanged ? visiblePlan?.recommendation : null;
   const canChoose = !choice || phase === "idle" || phase === "closed" || phase === "completed";
   const guidanceSubject =
@@ -106,18 +198,32 @@ function StudyPlannerWorkspace() {
     visiblePlan?.preferences.preferred_roadmap_slug;
   const subjectGuidance = visiblePlan?.subjects.find((subject) => subject.slug === guidanceSubject)?.guidance;
   function choose() {
-    if (!recommendation || !canChoose || !roadmapMap[recommendation.roadmap_slug]) return;
+    if (
+      !recommendation ||
+      !canChoose ||
+      !isStudySubject(recommendation.roadmap_slug) ||
+      confirmedGeneration.current !== previewGeneration.current
+    )
+      return;
     const next: Choice = {
       version: 1,
       id: crypto.randomUUID(),
       roadmapSlug: recommendation.roadmap_slug,
       budgetMinutes: recommendation.budget_minutes,
+      ...(recommendation.focus
+        ? {
+            topics: canonicalStudyTopics(
+              recommendation.roadmap_slug,
+              recommendation.focus.topics.map((topic) => topic.topic_slug),
+            ),
+          }
+        : {}),
     };
     currentChoice.current = next;
     setChoice(next);
     setPhase("recovering");
     try {
-      localStorage.setItem(CHOICE_KEY, JSON.stringify(next));
+      localStorage.setItem(STUDY_CHOICE_KEY, JSON.stringify(next));
       setStorageFailed(false);
     } catch {
       setStorageFailed(true);
@@ -155,6 +261,9 @@ function StudyPlannerWorkspace() {
               onChange={(event) => setOptions((previous) => ({ ...previous, subject: event.target.value }))}
             >
               <option value="">Use saved subject preference</option>
+              {options.subject && !isStudySubject(options.subject) ? (
+                <option value={options.subject}>Unknown subject: {options.subject}</option>
+              ) : null}
               {learningRoadmaps.map((roadmap) => (
                 <option key={roadmap.slug} value={roadmap.slug}>
                   {roadmap.title}
@@ -170,6 +279,9 @@ function StudyPlannerWorkspace() {
               onChange={(event) => setOptions((previous) => ({ ...previous, budget: event.target.value }))}
             >
               <option value="">Use saved session budget</option>
+              {options.budget && ![5, 10, 15, 20, 30, 45, 60].includes(Number(options.budget)) ? (
+                <option value={options.budget}>{options.budget} minutes (from link)</option>
+              ) : null}
               {[5, 10, 15, 20, 30, 45, 60].map((minutes) => (
                 <option key={minutes} value={String(minutes)}>
                   {minutes} minutes
@@ -178,17 +290,130 @@ function StudyPlannerWorkspace() {
             </select>
           </label>
           <button
-            className="btn"
+            className="btn min-h-11"
             type="button"
             onClick={() => {
+              const problem = studyOptionsError(options);
+              if (problem) {
+                setError(problem);
+                return;
+              }
+              const next = { ...options, topics: canonicalStudyTopics(options.subject, options.topics) };
+              const href = studyHref(
+                next.subject,
+                next.topics,
+                next.budget ? Number(next.budget) : undefined,
+              );
+              const location = { options: next, error: null };
+              previewGeneration.current += 1;
+              confirmedGeneration.current = null;
+              setBackLocation(location);
+              setNavigationKey(JSON.stringify(location));
+              window.history.pushState(null, "", href);
+              setLocationError(null);
               setLoading(true);
-              setApplied({ ...options });
+              setApplied(next);
               setRevision((value) => value + 1);
             }}
           >
             Update preview
           </button>
         </div>
+        <fieldset
+          className="mt-5 min-w-0 rounded-xl border border-[#33465f] p-4"
+          aria-describedby="study-topic-help"
+        >
+          <legend className="px-1 font-semibold">Preview topic focus</legend>
+          <p id="study-topic-help" className="text-sm leading-7 text-[#9db3cc]">
+            Optionally choose up to six released lessons from one subject. A focus restricts selection; a
+            short budget may not fit every chosen topic. Your current set is separate from this preview.
+          </p>
+          {!options.subject ? (
+            <p className="mt-2 text-sm text-[#a9bdd5]">
+              Choose an explicit subject to select topics. No topics selected means roadmap-wide study.
+            </p>
+          ) : null}
+          {options.subject && availability.authoredKeys === null ? (
+            <div className="mt-3 text-sm leading-7 text-[#dfc59b]" role="status">
+              <p>
+                {availability.loading
+                  ? "Confirming authored topic availability…"
+                  : "Authored topic availability is unknown. Outlines are not treated as released lessons."}
+              </p>
+              {availability.error ? (
+                <button className="btn min-h-11 mt-2" type="button" onClick={availability.refresh}>
+                  Retry authored topics
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {topicOptions.length ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {topicOptions.map((topic) => (
+                <label
+                  className="flex min-h-11 items-start gap-3 rounded-lg border border-[#293b52] p-3 text-sm leading-6"
+                  key={options.subject + ":" + topic.topic_slug}
+                >
+                  <input
+                    className="mt-1 h-5 w-5 shrink-0"
+                    type="checkbox"
+                    checked={options.topics.includes(topic.topic_slug)}
+                    disabled={!options.topics.includes(topic.topic_slug) && options.topics.length >= 6}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setOptions((previous) => ({
+                        ...previous,
+                        topics: checked
+                          ? [...previous.topics, topic.topic_slug]
+                          : previous.topics.filter((slug) => slug !== topic.topic_slug),
+                      }));
+                    }}
+                  />
+                  <span>
+                    Stage {topic.stageIndex + 1} · {topic.title}
+                  </span>
+                </label>
+              ))}
+            </div>
+          ) : null}
+          {options.topics.length ? (
+            <div className="mt-3 text-sm leading-7 text-[#b6c8dd]">
+              <p>
+                {options.topics.length} selected topic{options.topics.length === 1 ? "" : "s"}:
+              </p>
+              <ul className="mt-2 space-y-2">
+                {options.topics.map((slug, index) => (
+                  <li key={slug + ":" + index} className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="break-words [overflow-wrap:anywhere]">
+                      {topicOptions.find((topic) => topic.topic_slug === slug)?.title ?? slug}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn min-h-11"
+                      onClick={() =>
+                        setOptions((previous) => ({
+                          ...previous,
+                          topics: previous.topics.filter((topic) => topic !== slug),
+                        }))
+                      }
+                    >
+                      Remove {slug}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button
+                className="btn min-h-11 mt-2"
+                type="button"
+                onClick={() => setOptions((previous) => ({ ...previous, topics: [] }))}
+              >
+                Choose roadmap-wide preview
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-[#a9bdd5]">Preview scope: roadmap-wide.</p>
+          )}
+        </fieldset>
         {optionsChanged ? (
           <p className="mt-3 text-sm leading-7 text-[#d2bc96]">
             Update the preview to apply these options. Your current study set stays open.
@@ -231,6 +456,7 @@ function StudyPlannerWorkspace() {
                   {visiblePlan.recommendation.reason_counts.next} next or unseen
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[#a6b6cb]">{visiblePlan.recommendation.reason}</p>
+                <StudyFocusLabel focus={visiblePlan.recommendation.focus} heading="Preview focus" />
                 <button
                   className="btn btn-primary mt-4"
                   type="button"
@@ -242,8 +468,8 @@ function StudyPlannerWorkspace() {
               </div>
             ) : (
               <p className="mt-4 text-sm leading-7 text-[#91a4bb]">
-                No study set is available for these options. Choose another subject or visit a lesson practice
-                set.
+                {visiblePlan.empty_reason ??
+                  "No study set is available for these options. Choose another subject or visit a lesson practice set."}
               </p>
             )}
             {guidanceSubject ? (
@@ -297,11 +523,18 @@ function StudyPlannerWorkspace() {
             Current set: {roadmapMap[choice.roadmapSlug]?.title} · {choice.budgetMinutes}-minute estimated
             budget
           </p>
+          {choice.topics?.length ? (
+            <p className="break-words text-sm leading-7 text-[#adc4dd] [overflow-wrap:anywhere]">
+              Current chosen topics: {choice.topics.join(", ")}. These stay fixed while preview options
+              change.
+            </p>
+          ) : null}
           <AssessmentPanel
             key={choice.id}
             roadmapSlug={choice.roadmapSlug}
             mode="study"
             budgetMinutes={choice.budgetMinutes}
+            studyTopics={choice.topics}
             onCompleted={completed}
             onSessionPhaseChange={phaseChanged}
           />

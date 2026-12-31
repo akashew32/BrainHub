@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { StudyPlanner } from "@/components/roadmaps/study-planner";
+import { parseStudyLocation } from "@/lib/study-focus";
 
 export const metadata: Metadata = {
   title: "Plan Your Mathematics Study — BrainHub",
@@ -8,7 +10,12 @@ export const metadata: Metadata = {
     "Choose a manageable study budget, save your preferences, and follow your recorded daily study time.",
 };
 
-export default function StudyPage() {
+export default async function StudyPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const location = parseStudyLocation(await searchParams);
   return (
     <div className="space-y-7">
       <nav className="flex flex-wrap gap-5 text-sm text-[#93a8c1]" aria-label="Study planning navigation">
@@ -24,7 +31,15 @@ export default function StudyPage() {
           due recall and independent practice guiding the selection.
         </p>
       </header>
-      <StudyPlanner />
+      <Suspense
+        fallback={
+          <p className="panel p-6" role="status">
+            Loading your study planner…
+          </p>
+        }
+      >
+        <StudyPlanner initialLocation={location} />
+      </Suspense>
     </div>
   );
 }

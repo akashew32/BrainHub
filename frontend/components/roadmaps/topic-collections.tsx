@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { api } from "@/lib/api";
 import { useClientReady } from "@/lib/use-client-ready";
 import { useCurriculumIndex } from "@/lib/use-curriculum-index";
+import { CollectionStudyLinks } from "@/components/roadmaps/collection-study-links";
 import {
   collectionOwnerKey,
   fetchCollectionProfile,
@@ -668,6 +669,7 @@ function CollectionWorkspace({ services }: { services: CollectionServices }) {
                       </li>
                     ))}
                   </ol>
+                  <CollectionStudyLinks topics={item.topics} authoredKeys={availability.authoredKeys} />
                   <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       className="btn min-h-11"

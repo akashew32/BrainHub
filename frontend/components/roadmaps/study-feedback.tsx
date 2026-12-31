@@ -1,4 +1,5 @@
 import type { AssessmentResult } from "@/lib/curriculum";
+import { StudyFocusLabel } from "@/components/roadmaps/study-focus-label";
 
 export function StudyFeedback({ result }: { result: AssessmentResult }) {
   const summary = result.study_summary;
@@ -19,6 +20,7 @@ export function StudyFeedback({ result }: { result: AssessmentResult }) {
         Practice accuracy: {result.score}% · {result.correct}/{result.total} correct
       </p>
       <p className="mt-3 text-sm leading-7 text-[#b6c8d9]">{summary.notice}</p>
+      <StudyFocusLabel focus={summary.focus} heading="Completed study focus" />
       <p className="mt-3 text-sm leading-7 text-[#b6c8d9]">
         {independent} independently correct · {assisted} answer{assisted === 1 ? "" : "s"} with hints
       </p>

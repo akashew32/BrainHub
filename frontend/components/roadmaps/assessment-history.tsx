@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import type { AssessmentHistoryPage } from "@/lib/curriculum";
 import { learningRoadmaps, roadmapMap } from "@/lib/roadmaps";
 import { ASSESSMENT_MODES, type AssessmentMode } from "@/lib/assessment-modes";
+import { validOptionalStudyFocus } from "@/lib/study-focus";
+import { StudyFocusLabel } from "@/components/roadmaps/study-focus-label";
 
 function utcDate(value: string) {
   const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value + "Z");
@@ -232,7 +234,9 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                 </p>
                 <p className="mt-2 text-xs leading-6 text-[#a8cffa]">
                   {session.mode === "review" || session.mode === "study"
-                    ? "Across authored stages · Roadmap-wide session"
+                    ? session.mode === "study" && session.study_focus
+                      ? "Selected topics · Roadmap study context"
+                      : "Across authored stages · Roadmap-wide session"
                     : Number.isInteger(session.stage_index) &&
                         session.stage_index !== null &&
                         session.stage_index >= 0
@@ -253,6 +257,16 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                               : (session.review_selection?.label ?? "Across authored stages"))
                           : `Stage ${(session.stage_index ?? 0) + 1} ${session.mode}`}
                 </h3>
+                {session.mode === "study" ? (
+                  session.study_focus_unavailable ||
+                  !validOptionalStudyFocus(session.study_focus, session.roadmap_slug) ? (
+                    <p className="mt-3 text-sm text-[#dfc29b]">
+                      Saved study focus is unavailable. Its remaining history is preserved.
+                    </p>
+                  ) : (
+                    <StudyFocusLabel focus={session.study_focus} heading="Saved study focus" />
+                  )
+                ) : null}
                 <p className="mt-2 text-sm text-[#a6b6cb]">
                   {session.saved_entries} saved entries · {session.question_count} questions
                 </p>
@@ -322,7 +336,10 @@ export function AssessmentHistory({ compact = false }: { compact?: boolean }) {
                   </p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                  {session.open_url?.startsWith("/roadmaps/sessions/") ? (
+                  {session.open_url === `/roadmaps/sessions/${session.id}` &&
+                  !session.study_focus_unavailable &&
+                  (session.mode !== "study" ||
+                    validOptionalStudyFocus(session.study_focus, session.roadmap_slug)) ? (
                     <Link className="font-semibold text-[#8dc8ff]" href={session.open_url}>
                       {session.state === "active"
                         ? "Resume saved session"

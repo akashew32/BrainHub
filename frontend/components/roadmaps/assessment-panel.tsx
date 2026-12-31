@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { CheckCircle2, CircleAlert, Play, RotateCcw } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import {
+  studyFocusCovers,
+  isStudySubject,
+  studyFocusMetadataKey,
+  studyFocusTopics,
+  studyTopicKey,
+  validOptionalStudyFocus,
+} from "@/lib/study-focus";
 import type {
   AssessmentResult,
   AssessmentSession,
@@ -15,6 +23,7 @@ import { MathAnswerPreview } from "@/components/roadmaps/math-answer-preview";
 import { StructuredMathAnswerEditor } from "@/components/roadmaps/structured-math-answer-editor";
 import { DiagnosticFeedback } from "@/components/roadmaps/diagnostic-feedback";
 import { StudyFeedback } from "@/components/roadmaps/study-feedback";
+import { StudyFocusLabel } from "@/components/roadmaps/study-focus-label";
 import {
   mergeRecordings,
   normalizeRecording,
@@ -65,6 +74,7 @@ type AssessmentProps = {
   selectedReceivedAt?: number;
   selectedSessionFresh?: boolean;
   budgetMinutes?: number;
+  studyTopics?: readonly string[];
   onSessionPhaseChange?: (phase: AssessmentPhase) => void;
 };
 type SavedDraft = {
@@ -80,6 +90,17 @@ type SavedDraft = {
   session: AssessmentSession;
   time_recording?: TimeRecording | null;
 };
+const draftPriority = (draft: SavedDraft) =>
+  draft.session.result ? 2 : draft.session.state === "expired" ? 1 : 0;
+function protectsSavedDraft(previous: SavedDraft | null, next: SavedDraft) {
+  return (
+    previous !== null &&
+    previous.sessionId === next.sessionId &&
+    (!matchingDraft(previous, next.session) ||
+      previous.revision > next.revision ||
+      draftPriority(previous) > draftPriority(next))
+  );
+}
 
 const MAX_TIME_SECONDS = 7200;
 const MAX_REVISION = 2_147_483_647;
@@ -121,6 +142,15 @@ export function publicSession(value: unknown): value is AssessmentSession {
   return (
     typeof value.id === "string" &&
     typeof value.roadmap_slug === "string" &&
+    (value.mode !== "study" ||
+      // Legacy explicitly selected resources may outlive an archived subject.
+      // Current registry membership must not block their frozen feedback.
+      (isRecord(value.study_plan) &&
+        (value.study_plan.focus === undefined || value.study_plan.focus === null) &&
+        value.roadmap_slug.length <= 160 &&
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.roadmap_slug) &&
+        !Object.prototype.hasOwnProperty.call(Object.prototype, value.roadmap_slug)) ||
+      isStudySubject(value.roadmap_slug)) &&
     validAssessmentScope(value) &&
     isAssessmentMode(value.mode) &&
     (value.topic_slug === null || typeof value.topic_slug === "string") &&
@@ -135,7 +165,8 @@ export function publicSession(value: unknown): value is AssessmentSession {
       value.questions.length === 0 ||
       (result.total === value.questions.length &&
         result.feedback.every((item) => questionIds.has(item.question_id)))) &&
-    (value.state === undefined || ["active", "expired", "completed"].includes(String(value.state))) &&
+    (value.state === undefined ||
+      (typeof value.state === "string" && ["active", "expired", "completed"].includes(value.state))) &&
     (value.state !== "completed" || validResult) &&
     (value.state === undefined || value.state === "completed" || !value.result) &&
     (value.request_id === undefined ||
@@ -152,7 +183,15 @@ export function publicSession(value: unknown): value is AssessmentSession {
       (value.mode === "review" &&
         validReviewSelection(value.review_selection, value.questions.length || result?.total))) &&
     (value.mode !== "study" ||
-      (validStudyPlan(value.study_plan, value.questions.length || undefined) &&
+      (validStudyPlan(value.study_plan, value.questions.length || undefined, value.roadmap_slug) &&
+        studyFocusCovers(
+          (value.study_plan as { focus?: unknown }).focus,
+          value.questions.map((question) => (isRecord(question) ? question.topic_slug : null)),
+          value.roadmap_slug,
+        ) &&
+        (!validResult ||
+          studyFocusMetadataKey(result.study_summary?.focus) ===
+            studyFocusMetadataKey((value.study_plan as AssessmentSession["study_plan"])?.focus)) &&
         value.questions.length <= 20 &&
         studyReasonsMatch(value.questions, value.study_plan))) &&
     (value.draft === undefined ||
@@ -190,13 +229,14 @@ export function publicSession(value: unknown): value is AssessmentSession {
         isRecord(question) &&
         typeof question.id === "string" &&
         typeof question.prompt === "string" &&
-        ["number", "vector", "matrix", "choice", "proof"].includes(String(question.kind)) &&
+        typeof question.kind === "string" &&
+        ["number", "vector", "matrix", "choice", "proof"].includes(question.kind) &&
         typeof question.concept === "string" &&
         typeof question.difficulty === "string" &&
         (question.math_input_version === undefined || question.math_input_version === 1) &&
         (question.answer_format === undefined ||
           ["integer", "number", "vector", "matrix", "choice", "proof"].includes(
-            String(question.answer_format),
+            typeof question.answer_format === "string" ? question.answer_format : "invalid",
           )) &&
         (question.tolerance === undefined ||
           (typeof question.tolerance === "number" &&
@@ -219,7 +259,8 @@ export function publicSession(value: unknown): value is AssessmentSession {
             question.hint_count <= 64)) &&
         (question.selection_reason === undefined ||
           (isRecord(question.selection_reason) &&
-            ["due", "weak", "next"].includes(String(question.selection_reason.code)) &&
+            typeof question.selection_reason.code === "string" &&
+            ["due", "weak", "next"].includes(question.selection_reason.code) &&
             typeof question.selection_reason.text === "string" &&
             Number.isInteger(question.selection_reason.estimated_seconds) &&
             (question.selection_reason.estimated_seconds as number) > 0 &&
@@ -228,7 +269,7 @@ export function publicSession(value: unknown): value is AssessmentSession {
         (question.choices === undefined ||
           (Array.isArray(question.choices) &&
             question.choices.every((choice) => typeof choice === "string"))) &&
-        (!["choice", "proof"].includes(String(question.kind)) ||
+        (!["choice", "proof"].includes(question.kind as string) ||
           (Array.isArray(question.choices) &&
             question.choices.length >= 2 &&
             question.choices.every((choice) => typeof choice === "string" && choice.trim().length > 0) &&
@@ -344,7 +385,12 @@ function matchingDraft(draft: SavedDraft | null, current: AssessmentSession): dr
     draft.session.roadmap_slug === current.roadmap_slug &&
     draft.session.mode === current.mode &&
     draft.session.topic_slug === current.topic_slug &&
-    (draft.session.stage_index ?? 0) === (current.stage_index ?? 0),
+    (draft.session.stage_index ?? 0) === (current.stage_index ?? 0) &&
+    // Frozen study scope and budget must agree even for a matching resource ID.
+    (draft.session.mode !== "study" ||
+      (studyTopicKey(studyFocusTopics(draft.session.study_plan?.focus)) ===
+        studyTopicKey(studyFocusTopics(current.study_plan?.focus)) &&
+        draft.session.study_plan?.budget_minutes === current.study_plan?.budget_minutes)),
   );
 }
 
@@ -365,7 +411,18 @@ export function cachedSelectedAssessment(sessionId: string): AssessmentSession |
   const closed =
     matches.find((draft) => draft.session.result) ??
     matches.find((draft) => draft.session.state === "expired");
-  return closed?.session ?? matches[0]?.session ?? null;
+  const selected = closed ?? matches[0];
+  return selected
+    ? {
+        ...selected.session,
+        draft: {
+          answers: Object.entries(selected.answers).map(([question_id, answer]) => ({ question_id, answer })),
+          revision: selected.revision,
+          time_spent_seconds: elapsedSeconds(selected.startedAt),
+          time_recording: mergeRecordings(selected.time_recording, selected.session.draft?.time_recording),
+        },
+      }
+    : null;
 }
 
 function elapsedSeconds(origin: number) {
@@ -442,12 +499,32 @@ export function AssessmentPanel({
   selectedReceivedAt,
   selectedSessionFresh = true,
   budgetMinutes,
+  studyTopics,
   onSessionPhaseChange,
 }: AssessmentProps) {
   const scopedTopic = mode === "practice" ? topicSlug : undefined;
+  const studyScopeKey = studyTopicKey(
+    mode === "study"
+      ? selectedSession
+        ? studyFocusTopics(selectedSession.study_plan?.focus)
+        : studyTopics
+      : [],
+  );
   const legacyDraftKey =
     "brainhub:assessment:v2:" + roadmapSlug + ":" + mode + ":" + (scopedTopic ?? "stage-" + stageIndex);
-  const draftKey = selectedSession ? legacyDraftKey + ":session-" + selectedSession.id : legacyDraftKey;
+  const focusedDraftKey =
+    legacyDraftKey +
+    (mode === "study" && studyScopeKey !== "[]"
+      ? ":focus-" +
+        encodeURIComponent(studyScopeKey) +
+        ":budget-" +
+        String(
+          selectedSession
+            ? (selectedSession.study_plan?.budget_minutes ?? "default")
+            : (budgetMinutes ?? "default"),
+        )
+      : "");
+  const draftKey = selectedSession ? focusedDraftKey + ":session-" + selectedSession.id : focusedDraftKey;
   return (
     <AssessmentWorkspace
       key={draftKey}
@@ -463,8 +540,9 @@ export function AssessmentPanel({
       selectedSession={selectedSession}
       selectedReceivedAt={selectedReceivedAt}
       selectedSessionFresh={selectedSessionFresh}
-      legacyDraftKey={legacyDraftKey}
+      legacyDraftKey={focusedDraftKey}
       budgetMinutes={budgetMinutes}
+      studyScopeKey={studyScopeKey}
       onSessionPhaseChange={onSessionPhaseChange}
     />
   );
@@ -485,6 +563,7 @@ function AssessmentWorkspace({
   selectedSessionFresh,
   legacyDraftKey,
   budgetMinutes,
+  studyScopeKey,
   onSessionPhaseChange,
 }: Required<Pick<AssessmentProps, "roadmapSlug" | "stageIndex" | "mode">> & {
   topicSlug?: string;
@@ -498,6 +577,7 @@ function AssessmentWorkspace({
   selectedSessionFresh: boolean;
   legacyDraftKey: string;
   budgetMinutes?: number;
+  studyScopeKey: string;
   onSessionPhaseChange?: (phase: AssessmentPhase) => void;
 }) {
   const { acceptProgress } = useRoadmapProgress();
@@ -626,8 +706,13 @@ function AssessmentWorkspace({
       candidate.mode === mode &&
       candidate.topic_slug === (topicSlug ?? null) &&
       (candidate.stage_index ?? 0) === stageIndex &&
+      (mode !== "study" ||
+        (studyTopicKey(studyFocusTopics(candidate.study_plan?.focus)) === studyScopeKey &&
+          (selectedSession ||
+            budgetMinutes === undefined ||
+            candidate.study_plan?.budget_minutes === budgetMinutes))) &&
       (!selectedSession || candidate.id === selectedSession.id),
-    [mode, roadmapSlug, topicSlug, stageIndex, selectedSession],
+    [mode, roadmapSlug, topicSlug, stageIndex, selectedSession, studyScopeKey, budgetMinutes],
   );
 
   const synchronizeExpiry = useCallback((candidate: AssessmentSession, fresh: boolean) => {
@@ -674,10 +759,41 @@ function AssessmentWorkspace({
       };
       cached.current = next;
       try {
+        const previous = readDraft(draftKey);
+        if (protectsSavedDraft(previous, next))
+          throw new Error("A newer or closed device draft is preserved.");
+        const existingMirror = selectedSession ? readDraft(legacyDraftKey) : null;
+        if (protectsSavedDraft(existingMirror, next))
+          throw new Error("A newer or closed shared resource draft is preserved.");
+        if (previous && previous.sessionId !== activeSession.id) {
+          const archiveKey = draftKey + ":session-" + previous.sessionId;
+          const archived = readDraft(archiveKey);
+          if (archived && !matchingDraft(archived, previous.session))
+            throw new Error("The previous saved resource cannot be safely archived.");
+          const preserved = [previous, ...(archived ? [archived] : [])].sort(
+            (a, b) => draftPriority(b) - draftPriority(a) || b.revision - a.revision,
+          )[0];
+          const archive = {
+            ...preserved,
+            time_recording: mergeRecordings(previous.time_recording, archived?.time_recording),
+          };
+          // A failed archive must leave the old shared-key draft intact.
+          if (JSON.stringify(archived) !== JSON.stringify(archive))
+            localStorage.setItem(archiveKey, JSON.stringify(archive));
+        }
+        if (!selectedSession && mode === "study" && studyScopeKey !== "[]") {
+          const assignedKey = draftKey.replace(
+            /:budget-(?:default|[0-9]+)$/,
+            ":budget-" + String(activeSession.study_plan?.budget_minutes),
+          );
+          const resourceKey = assignedKey + ":session-" + activeSession.id;
+          if (protectsSavedDraft(readDraft(resourceKey), next))
+            throw new Error("A newer or closed resource draft is preserved.");
+          localStorage.setItem(resourceKey, JSON.stringify(next));
+        }
         localStorage.setItem(draftKey, JSON.stringify(next));
         if (selectedSession) {
-          const existing = readDraft(legacyDraftKey);
-          if (localStorage.getItem(legacyDraftKey) === null || existing?.sessionId === activeSession.id)
+          if (localStorage.getItem(legacyDraftKey) === null || existingMirror?.sessionId === activeSession.id)
             localStorage.setItem(legacyDraftKey, JSON.stringify(next));
         }
         return true;
@@ -685,7 +801,17 @@ function AssessmentWorkspace({
         return false;
       }
     },
-    [draftKey, mode, roadmapSlug, stageIndex, topicSlug, selectedSession, legacyDraftKey, snapshotTime],
+    [
+      draftKey,
+      mode,
+      roadmapSlug,
+      stageIndex,
+      topicSlug,
+      selectedSession,
+      legacyDraftKey,
+      snapshotTime,
+      studyScopeKey,
+    ],
   );
 
   useEffect(() => {
@@ -774,7 +900,15 @@ function AssessmentWorkspace({
 
   const showResult = useCallback(
     (next: AssessmentResult, sessionId: string) => {
-      if ((mode === "diagnostic" || mode === "study") && !validAssessmentResult(next, sessionId, mode))
+      if (
+        (mode === "diagnostic" || mode === "study") &&
+        (!validAssessmentResult(next, sessionId, mode) ||
+          (mode === "study" &&
+            (!validOptionalStudyFocus(next.study_summary?.focus, roadmapSlug) ||
+              studyTopicKey(studyFocusTopics(next.study_summary?.focus)) !== studyScopeKey ||
+              studyFocusMetadataKey(next.study_summary?.focus) !==
+                studyFocusMetadataKey(currentSession.current?.study_plan?.focus))))
+      )
         throw new Error(`The ${mode} result could not be verified. Your answers have been preserved.`);
       stopTime();
       finished.current = true;
@@ -791,7 +925,7 @@ function AssessmentWorkspace({
         completedCallback.current?.(next);
       }
     },
-    [acceptProgress, clearMatchingDraft, mode, stopTime],
+    [acceptProgress, clearMatchingDraft, mode, stopTime, roadmapSlug, studyScopeKey],
   );
 
   const restore = useCallback(
@@ -1213,6 +1347,8 @@ function AssessmentWorkspace({
         stage_index: stageIndex,
         request_id: intent.request_id,
         budget_minutes: mode === "study" ? budgetMinutes : undefined,
+        study_topics:
+          mode === "study" && studyScopeKey !== "[]" ? (JSON.parse(studyScopeKey) as string[]) : undefined,
         review_filters: mode === "review" ? intent.review_filters : undefined,
       });
       if (!mounted.current) return;
@@ -1473,6 +1609,7 @@ function AssessmentWorkspace({
                 {session.study_plan.budget_minutes}-minute budget
               </p>
               <p>{session.study_plan.notice}</p>
+              <StudyFocusLabel focus={session.study_plan.focus} heading="Frozen study focus" />
             </div>
           ) : null}
           <p className="mb-5 text-xs leading-6 text-[#91a1b5]" aria-live="polite">

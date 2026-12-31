@@ -1,5 +1,6 @@
 import type { AssessmentResult } from "@/lib/curriculum";
 import { DIAGNOSTIC_SAMPLE } from "@/lib/assessment-modes";
+import { studyFocusCovers, validOptionalStudyFocus } from "@/lib/study-focus";
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -8,7 +9,10 @@ function score(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
 }
 function assistance(value: unknown) {
-  return value === undefined || ["independent", "assisted", "untracked"].includes(String(value));
+  return (
+    value === undefined ||
+    (typeof value === "string" && ["independent", "assisted", "untracked"].includes(value))
+  );
 }
 
 export function validAssessmentResult(
@@ -54,7 +58,8 @@ export function validAssessmentResult(
       !record(progress) ||
       typeof progress.roadmap_slug !== "string" ||
       typeof progress.topic_slug !== "string" ||
-      !["in_progress", "completed", "review"].includes(String(progress.status)) ||
+      typeof progress.status !== "string" ||
+      !["in_progress", "completed", "review"].includes(progress.status) ||
       !score(progress.quiz_score) ||
       typeof progress.quiz_attempts !== "number" ||
       typeof progress.time_spent_seconds !== "number" ||
@@ -101,10 +106,11 @@ export function validReasonCounts(value: unknown, count: number) {
   );
 }
 
-export function validStudyPlan(value: unknown, questionCount?: number) {
+export function validStudyPlan(value: unknown, questionCount?: number, subject?: string) {
   return (
     record(value) &&
     value.version === 1 &&
+    validOptionalStudyFocus(value.focus, subject) &&
     Number.isInteger(value.budget_minutes) &&
     (value.budget_minutes as number) >= 5 &&
     (value.budget_minutes as number) <= 60 &&
@@ -127,6 +133,11 @@ function validStudySummary(result: Record<string, unknown>) {
   const value = result.study_summary;
   if (
     !record(value) ||
+    !validOptionalStudyFocus(value.focus) ||
+    !studyFocusCovers(
+      value.focus,
+      (result.feedback as Array<{ topic_slug: string }>).map((item) => item.topic_slug),
+    ) ||
     value.version !== 1 ||
     typeof value.notice !== "string" ||
     !value.notice.trim() ||

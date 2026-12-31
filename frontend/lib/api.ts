@@ -120,13 +120,36 @@ export const api = {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(12_000),
     }),
-  studyPlan: (query: { roadmap_slug?: string; budget_minutes?: number } = {}) => {
+  studyPlan: async (
+    query: { roadmap_slug?: string; budget_minutes?: number; topics?: readonly string[] } = {},
+  ) => {
+    const { studyOptionsError, validStudyPreview } = await import("@/lib/study-focus");
+    const options = {
+      subject: query.roadmap_slug ?? "",
+      budget: query.budget_minutes === undefined ? "" : String(query.budget_minutes),
+      topics: [...(query.topics ?? [])],
+    };
+    const error =
+      query.topics !== undefined && query.topics.length === 0
+        ? "Omit topics for roadmap-wide study; an explicit focus cannot be empty."
+        : studyOptionsError(options);
+    if (error) throw new ApiError(error, 422);
     const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(query))
+    for (const [key, value] of Object.entries({
+      roadmap_slug: query.roadmap_slug,
+      budget_minutes: query.budget_minutes,
+    }))
       if (value !== undefined && value !== "") params.set(key, String(value));
-    return request<import("@/lib/curriculum").StudyPlan>("/roadmaps/study-plan?" + params, {
+    for (const topic of query.topics ?? []) params.append("topic", topic);
+    const preview = await request<import("@/lib/curriculum").StudyPlan>("/roadmaps/study-plan?" + params, {
       signal: AbortSignal.timeout(12_000),
     });
+    if (!validStudyPreview(preview, options))
+      throw new ApiError(
+        "The study preview did not confirm the exact requested subject, topics and budget.",
+        502,
+      );
+    return preview;
   },
   assessmentSessions: (
     query: {
@@ -216,6 +239,7 @@ export const api = {
       request_id?: string;
       budget_minutes?: number;
       review_filters?: import("@/lib/curriculum").ReviewFilters;
+      study_topics?: string[] | null;
     },
   ) =>
     assessmentRequest(`/roadmaps/${roadmapSlug}/assessments`, {

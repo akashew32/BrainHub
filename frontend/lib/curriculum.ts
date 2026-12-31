@@ -117,6 +117,7 @@ export type AssessmentResult = {
     correct: number;
     total: number;
     reason_counts: StudyReasonCounts;
+    focus?: StudyFocus | null;
   };
   recorded_seconds?: number | null;
   feedback: Array<{
@@ -151,6 +152,11 @@ export type DiagnosticSummary = {
 };
 
 export type StudyReasonCounts = { due: number; weak: number; next: number };
+export type StudyFocus = {
+  version: 1;
+  roadmap_slug: string;
+  topics: Array<{ topic_slug: string; title: string; stage_index: number }>;
+};
 export type StudyAssignmentPlan = {
   version: 1;
   budget_minutes: number;
@@ -159,6 +165,7 @@ export type StudyAssignmentPlan = {
   question_count: number;
   reason_counts: StudyReasonCounts;
   notice: string;
+  focus?: StudyFocus | null;
 };
 export type StudyPreferences = {
   goal_minutes: number;
@@ -178,10 +185,13 @@ export type DailyStudyGoal = {
   goal_met: boolean;
 };
 export type StudyPlan = {
+  focus?: StudyFocus | null;
+  empty_reason?: string | null;
   generated_at: string;
   preferences: StudyPreferences;
   daily_goal: DailyStudyGoal;
   recommendation: {
+    focus?: StudyFocus | null;
     roadmap_slug: string;
     budget_minutes: number;
     estimated_seconds: number;
@@ -404,6 +414,8 @@ export type ExamReadiness = {
 };
 
 export type AssessmentHistoryItem = {
+  study_focus?: StudyFocus | null;
+  study_focus_unavailable?: boolean;
   review_selection?: ReviewSelection;
   review_selection_unavailable?: boolean;
   id: string;
