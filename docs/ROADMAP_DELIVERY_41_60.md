@@ -1,6 +1,6 @@
-# Mathematics learning improvements, cycles 41â€“60
+# Mathematics learning improvements, cycles 41–60
 
-Request: repeat the completed twenty-cycle improvement process. Starting release: `5129178fcd3af4892916a991bde971c5a19a4cb9`, matching `origin/main` with a clean worktree. Earlier delivery evidence remains in [cycles 1â€“20](ROADMAP_DELIVERY.md) and [cycles 21â€“40](ROADMAP_DELIVERY_21_40.md).
+Request: repeat the completed twenty-cycle improvement process. Starting release: `5129178fcd3af4892916a991bde971c5a19a4cb9`, matching `origin/main` with a clean worktree. Earlier delivery evidence remains in [cycles 1–20](ROADMAP_DELIVERY.md) and [cycles 21–40](ROADMAP_DELIVERY_21_40.md).
 
 Every cycle requires a substantive implementation, review and improvement, relevant checks and a GitHub push. Corrections and evidence-only commits do not count as extra cycles. Future focus may adapt to actual review findings; pending work is not represented as delivered. The original authored banks, private keys, frozen assignments, owned learning records and truthful outline labels remain invariants. A fresh read-only SQLite backup captured all fifteen existing tables at schema 0011 before implementation.
 
@@ -27,7 +27,7 @@ Every cycle requires a substantive implementation, review and improvement, relev
 | 59 | Authoritative stage coverage and progress guidance | Pending | Subject to workflow audit |
 | 60 | Stage revision workspace and final release integration | Pending | Subject to workflow audit |
 
-## Cycle 41 â€” discrete random variables
+## Cycle 41 — discrete random variables
 
 Preparation: the existing loader and public contracts support canonical stage indices beyond one. The third probability stage must preserve the original two stages while adding six original lessons, independently checked exercises and distinct readiness/exam/diagnostic allocations. Independent authorship runs in an isolated worktree; no real learning records are used for tests.
 
@@ -39,9 +39,9 @@ The first full integration run passed 958 cases and found two stale tests assumi
 
 Read-only browser checks show the new core stage, correctly rendered PGF factorial moments and random-sum conditions, working stepwise examples, stage-three exam/diagnostic links and the correct six-lesson/twelve-reserved-question readiness blueprint. At 390px there is no horizontal page overflow, no KaTeX error and buttons exceed 44px. All fifteen real database tables exactly match the fresh pre41 backup after these checks. Source `0961620dac01668635b11e467c98779f4b347ba3` was pushed and all five jobs passed in [run 52916396750](https://github.com/akashew32/BrainHub/actions/runs/52916396750). Cycle 41 is complete.
 
-## Cycle 42 â€” vector spaces, dimension and quotient structure
+## Cycle 42 — vector spaces, dimension and quotient structure
 
-Added six original lessons, 24 sections, twelve examples and sixty questions on vector-space axioms, span/independence, bases, all four fundamental matrix spaces, rankâ€“nullity and direct sums/quotients. The questions include seventeen numbers, eighteen vectors, one matrix, eighteen choices and six proof graphs; twelve items are reserved. All thirty-six numerical questions have full-prompt independent BigInt-rational constructions. Separate editorial bindings protect the reviewed choices, proofs, distractors and rationales. [LINEAR_ALGEBRA_STAGE3_REVIEW.md](LINEAR_ALGEBRA_STAGE3_REVIEW.md) records the authored boundaries.
+Added six original lessons, 24 sections, twelve examples and sixty questions on vector-space axioms, span/independence, bases, all four fundamental matrix spaces, rank–nullity and direct sums/quotients. The questions include seventeen numbers, eighteen vectors, one matrix, eighteen choices and six proof graphs; twelve items are reserved. All thirty-six numerical questions have full-prompt independent BigInt-rational constructions. Separate editorial bindings protect the reviewed choices, proofs, distractors and rationales. [LINEAR_ALGEBRA_STAGE3_REVIEW.md](LINEAR_ALGEBRA_STAGE3_REVIEW.md) records the authored boundaries.
 
 Root reworked all sixty answers and read every teaching section/example. Normalized bases, pivot-column choices, coordinates and quotient representatives are explicitly specified; the scalar field, ambient domain and finite-dimensional hypotheses remain visible. Composition and square-zero rank bounds include actual attaining maps. Review diversified all six proof display orders and guarded the irregular balanced choice schedule while retaining independent proof branches. Nine new Node audit suites reject changed keys, complete prompts, editorial fields, missing coverage, malformed shapes and invalid proof displays.
 
@@ -49,7 +49,7 @@ The integrated full run passed 977 cases and exposed one old outline fixture poi
 
 Browser verification confirms the new core quotient-space lesson, canonical stage-three assessment links, the explicit representative 2+7t, thirty correctly rendered formulas and no horizontal page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source `24bf00d9d445c262a91cf1b047013aa3d5d968ce` was pushed and all five jobs passed in [run 52917383203](https://github.com/akashew32/BrainHub/actions/runs/52917383203). Cycle 42 is complete.
 
-## Cycle 43 â€” derivatives, local models and automatic differentiation
+## Cycle 43 — derivatives, local models and automatic differentiation
 
 Added six original lessons, 24 sections, twelve examples and sixty questions covering first-principles derivatives, product/quotient/chain rules, implicit/logarithmic differentiation, inverse/transcendental derivatives, higher derivatives/Taylor polynomials and automatic differentiation. The bank contains thirty-three scalar tasks, twelve vectors, ten choices and five scrambled proofs, including twelve reserved items. Forty-five independent models use polynomial coefficients, dual propagation, bivariate implicit differentiation, finite Taylor jets and reverse path accumulation. Complete editorial bindings protect nonnumerical keys and proof rationales. [CALCULUS_STAGE3_REVIEW.md](CALCULUS_STAGE3_REVIEW.md) records the conditions and checks.
 
