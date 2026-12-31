@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { learningRoadmaps } from "@/lib/roadmaps";
 import { slugifyTopic } from "@/lib/roadmap-utils";
 import { confirmedCoverage, type CoverageStage, type StageCoverage } from "@/lib/stage-coverage";
+import { revisionHref } from "@/lib/stage-revision";
 
 const STATUS = {
   ready: "Independent practice qualifies",
@@ -225,6 +226,15 @@ export function StageCoverageView() {
                         </ul>
                       </details>
                       <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                        <Link
+                          className="inline-flex min-h-11 items-center text-[#91c8fc] underline underline-offset-4"
+                          href={revisionHref(roadmap.slug, index)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          prefetch={false}
+                        >
+                          Revise Stage {index + 1} in a new tab
+                        </Link>
                         <Link
                           className="inline-flex min-h-11 items-center text-[#91c8fc] underline underline-offset-4"
                           href={`/roadmaps/${roadmap.slug}#stage-${index + 1}`}

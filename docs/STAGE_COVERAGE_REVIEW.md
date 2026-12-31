@@ -29,7 +29,7 @@ Landing and learning pages receive additive coverage links. No assessment compon
 
 ## Passive provider shell
 
-The shared roadmap layout retains exactly the same progress/bookmark provider tree and instances. A client shell sets `enabled=false` only on the exact paths `/roadmaps/coverage`, `/roadmaps/notes` and `/roadmaps/reference`, as authorized for the concurrent coverage, note-library and public-reference work. Descendants, similarly named paths and other roadmap pages retain their existing behavior.
+The shared roadmap layout retains exactly the same progress/bookmark provider tree and instances. A client shell sets `enabled=false` only on the exact paths `/roadmaps/coverage`, `/roadmaps/notes`, `/roadmaps/reference` and `/roadmaps/revise`, as authorized for the coverage, note-library, public-reference and visit-local revision work. Cycle60 adds the exact revision path while retaining the existing lifecycle semantics. Descendants, similarly named paths and other roadmap pages retain their existing behavior.
 
 While passive, new provider initialization, progress cache effects, online-triggered queue flushing and bookmark initialization GETs are paused. Existing queues, state and raw child input remain in memory. A queued save already sent may complete and persist its acknowledgement; the next queued save waits. This is part of the already authorized save, not a new write triggered by viewing a passive page. A bookmark save already sent also retains its acknowledgement and clears its pending intent. Returning to an active page resumes normal loading and recovery without replacing the provider instances. Explicit user save methods are not disabled by this background-effects flag.
 

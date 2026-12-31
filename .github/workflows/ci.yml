@@ -99,7 +99,17 @@ jobs:
                   values = dict(attrs)
                   if tag == "script" and values.get("src", "").startswith("/_next/static/"):
                       self.sources.append(values["src"])
-          for route in ("/roadmaps", "/roadmaps/library", "/roadmaps/data"):
+          routes = (
+              "/roadmaps",
+              "/roadmaps/library",
+              "/roadmaps/data",
+              "/roadmaps/coverage",
+              "/roadmaps/notes",
+              "/roadmaps/reference?subject=calculus&q=implicit",
+              "/roadmaps/study?subject=calculus&topic=derivative-from-first-principles&minutes=5",
+              "/roadmaps/revise?subject=calculus&stage=3",
+          )
+          for route in routes:
               with urlopen("http://127.0.0.1:3100" + route, timeout=15) as response:
                   assert response.status == 200
                   parser = Scripts()
@@ -108,7 +118,7 @@ jobs:
               for source in parser.sources:
                   with urlopen("http://127.0.0.1:3100" + source, timeout=15) as response:
                       assert response.status == 200 and response.read(), source
-          print("Standalone roadmap, library and data pages serve their packaged JavaScript.")
+          print("All eight standalone roadmap destinations serve their packaged JavaScript.")
           PY
       - name: Show container logs
         if: failure()

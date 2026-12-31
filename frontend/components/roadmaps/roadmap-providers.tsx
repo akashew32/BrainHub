@@ -8,7 +8,10 @@ import { BookmarkProvider } from "@/components/roadmaps/bookmark-provider";
 /** Exact passive pages only: keep provider identities and all queued intent. */
 export function passiveRoadmapRoute(pathname: string | null): boolean {
   return (
-    pathname === "/roadmaps/coverage" || pathname === "/roadmaps/notes" || pathname === "/roadmaps/reference"
+    pathname === "/roadmaps/coverage" ||
+    pathname === "/roadmaps/notes" ||
+    pathname === "/roadmaps/reference" ||
+    pathname === "/roadmaps/revise"
   );
 }
 

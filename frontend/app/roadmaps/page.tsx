@@ -43,6 +43,12 @@ export default function RoadmapsPage() {
           <p className="mt-3">
             <Link
               className="mr-5 inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
+              href="/roadmaps/revise"
+            >
+              Stage revision workspace
+            </Link>
+            <Link
+              className="mr-5 inline-flex min-h-11 items-center text-sm text-[#9cb7d4] underline underline-offset-4 hover:text-white"
               href="/roadmaps/notes"
               target="_blank"
               rel="noopener noreferrer"
