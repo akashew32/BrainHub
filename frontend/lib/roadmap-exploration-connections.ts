@@ -42,3 +42,10 @@ export const DISTRIBUTIONS_LAB_TOPICS = [
   "indicators-and-linearity-of-expectation",
   "probability-generating-functions",
 ] as const;
+
+export const DERIVATIVE_TOPIC_MODES = [
+  { topic: "derivative-from-first-principles", mode: "secants" },
+  { topic: "product-quotient-and-chain-rules", mode: "forward" },
+  { topic: "higher-derivatives-and-taylor-polynomials", mode: "taylor" },
+  { topic: "automatic-differentiation-intuition", mode: "forward" },
+] as const;

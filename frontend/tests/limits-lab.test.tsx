@@ -10,6 +10,7 @@ import {
   explorationsForRoadmap,
   FUNCTION_LAB_URL,
   LIMITS_LAB_URL,
+  DERIVATIVE_LAB_URL,
 } from "@/lib/roadmap-explorations";
 
 const edit = (label: string, value: string) =>
@@ -363,7 +364,11 @@ describe("isolated page and canonical entry points", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
   it("uses safe defaults for a malformed repeated lesson query and provides discoverable metadata", async () => {
-    expect(explorationsForRoadmap("calculus").map((x) => x.href)).toEqual([FUNCTION_LAB_URL, LIMITS_LAB_URL]);
+    expect(explorationsForRoadmap("calculus").map((x) => x.href)).toEqual([
+      FUNCTION_LAB_URL,
+      LIMITS_LAB_URL,
+      DERIVATIVE_LAB_URL,
+    ]);
     render(
       await LimitsLabPage({
         searchParams: Promise.resolve({ lesson: ["epsilon-delta-intuition"] }),
