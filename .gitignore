@@ -17,6 +17,8 @@ node_modules/
 .turbo/
 *.tsbuildinfo
 coverage/
+!frontend/app/roadmaps/coverage/
+!frontend/app/roadmaps/coverage/**
 dist/
 *.db
 *.db-journal

@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -129,13 +130,24 @@ function mergeItem(items: RoadmapProgressItem[], incoming: RoadmapProgressItem) 
   ];
 }
 
-export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
+export function RoadmapProgressProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode;
+  enabled?: boolean;
+}) {
   const [items, setItems] = useState<RoadmapProgressItem[]>([]);
   const [ready, setReady] = useState(false);
   const [syncState, setSyncState] = useState<SyncState>("loading");
   const itemsRef = useRef<RoadmapProgressItem[]>([]);
   const pendingRef = useRef<PendingUpdate[]>([]);
   const flushingRef = useRef(false);
+  const enabledRef = useRef(enabled);
+  const initializedRef = useRef(false);
+  useLayoutEffect(() => {
+    enabledRef.current = enabled;
+  }, [enabled]);
 
   const commitItems = useCallback((update: (current: RoadmapProgressItem[]) => RoadmapProgressItem[]) => {
     setItems((current) => {
@@ -146,16 +158,17 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const flushPending = useCallback(async () => {
-    if (flushingRef.current || pendingRef.current.length === 0) return;
+    if (!enabledRef.current || flushingRef.current || pendingRef.current.length === 0) return;
     flushingRef.current = true;
     try {
       for (const pending of [...pendingRef.current]) {
+        if (!enabledRef.current) break;
         const saved = await api.updateRoadmapProgress(pending.roadmapSlug, pending.topicSlug, pending.update);
         commitItems((current) => mergeItem(current, saved));
         pendingRef.current = pendingRef.current.filter((item) => item.id !== pending.id);
         writeList(PENDING_KEY, pendingRef.current);
       }
-      setSyncState("synced");
+      setSyncState(pendingRef.current.length ? "offline" : "synced");
     } catch {
       setSyncState("offline");
     } finally {
@@ -164,29 +177,43 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
   }, [commitItems]);
 
   useEffect(() => {
-    const currentCache = readList(CACHE_KEY, isProgressItem);
-    const cached = currentCache.length
-      ? currentCache
-      : readList(LEGACY_CACHE_KEY, isProgressItem).map((item) => ({ ...item, independent_score: null }));
-    pendingRef.current = readList(PENDING_KEY, isPendingUpdate);
-    if (cached.length) commitItems(() => cached);
+    if (!enabled) return;
+    let active = true;
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      const currentCache = readList(CACHE_KEY, isProgressItem);
+      const cached = currentCache.length
+        ? currentCache
+        : readList(LEGACY_CACHE_KEY, isProgressItem).map((item) => ({ ...item, independent_score: null }));
+      pendingRef.current = readList(PENDING_KEY, isPendingUpdate);
+      if (cached.length) commitItems(() => cached);
+    }
     api
       .roadmapProgress()
       .then((response) => {
+        if (!active || !enabledRef.current) return;
         commitItems((current) => response.items.reduce((merged, item) => mergeItem(merged, item), current));
         setSyncState("synced");
         return flushPending();
       })
-      .catch(() => setSyncState("offline"))
-      .finally(() => setReady(true));
-  }, [commitItems, flushPending]);
+      .catch(() => {
+        if (active) setSyncState("offline");
+      })
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [commitItems, enabled, flushPending]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!enabled || !ready) return;
     writeList(CACHE_KEY, items);
-  }, [items, ready]);
+  }, [enabled, items, ready]);
 
   useEffect(() => {
+    if (!enabled) return;
     function syncFromOtherTab(event: StorageEvent) {
       if (event.key === CACHE_KEY) commitItems(() => readList(CACHE_KEY, isProgressItem));
     }
@@ -199,7 +226,7 @@ export function RoadmapProgressProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", syncFromOtherTab);
       window.removeEventListener("online", retryWhenOnline);
     };
-  }, [commitItems, flushPending]);
+  }, [commitItems, enabled, flushPending]);
 
   const recordProgress = useCallback(
     async (roadmapSlug: string, topicSlug: string, update: RoadmapProgressUpdate) => {

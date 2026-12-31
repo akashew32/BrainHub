@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
-import { RoadmapProgressProvider } from "@/components/roadmaps/roadmap-progress-provider";
-import { BookmarkProvider } from "@/components/roadmaps/bookmark-provider";
+import { RoadmapProviders } from "@/components/roadmaps/roadmap-providers";
 
 export default function RoadmapsLayout({ children }: { children: ReactNode }) {
-  return (
-    <RoadmapProgressProvider>
-      <BookmarkProvider>{children}</BookmarkProvider>
-    </RoadmapProgressProvider>
-  );
+  return <RoadmapProviders>{children}</RoadmapProviders>;
 }

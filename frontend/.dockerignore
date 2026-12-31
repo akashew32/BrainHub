@@ -1,6 +1,8 @@
 node_modules
 .next
 coverage
+!app/roadmaps/coverage/
+!app/roadmaps/coverage/**
 .env*
 npm-debug.log*
 pnpm-debug.log*

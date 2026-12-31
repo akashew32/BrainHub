@@ -14,6 +14,7 @@ from app.api.notebook import router as notebook_router
 from app.api.profile import router as profile_router
 from app.api.profile_notes import router as profile_notes_router
 from app.api.routes import router
+from app.api.stage_coverage import router as stage_coverage_router
 from app.api.study import router as study_router
 from app.core.config import get_settings
 from app.db.base import Base, FermiQuestion, Game
@@ -90,3 +91,4 @@ app.include_router(bookmarks_router)
 app.include_router(data_router)
 app.include_router(profile_router)
 app.include_router(profile_notes_router)
+app.include_router(stage_coverage_router)

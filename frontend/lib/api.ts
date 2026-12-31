@@ -63,6 +63,23 @@ async function csvRequest(path: string): Promise<string> {
   return response.text();
 }
 export const api = {
+  stageCoverage: (signal?: AbortSignal) => {
+    const controller = new AbortController();
+    const abort = () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+    const timer = setTimeout(abort, 20_000);
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+    return request<import("@/lib/stage-coverage").StageCoverage>("/roadmaps/coverage", {
+      cache: "no-store",
+      signal: controller.signal,
+    }).finally(() => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+    });
+  },
   exportLearningData: () =>
     request<import("@/lib/portability").LearningDataExport>("/roadmaps/data/export", {
       cache: "no-store",

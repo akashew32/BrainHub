@@ -32,6 +32,16 @@ def _mapped_user(db: Session) -> User | None:
     return user
 
 
+def read_local_user(db: Session) -> User | None:
+    """Read only the established canonical owner, without bootstrap or fallback.
+
+    A passive coverage view must neither create identity nor infer ownership from
+    unrelated users. An absent mapping is unknown owned evidence, not zero work.
+    """
+    with db.no_autoflush:
+        return _mapped_user(db)
+
+
 def resolve_local_user(db: Session) -> User:
     """Read the canonical owner, atomically initializing it on a clean Session.
 

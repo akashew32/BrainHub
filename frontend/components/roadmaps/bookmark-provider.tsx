@@ -80,7 +80,7 @@ const errorMessage = (error: unknown) =>
 const errorStatus = (error: unknown) =>
   record(error) && typeof error.status === "number" ? error.status : null;
 
-export function BookmarkProvider({ children }: { children: ReactNode }) {
+export function BookmarkProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const [rows, setRows] = useState<Map<string, TopicBookmark>>(() => new Map());
   const [pending, setPending] = useState<Map<string, BookmarkIntent>>(() => new Map());
   const [ready, setReady] = useState(false),
@@ -156,12 +156,18 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
   }, [loadRows]);
   useEffect(() => {
     mounted.current = true;
-    void loadRows();
     return () => {
       mounted.current = false;
       getGeneration.current += 1;
     };
-  }, [loadRows]);
+  }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    void loadRows();
+    return () => {
+      getGeneration.current += 1;
+    };
+  }, [enabled, loadRows]);
   const mutate = useCallback(
     async (roadmapSlug: string, topicSlug: string, desired: boolean, baseRevision: number) => {
       const key = bookmarkKey(roadmapSlug, topicSlug),

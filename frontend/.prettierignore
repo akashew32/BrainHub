@@ -2,4 +2,6 @@
 dist
 node_modules
 coverage
+!app/roadmaps/coverage/
+!app/roadmaps/coverage/**
 pnpm-lock.yaml
