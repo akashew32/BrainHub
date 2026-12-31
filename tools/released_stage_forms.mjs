@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
 
 const record = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -384,6 +385,41 @@ const AUDITED_FORM_RELEASES = Object.freeze(
       model_file: "linear-algebra-stage-2-forms.mjs",
     },
     {
+      roadmap_slug: "real-analysis",
+      stage_index: 1,
+      form_count: 24,
+      numeric_count: 14,
+      choice_count: 10,
+      families: [
+        "ordered-field-properties-01",
+        "ordered-field-properties-02",
+        "ordered-field-properties-04",
+        "ordered-field-properties-06",
+        "completeness-axiom-02",
+        "completeness-axiom-04",
+        "completeness-axiom-07",
+        "completeness-axiom-08",
+        "archimedean-property-03",
+        "archimedean-property-04",
+        "archimedean-property-05",
+        "archimedean-property-08",
+        "density-of-rationals-and-irrationals-03",
+        "density-of-rationals-and-irrationals-04",
+        "density-of-rationals-and-irrationals-05",
+        "density-of-rationals-and-irrationals-08",
+        "nested-intervals-01",
+        "nested-intervals-04",
+        "nested-intervals-05",
+        "nested-intervals-07",
+        "construction-of-the-reals-overview-02",
+        "construction-of-the-reals-overview-03",
+        "construction-of-the-reals-overview-04",
+        "construction-of-the-reals-overview-06",
+      ],
+      bank_file: "real-analysis-stage-2.json",
+      model_file: "real-analysis-stage-2-forms.mjs",
+    },
+    {
       roadmap_slug: "calculus",
       stage_index: 1,
       form_count: 24,
@@ -419,7 +455,10 @@ const AUDITED_FORM_RELEASES = Object.freeze(
       model_file: "calculus-stage-2-forms.mjs",
     },
   ].map((release) =>
-    Object.freeze({ ...release, families: Object.freeze(release.families) }),
+    Object.freeze({
+      ...release,
+      families: Object.freeze(release.families),
+    }),
   ),
 );
 const exactFamilies = (actual, expected) =>
@@ -539,9 +578,18 @@ export async function auditStageFormReleases({
       const bank = JSON.parse(
         readFileSync(join(directory, audited.bank_file), "utf8"),
       );
-      const { numericModels, choiceModels } = await import(
-        pathToFileURL(join(root, "tools", "stages", audited.model_file)).href
+      // Inspect the current bytes at the fixed reviewed path on every audit.
+      // A cached ESM module must not hide removal or edits in a repeated run.
+      const modelPath = join(root, "tools", "stages", audited.model_file);
+      if (!existsSync(modelPath))
+        throw new Error("The independently reviewed model file is missing");
+      const modelSource = readFileSync(modelPath);
+      const modelUrl = pathToFileURL(modelPath);
+      modelUrl.searchParams.set(
+        "reviewed-bytes",
+        createHash("sha256").update(modelSource).digest("hex"),
       );
+      const { numericModels, choiceModels } = await import(modelUrl.href);
       const known = [...knownQuestions.entries()]
         .filter(([key]) => key.startsWith(release.roadmap_slug + ":"))
         .map(([, question]) => question);

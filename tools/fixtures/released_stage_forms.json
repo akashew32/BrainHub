@@ -99,6 +99,39 @@
         "epsilon-delta-intuition-04",
         "epsilon-delta-intuition-08"
       ]
+    },
+    {
+      "roadmap_slug": "real-analysis",
+      "stage_index": 1,
+      "form_count": 24,
+      "numeric_count": 14,
+      "choice_count": 10,
+      "families": [
+        "ordered-field-properties-01",
+        "ordered-field-properties-02",
+        "ordered-field-properties-04",
+        "ordered-field-properties-06",
+        "completeness-axiom-02",
+        "completeness-axiom-04",
+        "completeness-axiom-07",
+        "completeness-axiom-08",
+        "archimedean-property-03",
+        "archimedean-property-04",
+        "archimedean-property-05",
+        "archimedean-property-08",
+        "density-of-rationals-and-irrationals-03",
+        "density-of-rationals-and-irrationals-04",
+        "density-of-rationals-and-irrationals-05",
+        "density-of-rationals-and-irrationals-08",
+        "nested-intervals-01",
+        "nested-intervals-04",
+        "nested-intervals-05",
+        "nested-intervals-07",
+        "construction-of-the-reals-overview-02",
+        "construction-of-the-reals-overview-03",
+        "construction-of-the-reals-overview-04",
+        "construction-of-the-reals-overview-06"
+      ]
     }
   ]
 }

@@ -74,6 +74,7 @@ jobs:
       - run: node --test ../tools/tests/probability-stage-2-forms.test.mjs
       - run: node --test ../tools/tests/linear-algebra-stage-2-forms.test.mjs
       - run: node --test ../tools/tests/calculus-stage-2-forms.test.mjs
+      - run: node --test ../tools/tests/real-analysis-stage-2-forms.test.mjs
       - run: pnpm build
   docker-config:
     runs-on: ubuntu-latest

@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "roadmap_slug": "real-analysis",
+  "forms": [
+    {
+      "kind": "number",
+      "concept": "division by a negative coefficient",
+      "difficulty": "foundation",
+      "id": "ordered-field-properties-01--alt-01",
+      "family_id": "ordered-field-properties-01",
+      "prompt": "A positive real parameter a makes $-ax+7<-8$ equivalent to $x>5$. Enter a.",
+      "answer": 3,
+      "hints": [
+        "Move the constant term before dividing by a signed coefficient.",
+        "The boundary after division is 15/a; it must equal 5."
+      ],
+      "solution": "Subtracting 7 gives -ax<-15. Because a is positive, division by -a reverses the inequality and gives x>15/a. Equal open solution rays have equal boundary points, so 15/a=5 and a=3. Substitution gives -3x<-15, confirming the required ray.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "vector",
+      "concept": "positive reciprocal order",
+      "difficulty": "foundation",
+      "id": "ordered-field-properties-02--alt-01",
+      "family_id": "ordered-field-properties-02",
+      "prompt": "A real x satisfies $|x-4|\\le1$. Enter the sharp bounds [lower, upper] for $1/x$.",
+      "answer": [0.2, 0.3333333333333333],
+      "hints": [
+        "First translate the absolute-value condition into a positive interval.",
+        "Taking reciprocals reverses the order on positive numbers."
+      ],
+      "solution": "The hypothesis is exactly 3<=x<=5, so every denominator is positive. Reciprocation gives 1/5<=1/x<=1/3. Both endpoints are attained, at x=5 and x=3 respectively, so neither bound can be tightened.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "number",
+      "concept": "sharp sum error bound",
+      "difficulty": "core",
+      "id": "ordered-field-properties-04--alt-01",
+      "family_id": "ordered-field-properties-04",
+      "prompt": "Independently chosen reals satisfy $|x-3|<2/5$ and $|y+2|\\le1/6$. What is the least nonnegative B for which $|x+y-1|<B$ always holds?",
+      "answer": 0.5666666666666667,
+      "hints": [
+        "Write the sum error as (x-3)+(y+2).",
+        "One bound is strict; use errors approaching its endpoint to check minimality."
+      ],
+      "solution": "The triangle inequality gives |x+y-1|<=|x-3|+|y+2|<2/5+1/6=17/30. Hence B=17/30 works even with the strict target inequality. To show leastness, take y+2=1/6 and let x-3 approach 2/5 from below. The positive sum error approaches 17/30, so every smaller B fails. The least valid strict bound need not be attained by an error.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "strict rational inequality sign chart",
+      "difficulty": "core",
+      "id": "ordered-field-properties-06--alt-01",
+      "family_id": "ordered-field-properties-06",
+      "prompt": "Find the complete real solution of $((x+4)(x+1))/((x-1)(x+1))<0$, retaining the original domain restrictions.",
+      "answer": "$(-4,-1)\\cup(-1,1)$",
+      "hints": [
+        "Cancel only after recording every zero of the original denominator.",
+        "The reduced quotient is negative between its zero and pole, but a canceled hole remains excluded."
+      ],
+      "solution": "The original expression is undefined at x=-1 and x=1. Away from those values it equals (x+4)/(x-1), which is negative exactly when -4<x<1. The zero x=-4 is excluded by strictness, the pole x=1 is undefined, and the canceled point x=-1 stays outside the domain. The complete solution is (-4,-1) union (-1,1).",
+      "exam": false,
+      "choices": [
+        "$(-4,1)$",
+        "$[-4,-1)\\cup(-1,1)$",
+        "$(-4,-1)\\cup(-1,1)$",
+        "$(-\\infty,-4)\\cup(1,\\infty)$"
+      ]
+    },
+    {
+      "kind": "choice",
+      "concept": "supremum versus membership",
+      "difficulty": "foundation",
+      "id": "completeness-axiom-02--alt-01",
+      "family_id": "completeness-axiom-02",
+      "prompt": "Let $S=\\{x\\in\\mathbb R:x<3\\}$. Which conclusion correctly uses its supremum without treating that bound as a member?",
+      "answer": "S has supremum 3 and no maximum; completeness does not require the supremum to belong to S.",
+      "hints": [
+        "An upper bound can lie outside the set it bounds.",
+        "For any member x, the midpoint between x and 3 is a larger member."
+      ],
+      "solution": "The number 3 bounds S above, and every number below 3 belongs to S and therefore cannot be an upper bound. Thus sup S=3. It is not a member, and each member has a larger member below 3, so there is no maximum. This is consistent with completeness, which asserts a real least upper bound, not membership.",
+      "exam": false,
+      "choices": [
+        "S has supremum 3 and no maximum; completeness does not require the supremum to belong to S.",
+        "S has maximum 3 because 3 is an upper bound.",
+        "S has no supremum because it has no maximum.",
+        "S has every real number above 3 as a supremum."
+      ]
+    },
+    {
+      "kind": "number",
+      "concept": "independent-index supremum of a sum",
+      "difficulty": "core",
+      "id": "completeness-axiom-04--alt-01",
+      "family_id": "completeness-axiom-04",
+      "prompt": "Nonempty real sets A and B satisfy $\\sup A=5/2$ and $\\inf B=-1/3$. With a and b chosen independently, find $\\sup\\{a-b:a\\in A,b\\in B\\}$. No extrema are assumed attained.",
+      "answer": 2.8333333333333335,
+      "hints": [
+        "An infimum of B is a supremum of -B after changing sign.",
+        "Approximate both bounds independently within half of any requested error."
+      ],
+      "solution": "Every a-b is at most 5/2-(-1/3)=17/6. For any epsilon>0, choose a>5/2-epsilon/2 and b<-1/3+epsilon/2, using the supremum and infimum definitions and independent choices. Then a-b>17/6-epsilon. Hence no smaller upper bound works, even when neither endpoint is attained, and the supremum is 17/6.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "ambient number system matters",
+      "difficulty": "core",
+      "id": "completeness-axiom-07--alt-01",
+      "family_id": "completeness-axiom-07",
+      "prompt": "For $T=\\{q\\in\\mathbb Q:q>0,\\ q^2>2\\}$, which statement about lower bounds is correct?",
+      "answer": "The real infimum is sqrt(2), but T has no rational greatest lower bound.",
+      "hints": [
+        "This set approaches the square-root boundary from above.",
+        "Having rational lower bounds is different from having a greatest rational lower bound."
+      ],
+      "solution": "In the reals, positivity and q squared>2 put T strictly above sqrt(2), and rational density provides members arbitrarily close to that boundary from above. Thus the real infimum is sqrt(2). A rational lower bound below sqrt(2) can be increased while staying below it, while any rational above sqrt(2) fails to be a lower bound. Since sqrt(2) is irrational, no rational greatest lower bound exists.",
+      "exam": false,
+      "choices": [
+        "T has no rational lower bounds.",
+        "The rational infimum is 0 because every member is positive.",
+        "T contains sqrt(2) as its smallest member.",
+        "The real infimum is sqrt(2), but T has no rational greatest lower bound."
+      ]
+    },
+    {
+      "kind": "vector",
+      "concept": "exact square bracketing of a completeness-defined root",
+      "difficulty": "core",
+      "id": "completeness-axiom-08--alt-01",
+      "family_id": "completeness-axiom-08",
+      "prompt": "Let $s=\\sup\\{x\\in\\mathbb R:x\\ge0,\\ x^2<2\\}$. Enter the consecutive integers [k, k+1] for which $k/100<-s<(k+1)/100$. Use exact square comparisons.",
+      "answer": [-142, -141],
+      "hints": [
+        "First bracket the positive boundary by comparing 141 squared and 142 squared with 20000.",
+        "Negating a strict bracket reverses the endpoint order."
+      ],
+      "solution": "Completeness identifies s as the positive square root of 2. The exact comparisons 141 squared=19881<20000<20164=142 squared give 141/100<s<142/100. Negation yields -142/100<-s<-141/100, so the requested consecutive integers are [-142,-141]. Squaring the negative endpoints without first reversing order would lose the sign information.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "number",
+      "concept": "strict reciprocal threshold",
+      "difficulty": "foundation",
+      "id": "archimedean-property-03--alt-01",
+      "family_id": "archimedean-property-03",
+      "prompt": "What is the least positive integer n such that $3/(2n+1)<1/7$?",
+      "answer": 11,
+      "hints": [
+        "For positive n the denominator is positive, so multiplication preserves order.",
+        "Retain strictness after comparing 21 with 2n+1."
+      ],
+      "solution": "Multiplying by the positive quantity 7(2n+1) gives 21<2n+1, or n>10. Therefore the least positive integer is 11. At n=10 the two fractions are equal, so that boundary does not satisfy the strict requirement.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "dependence of Archimedean witnesses",
+      "difficulty": "core",
+      "id": "archimedean-property-04--alt-01",
+      "family_id": "archimedean-property-04",
+      "prompt": "Someone claims that one positive integer N can exceed every real x, by choosing an Archimedean witness once. What is the decisive objection?",
+      "answer": "After N is proposed, the real x=N+1 defeats it; the witness may depend on x.",
+      "hints": [
+        "Compare the order of choosing x and choosing a witness.",
+        "Construct a real counterexample from any proposed universal integer."
+      ],
+      "solution": "The Archimedean statement chooses an integer after each real x is specified. It does not supply one integer larger than all real numbers. Given any proposed N, the real x=N+1 is larger than N. This explicit counterexample rules out reversing the quantifiers without challenging the valid Archimedean property.",
+      "exam": false,
+      "choices": [
+        "The claim fails only for irrational x.",
+        "After N is proposed, the real x=N+1 defeats it; the witness may depend on x.",
+        "The claim is correct if N is chosen sufficiently large.",
+        "The claim fails because no positive integer exceeds any negative real."
+      ]
+    },
+    {
+      "kind": "number",
+      "concept": "uniform multiplier over an open parameter interval",
+      "difficulty": "core",
+      "id": "archimedean-property-05--alt-01",
+      "family_id": "archimedean-property-05",
+      "prompt": "What is the least positive integer N guaranteeing $Na>8$ for every real a with $2/3\\le a<1$?",
+      "answer": 13,
+      "hints": [
+        "The smallest permitted a is included in the interval.",
+        "Test equality at the lower endpoint before rounding the multiplier."
+      ],
+      "solution": "Because a=2/3 is allowed, the guarantee requires 2N/3>8, hence N>12. N=13 works for every allowed a by the lower bound a>=2/3. N=12 fails at a=2/3 by equality, and every smaller positive integer also fails there. Inclusion of the lower endpoint is essential to this strict guarantee.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "vector",
+      "concept": "integer parts of a negative number",
+      "difficulty": "core",
+      "id": "archimedean-property-08--alt-01",
+      "family_id": "archimedean-property-08",
+      "prompt": "A noninteger real x has $\\lfloor x\\rfloor=4$. Enter $[\\lfloor -x\\rfloor,\\lceil -x\\rceil]$.",
+      "answer": [-5, -4],
+      "hints": [
+        "The noninteger condition makes both inequalities around x strict.",
+        "Negate 4<x<5 and then locate the integer endpoints around -x."
+      ],
+      "solution": "The floor condition gives 4<=x<5, and nonintegrality sharpens the first inequality to 4<x<5. Negating gives -5<-x<-4. Thus floor(-x)=-5 and ceiling(-x)=-4. The noninteger hypothesis prevents the distinct endpoint case x=4.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "rational translation preserves irrationality",
+      "difficulty": "core",
+      "id": "density-of-rationals-and-irrationals-03--alt-01",
+      "family_id": "density-of-rationals-and-irrationals-03",
+      "prompt": "For every irrational real x and every nonzero rational r, which expression is guaranteed irrational?",
+      "answer": "$rx+r$",
+      "hints": [
+        "If rx+r were rational, solve algebraically for x.",
+        "Division by r is allowed because r is explicitly nonzero."
+      ],
+      "solution": "If rx+r were rational, subtracting rational r and dividing by nonzero rational r would make x rational, a contradiction. Thus rx+r is always irrational. The expression x-x is zero; x squared may be rational for x=sqrt(2); and r(x/x)=r is rational because an irrational x cannot be zero.",
+      "exam": false,
+      "choices": ["$x-x$", "$x^2$", "$r(x/x)$", "$rx+r$"]
+    },
+    {
+      "kind": "number",
+      "concept": "exact squared threshold for an irrational quantity",
+      "difficulty": "core",
+      "id": "density-of-rationals-and-irrationals-04--alt-01",
+      "family_id": "density-of-rationals-and-irrationals-04",
+      "prompt": "What is the least integer n>=2 such that $\\sqrt2/(n-1)<1/10$? Verify the threshold without decimal approximations.",
+      "answer": 16,
+      "hints": [
+        "The positive denominator allows squaring after isolating n-1.",
+        "Compare the neighboring integer squares with 200, then restore the index shift."
+      ],
+      "solution": "The inequality is equivalent to n-1>10 sqrt(2). Both sides are positive, so it is equivalent to (n-1) squared>200. Since 14 squared=196 and 15 squared=225, the least possible n-1 is 15, giving n=16. In particular n=15 fails, so the shift in the denominator cannot be omitted.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "exact rational comparison with a square root",
+      "difficulty": "core",
+      "id": "density-of-rationals-and-irrationals-05--alt-01",
+      "family_id": "density-of-rationals-and-irrationals-05",
+      "prompt": "Which rational number lies strictly in the interval $(-\\sqrt3,-5/3)$?",
+      "answer": "$-12/7$",
+      "hints": [
+        "Negation turns the target interval into (5/3,sqrt(3)).",
+        "For positive candidates, compare their squares with 3 using integers."
+      ],
+      "solution": "For 12/7, comparison with 5/3 gives 36>35, and comparison with sqrt(3) gives 144/49<147/49. Hence 5/3<12/7<sqrt(3), and negating proves -sqrt(3)<-12/7<-5/3. The value -7/4 is below the left endpoint because 49/16>3; -5/3 is excluded as an endpoint; and -8/5 is above the right endpoint.",
+      "exam": false,
+      "choices": ["$-12/7$", "$-7/4$", "$-5/3$", "$-8/5$"]
+    },
+    {
+      "kind": "number",
+      "concept": "rational midpoint as an interior witness",
+      "difficulty": "foundation",
+      "id": "density-of-rationals-and-irrationals-08--alt-01",
+      "family_id": "density-of-rationals-and-irrationals-08",
+      "prompt": "A rational interval has left endpoint 5/6 and midpoint 11/12. Enter its right endpoint.",
+      "answer": 1,
+      "hints": [
+        "The midpoint is the average of the two endpoints.",
+        "Recover the unknown endpoint by doubling the midpoint and subtracting the known one."
+      ],
+      "solution": "If b is the right endpoint, (5/6+b)/2=11/12. Solving gives b=22/12-10/12=1. It exceeds 5/6, and its midpoint with 5/6 is indeed 11/12, so the recovered interval is consistent. This uses rational arithmetic rather than approximating an interior point.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "vector",
+      "concept": "a singleton nested intersection",
+      "difficulty": "foundation",
+      "id": "nested-intervals-01--alt-01",
+      "family_id": "nested-intervals-01",
+      "prompt": "For a real parameter a, let $I_n=[a-1/n,a+2/n]$ for positive integers n. If -3 belongs to every I_n, enter the endpoints [lower, upper] of their intersection.",
+      "answer": [-3, -3],
+      "hints": [
+        "The widths tend to zero, so two distinct common points are impossible.",
+        "A common point different from a eventually lies beyond one of the endpoints."
+      ],
+      "solution": "The point a belongs to every interval. If a common point z differs from a, choose n large enough that both 1/n and 2/n are smaller than |z-a|; then z lies outside I_n. Thus the intersection is exactly {a}. Since -3 is a common point by hypothesis, a=-3, and the intersection endpoints are [-3,-3].",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "number",
+      "concept": "strict exponential width threshold",
+      "difficulty": "core",
+      "id": "nested-intervals-04--alt-01",
+      "family_id": "nested-intervals-04",
+      "prompt": "Start with $I_0=[-3,5]$. At each step retain the closed middle third of the preceding interval. What is the least positive step n for which the width of I_n is strictly below 1/20?",
+      "answer": 5,
+      "hints": [
+        "Track interval width through the repeated construction, not a single endpoint.",
+        "Compare powers of 3 with 160 and preserve the strict target."
+      ],
+      "solution": "The initial width is 8 and each step divides width by 3, so the width at step n is 8/3^n. The strict target is equivalent to 3^n>160. Since 3^4=81 and 3^5=243, the first successful step is n=5. The use of I_0 makes n a number of construction steps, not an offset endpoint index.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "nonshrinking intervals need not have a unique common point",
+      "difficulty": "core",
+      "id": "nested-intervals-05--alt-01",
+      "family_id": "nested-intervals-05",
+      "prompt": "A nested sequence of nonempty closed bounded intervals contains both -1 and 2 in every interval. Which conclusion about its widths is forced?",
+      "answer": "Every width is at least 3, so the widths cannot tend to zero.",
+      "hints": [
+        "Any interval containing both points must contain the segment between them.",
+        "Nesting alone does not force an intersection to be a singleton."
+      ],
+      "solution": "Each interval has a left endpoint at most -1 and a right endpoint at least 2, so its width is at least 2-(-1)=3. Therefore the widths cannot tend to zero. Nesting and bounded closed intervals guarantee a common intersection, but without shrinking widths they do not force just one common point; here there are at least two.",
+      "exam": false,
+      "choices": [
+        "The widths must tend to zero because the intervals are nested.",
+        "Every width is exactly 3.",
+        "Every width is at least 3, so the widths cannot tend to zero.",
+        "The common intersection is empty."
+      ]
+    },
+    {
+      "kind": "choice",
+      "concept": "why endpoint inclusion matters",
+      "difficulty": "core",
+      "id": "nested-intervals-07--alt-01",
+      "family_id": "nested-intervals-07",
+      "prompt": "The open intervals $J_n=(-1/n,1/n)$ have intersection {0}. What is the correct lesson about the closedness hypothesis in the nested-interval theorem?",
+      "answer": "Closedness is sufficient for the theorem, but some particular open nested families still have a common point.",
+      "hints": [
+        "Check directly which points survive all these intervals.",
+        "One successful open family does not prove a theorem for every open family."
+      ],
+      "solution": "Zero lies strictly inside every J_n. Any nonzero point is eventually outside because 1/n becomes smaller than its distance from zero, so the intersection is {0}. Thus closedness is not necessary for this particular family to have a common point. It remains a sufficient hypothesis in the general theorem; the open family (0,1/n), for example, has empty intersection.",
+      "exam": false,
+      "choices": [
+        "All open nested bounded interval families have a nonempty intersection.",
+        "Closedness is sufficient for the theorem, but some particular open nested families still have a common point.",
+        "These J_n are actually closed because they contain 0.",
+        "A point belongs to the intersection only when it is an endpoint of every interval."
+      ]
+    },
+    {
+      "kind": "number",
+      "concept": "finite decimal error in a completed representation",
+      "difficulty": "foundation",
+      "id": "construction-of-the-reals-overview-02--alt-01",
+      "family_id": "construction-of-the-reals-overview-02",
+      "prompt": "For rational sequences $a_n=1-10^{-n}$ and $b_n=1-10^{-(n+1)}$, enter the exact finite error $|a_3-b_3|$.",
+      "answer": 0.0009,
+      "hints": [
+        "Write both third terms over denominator 10000.",
+        "Equivalent completed representations can still have different finite terms."
+      ],
+      "solution": "At n=3, a_3=999/1000=9990/10000 and b_3=9999/10000. Their absolute difference is 9/10000. Both sequences represent the same completed real class as 1, but this equivalence does not identify corresponding finite rational terms. The question asks their finite mutual error, not either error from 1.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "the negative branch in a square-root cut",
+      "difficulty": "core",
+      "id": "construction-of-the-reals-overview-03--alt-01",
+      "family_id": "construction-of-the-reals-overview-03",
+      "prompt": "An attempted lower cut for the positive square-root-of-5 boundary is $E=\\{q\\in\\mathbb Q:0\\le q,\\ q^2<5\\}$. Which modification repairs its missing negative branch while preserving that boundary?",
+      "answer": "Replace E by the union of E with all negative rational numbers.",
+      "hints": [
+        "A lower cut containing 0 must contain every negative rational.",
+        "A restriction by squaring alone also removes sufficiently negative rationals."
+      ],
+      "solution": "The intended lower cut is all negative rationals together with the nonnegative rationals whose squares are below 5. E already has the second part and only needs the first. Merely dropping the nonnegative condition leaves q squared<5, which still omits very negative rationals and is not downward closed. Taking only negatives changes the boundary to zero, and adjoining an irrational does not produce a subset of the rationals.",
+      "exam": false,
+      "choices": [
+        "Replace E by the union of E with all negative rational numbers.",
+        "Replace E by the rationals satisfying q squared<5, with no sign branch.",
+        "Replace E by only the negative rationals.",
+        "Adjoin the irrational sqrt(5) to E as a greatest member."
+      ]
+    },
+    {
+      "kind": "number",
+      "concept": "exact equivalence threshold for two representatives",
+      "difficulty": "core",
+      "id": "construction-of-the-reals-overview-04--alt-01",
+      "family_id": "construction-of-the-reals-overview-04",
+      "prompt": "Let $a_n=3+(-1)^n/(2n)$ and $b_n=3-(-1)^n/(3n)$. What is the least positive integer N for which $|a_n-b_n|<1/60$ for every integer n>=N?",
+      "answer": 51,
+      "hints": [
+        "The alternating sign disappears after taking the absolute value.",
+        "Combine 1/(2n) and 1/(3n), then solve the strict tail bound."
+      ],
+      "solution": "Subtracting cancels the constant terms and gives a_n-b_n=(-1)^n(1/(2n)+1/(3n))=(-1)^n 5/(6n). Its magnitude is 5/(6n), independent of parity. The requirement is n>50, so N=51. At n=50 the error equals 1/60, and the decreasing magnitude proves the bound for every later index.",
+      "exam": false,
+      "tolerance": 1e-9
+    },
+    {
+      "kind": "choice",
+      "concept": "nonzero terms versus a nonzero equivalence class",
+      "difficulty": "core",
+      "id": "construction-of-the-reals-overview-06--alt-01",
+      "family_id": "construction-of-the-reals-overview-06",
+      "prompt": "A rational Cauchy representative has $u_1=0$ and $u_n=2+1/n$ for n>=2. Does the single zero term prevent its nonzero class from having a reciprocal class?",
+      "answer": "No; assign any rational first reciprocal term and reciprocate the tail, which is bounded away from zero.",
+      "hints": [
+        "Equivalence ignores any fixed finite prefix.",
+        "The reciprocal construction only needs an eventually nonzero, bounded-away-from-zero representative."
+      ],
+      "solution": "For n>=2 the terms exceed 2, so the tail is bounded away from zero and can be reciprocated. Its reciprocals differ from 1/2 by 1/(4n+2), which tends to zero using rational error estimates. Give the first reciprocal term any rational value: a finite prefix changes no equivalence class, and the pointwise product differs from the constant 1 only possibly at that first index. Thus a zero term does not make the represented class zero or block its reciprocal.",
+      "exam": false,
+      "choices": [
+        "Yes; every representative of an invertible class must be nonzero at every index.",
+        "No; assign any rational first reciprocal term and reciprocate the tail, which is bounded away from zero.",
+        "Yes; one zero term forces the entire equivalence class to be zero.",
+        "No; the tail reciprocals grow without bound and therefore represent a reciprocal real."
+      ]
+    }
+  ]
+}
