@@ -1,0 +1,1433 @@
+{
+  "version": 1,
+  "roadmap_slug": "calculus",
+  "stage_index": 2,
+  "sources": [
+    {
+      "title": "MIT OpenCourseWare 18.01SC: introduction to derivatives",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-a-definition-and-basic-rules/session-1-introduction-to-derivatives/"
+    },
+    {
+      "title": "MIT OpenCourseWare 18.01SC: implicit differentiation",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-b-implicit-differentiation-and-inverse-functions/session-13-implicit-differentiation/"
+    },
+    {
+      "title": "University of British Columbia CLP-2: Taylor series and remainder hypotheses",
+      "url": "https://personal.math.ubc.ca/~CLP/CLP2/clp_2_ic/chap_seq_ser-8.html"
+    },
+    {
+      "title": "ForwardDiff official documentation: forward dual-number propagation",
+      "url": "https://juliadiff.org/ForwardDiff.jl/stable/dev/how_it_works/"
+    },
+    {
+      "title": "ForwardDiff official documentation: limitations at nondifferentiable operations",
+      "url": "https://juliadiff.org/ForwardDiff.jl/stable/user/limitations/"
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "derivative-from-first-principles",
+      "title": "Derivative from first principles",
+      "summary": "Build a finite derivative from secant quotients, distinguish it from continuity or a vertical tangent, and turn its value into a local linear model.",
+      "objectives": [
+        "Compute a derivative by simplifying a punctured difference quotient.",
+        "Use matching one-sided derivatives and continuity to test a piecewise join.",
+        "Interpret a derivative as a rate with output units per input unit.",
+        "Explain why differentiability gives a first-order approximation and implies continuity."
+      ],
+      "sections": [
+        {
+          "heading": "A limit of secants is a finite local slope",
+          "body": "For an interior domain point $a$, the derivative is the finite two-sided limit $f'(a)=\\lim_{h\\to0}[f(a+h)-f(a)]/h$, when it exists. Every quotient uses $h\\ne0$ and both nearby inputs must lie in the domain. A value of the quotient at one small increment is an average slope, not the derivative itself. At a domain endpoint one can separately define a one-sided derivative, but it must be labeled as such. An infinite slope is not a finite derivative under this convention."
+        },
+        {
+          "heading": "Simplify before taking the limit",
+          "body": "Polynomial expansion, cancellation and conjugates can remove the apparent $0/0$. For a quadratic, expanding $f(a+h)-f(a)$ factors out $h$ exactly; cancellation is legitimate only for $h\\ne0$. For a square root at a positive input, a conjugate changes its quotient into a reciprocal sum of roots. Record the domain first, then take a limit of the expression that agrees on a punctured neighborhood. This calculation establishes the derivative instead of assuming a differentiation rule."
+        },
+        {
+          "heading": "Differentiability supplies a linear approximation",
+          "body": "Writing $q(h)=[f(a+h)-f(a)]/h$, differentiability means $q(h)=L+\\eta(h)$ with $\\eta(h)\\to0$. Thus $f(a+h)=f(a)+Lh+h\\eta(h)$: the error divided by $|h|$ tends to zero. Since $h q(h)\\to0$, differentiability also implies continuity. The converse fails, as a corner demonstrates. If displacement is measured in meters and time in seconds, the derivative has units meters per second, while a second derivative has units meters per second squared."
+        },
+        {
+          "heading": "Joins require value and slope agreement",
+          "body": "At a piecewise join, first compare the point value with both nearby limits. A jump prevents differentiability regardless of the slopes of the separate formulas. Once continuity is established, compute the left and right difference-quotient limits. A finite common limit gives the derivative; different finite values give a corner. The function $|x|$ is continuous at zero but has slopes $-1$ and $1$. A continuous cusp can instead have unbounded one-sided quotients, so a graph that looks steep is not evidence of a finite derivative."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Use the definition to find the derivative of $f(x)=x^2-3x$ at $a=2$, and give its tangent line.",
+          "steps": [
+            "The point value is $f(2)=4-6=-2$. For $h\\ne0$, expand $f(2+h)-f(2)=h+h^2$.",
+            "Divide by $h$ to obtain the exact secant quotient $1+h$ on a punctured neighborhood.",
+            "The quotient tends to $1$, so the tangent line is $y-f(2)=1(x-2)$."
+          ],
+          "result": "$f'(2)=1$ and the tangent line is $y=x-4$. The quotient at a nonzero $h$ still differs from the derivative by $h$."
+        },
+        {
+          "prompt": "Let $g(x)=2x+1$ for $x\\le1$ and $g(x)=x^2+2$ for $x>1$. Is $g$ differentiable at $1$?",
+          "steps": [
+            "The left value, point value and right limit all equal $3$, so the join is continuous.",
+            "For $h<0$, the difference quotient $[g(1+h)-g(1)]/h$ is exactly $2$.",
+            "For $h>0$, expansion gives quotient $2+h$, which tends to $2$. The two finite one-sided limits agree."
+          ],
+          "result": "$g'(1)=2$. Continuity alone would not have established this conclusion; the two slope limits are also needed."
+        }
+      ],
+      "questions": [
+        {
+          "id": "derivative-from-first-principles-01",
+          "kind": "number",
+          "prompt": "Use the difference quotient to find $f'(3)$ for $f(x)=x^2-4x+7$.",
+          "answer": 2,
+          "hints": [
+            "Expand $f(3+h)$ before dividing by $h$.",
+            "Cancel the common nonzero $h$ and then let it tend to zero."
+          ],
+          "solution": "Expanding at $3$ gives $f(3+h)-f(3)=2h+h^2$. For $h\\ne0$ the quotient is $2+h$, whose limit is $2$.",
+          "concept": "Polynomial difference quotients",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-02",
+          "kind": "vector",
+          "prompt": "For $f(x)=x^2$ at $a=2$, return $[\\text{secant quotient at }h=1/4,\\ f'(2)]$ in that order.",
+          "answer": [
+            4.25,
+            4
+          ],
+          "hints": [
+            "Use $(2+h)^2-4=4h+h^2$.",
+            "Evaluate once at $h=1/4$ and separately take the limit."
+          ],
+          "solution": "The exact quotient is $4+h$, hence $17/4$ at $h=1/4$. Its limit as $h\\to0$ is $4$; a single secant and the limiting tangent need not coincide.",
+          "concept": "Secants versus tangent slopes",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-03",
+          "kind": "choice",
+          "prompt": "What happens to the finite two-sided derivative of $f(x)=|x-2|$ at $x=2$?",
+          "answer": "It does not exist: the left quotient tends to $-1$ and the right quotient tends to $1$.",
+          "hints": [
+            "Form the quotient using $f(2)=0$.",
+            "Compute it separately for positive and negative increments."
+          ],
+          "solution": "At the join, the quotient is $|h|/h$. It equals $-1$ for negative $h$ and $1$ for positive $h$, so no common finite two-sided limit exists.",
+          "concept": "Continuity without differentiability",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "It does not exist: the left quotient tends to $-1$ and the right quotient tends to $1$.",
+            "It is $0$ because the point is a minimum.",
+            "It is $1$ because absolute values are nonnegative.",
+            "It is $-1$ because the left branch determines a two-sided limit."
+          ]
+        },
+        {
+          "id": "derivative-from-first-principles-04",
+          "kind": "number",
+          "prompt": "Use a conjugate to find the finite derivative of $f(x)=\\sqrt{x}$ at $x=9$.",
+          "answer": 0.16666666666666666,
+          "hints": [
+            "Multiply numerator and denominator by $\\sqrt{9+h}+3$.",
+            "After cancellation the denominator has a nonzero limit."
+          ],
+          "solution": "For nonzero $h$ near zero, $(\\sqrt{9+h}-3)/h=1/(\\sqrt{9+h}+3)$. The denominator tends to $6$, giving derivative $1/6$.",
+          "concept": "Conjugate difference quotients",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-05",
+          "kind": "number",
+          "prompt": "Starting from the difference quotient, find $f'(1)$ for $f(x)=1/(x+1)$.",
+          "answer": -0.25,
+          "hints": [
+            "Combine the two reciprocal terms over a common denominator.",
+            "Keep track of the negative numerator when canceling $h$."
+          ],
+          "solution": "The increment difference is $1/(2+h)-1/2=-h/[2(2+h)]$. Dividing by nonzero $h$ and taking the limit yields $-1/4$.",
+          "concept": "Reciprocal difference quotients",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-06",
+          "kind": "vector",
+          "prompt": "Let $f(x)=ax+b$ for $x\\le0$ and $f(x)=x^2+3x+2$ for $x>0$. Find $[a,b]$ so that $f$ is differentiable at $0$.",
+          "answer": [
+            3,
+            2
+          ],
+          "hints": [
+            "Match the point value to the right-hand limit before discussing slopes.",
+            "Set the two finite one-sided slope limits equal."
+          ],
+          "solution": "Continuity first requires $b=2$. The left slope is then $a$ and the right quotient tends to $3$, so differentiability additionally requires $a=3$.",
+          "concept": "Matching a piecewise value and slope",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-07",
+          "kind": "proof",
+          "prompt": "Order a proof that a finite derivative at an interior point $a$ implies continuity at $a$. Use every step; independent prerequisites may be arranged in either valid order.",
+          "answer": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "hints": [
+            "Express the function increment as $h$ times a quotient.",
+            "The product limit needs the finite derivative before the continuity conclusion."
+          ],
+          "solution": "Define the punctured quotient, invoke its finite limit, and multiply by $h$. This proves that the function increment tends to zero. It never assumes continuity in order to establish continuity.",
+          "concept": "Differentiability implies continuity",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "The increment tends to zero, so $\\lim_{h\\to0}f(a+h)=f(a)$ and $f$ is continuous at $a$.",
+            "For sufficiently small $h\\ne0$, define $q(h)=[f(a+h)-f(a)]/h$.",
+            "Differentiability states that $q(h)$ tends to the finite number $f'(a)$.",
+            "The exact identity $f(a+h)-f(a)=h q(h)$ holds; the product tends to $0\\cdot f'(a)=0$ after the quotient limit is known."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "1": "Continuity is the conclusion obtained after the entire function increment has limit zero.",
+            "2": "The punctured quotient must first be defined on domain inputs.",
+            "3": "The finite quotient limit is exactly the differentiability hypothesis.",
+            "4": "Multiplying a quantity tending to zero by one tending to a finite value makes the increment tend to zero."
+          }
+        },
+        {
+          "id": "derivative-from-first-principles-08",
+          "kind": "number",
+          "prompt": "A displacement is $s(t)=t^2+2t$ meters at time $t$ seconds. What is the instantaneous velocity at $t=3$? Give the numerical value in meters per second.",
+          "answer": 8,
+          "hints": [
+            "Use $[s(3+h)-s(3)]/h$.",
+            "Take its limit rather than reporting the position $s(3)$."
+          ],
+          "solution": "The secant quotient at $t=3$ is $8+h$. Its limit is $8$, with units meters per second because displacement is divided by elapsed time.",
+          "concept": "Instantaneous rates and units",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivative-from-first-principles-09",
+          "kind": "number",
+          "prompt": "For $f(x)=cx^2+x$, the finite derivative at $x=2$ is $9$. Find the real constant $c$.",
+          "answer": 2,
+          "hints": [
+            "Expand the difference quotient while keeping $c$ symbolic.",
+            "Solve the resulting linear equation after taking the limit."
+          ],
+          "solution": "The definition gives quotient $4c+1+ch$ at $2$, hence derivative $4c+1$. Solving $4c+1=9$ yields $c=2$.",
+          "concept": "Recovering a parameter from a derivative",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "derivative-from-first-principles-10",
+          "kind": "choice",
+          "prompt": "For $f(x)=|x|^{2/3}$ with $f(0)=0$, which statement about differentiability at $0$ is correct?",
+          "answer": "The function is continuous, but its quotient $\\operatorname{sgn}(h)|h|^{-1/3}$ has no finite two-sided limit.",
+          "hints": [
+            "Continuity uses $f(h)$, while differentiability uses $f(h)/h$.",
+            "Keep the sign of $h$ when simplifying the quotient."
+          ],
+          "solution": "The values $|h|^{2/3}$ tend to zero, establishing continuity. Dividing by $h$ gives a negative unbounded quotient on the left and a positive unbounded quotient on the right, so there is no finite derivative.",
+          "concept": "A continuous cusp with unbounded slopes",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "The derivative is $0$ because $f(0)=0$.",
+            "The derivative is $2/3$ because that is the exponent.",
+            "The function is continuous, but its quotient $\\operatorname{sgn}(h)|h|^{-1/3}$ has no finite two-sided limit.",
+            "The function is discontinuous because its derivative is not finite."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "product-quotient-and-chain-rules",
+      "title": "Product, quotient, and chain rules",
+      "summary": "Compose derivative rules without losing a factor, an evaluation point or a domain condition, including compositions whose inner derivative vanishes.",
+      "objectives": [
+        "Differentiate a product by accounting for both changing factors.",
+        "Apply the quotient rule only where its denominator is nonzero.",
+        "Evaluate the outer derivative at the inner function value in the chain rule.",
+        "Use a first-order error argument that remains valid when an inner increment is zero."
+      ],
+      "sections": [
+        {
+          "heading": "Both factors of a product change",
+          "body": "If $u$ and $v$ are differentiable near $a$, the product rule is $(uv)'(a)=u'(a)v(a)+u(a)v'(a)$. One way to see the two terms is to add and subtract $u(a+h)v(a)$ in the numerator of a product difference quotient. The small changes of the two factors cannot generally be handled by multiplying their derivatives: the unchanged value of the other factor also contributes. Constant factors are included because their derivatives are zero."
+        },
+        {
+          "heading": "A quotient has a nonzero denominator condition",
+          "body": "For differentiable $u,v$ with $v(a)\\ne0$, continuity keeps $v$ nonzero on some neighborhood of $a$. Differentiating the reciprocal or simplifying the quotient increment yields $(u/v)'(a)=[u'(a)v(a)-u(a)v'(a)]/v(a)^2$. The order of the subtraction matters. A formula with denominator zero does not justify a derivative at that point; first examine whether a separately defined extension exists and then work with that extension."
+        },
+        {
+          "heading": "The chain rule follows the actual evaluation path",
+          "body": "For $h(x)=f(g(x))$, assume that $g$ is differentiable at $a$ and $f$ is differentiable at $g(a)$. Then $h'(a)=f'(g(a))g'(a)$. The outer derivative is evaluated at the intermediate value $g(a)$, not automatically at $a$. For a stack of differentiable operations, multiply the local derivatives along the stack. A zero inner derivative makes the product zero when the outer derivative is finite; no division by the inner derivative is needed."
+        },
+        {
+          "heading": "A rigorous chain argument handles a zero inner increment",
+          "body": "Use $f(b+k)=f(b)+f'(b)k+k\\rho(k)$ with $\\rho(k)\\to0$ and define $\\rho(0)=0$. With $b=g(a)$ and $k=g(a+h)-g(a)$, this representation remains valid even when $k=0$. Divide only by the original nonzero $h$, obtaining $[f'(b)+\\rho(k)]k/h$. Differentiability of $g$ supplies $k\\to0$ and $k/h\\to g'(a)$, so the desired product limit follows. Cancelling $k$ without considering its possible zeros would leave a gap."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "For $p(x)=(x^2+1)(x^3-2x)$, find $p'(2)$.",
+          "steps": [
+            "At $2$, the first factor has value $5$ and derivative $4$.",
+            "The second factor has value $4$ and derivative $3(2)^2-2=10$.",
+            "The product rule adds the contributions $4\\cdot4$ and $5\\cdot10$."
+          ],
+          "result": "$p'(2)=66$. Multiplying the two derivatives would incorrectly give $40$."
+        },
+        {
+          "prompt": "Find the slope at $x=2$ of $q(x)=(x^2+1)/(2x-1)$.",
+          "steps": [
+            "The denominator at $2$ is $3$, so the quotient rule applies on a neighborhood of the point.",
+            "The numerator derivative is $2x$ and the denominator derivative is $2$.",
+            "At the point the rule gives $[4\\cdot3-5\\cdot2]/3^2$."
+          ],
+          "result": "$q'(2)=2/9$. The squared denominator and the subtraction order both matter."
+        }
+      ],
+      "questions": [
+        {
+          "id": "product-quotient-and-chain-rules-01",
+          "kind": "number",
+          "prompt": "Find $p'(1)$ for $p(x)=(x^2+1)(x-3)$.",
+          "answer": -2,
+          "hints": [
+            "Differentiate one factor at a time while retaining the other factor's value.",
+            "Add the two terms."
+          ],
+          "solution": "The two contributions are $2(1)(1-3)=-4$ and $(1^2+1)\\cdot1=2$. Their sum is $-2$, not the product of the derivatives.",
+          "concept": "Two contributions in a product",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-02",
+          "kind": "number",
+          "prompt": "Find $q'(0)$ for $q(x)=(3x+2)/(x^2+1)$.",
+          "answer": 3,
+          "hints": [
+            "Check the denominator at the requested input.",
+            "Compute the numerator and denominator derivatives before substituting."
+          ],
+          "solution": "At zero the denominator is $1$ and its derivative is $0$. The quotient rule gives $(3\\cdot1-2\\cdot0)/1^2=3$.",
+          "concept": "Quotient-rule subtraction",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-03",
+          "kind": "number",
+          "prompt": "Find $r'(1)$ for $r(x)=(2x^2-1)^3$.",
+          "answer": 12,
+          "hints": [
+            "Treat $2x^2-1$ as one intermediate quantity.",
+            "Multiply its derivative by the outer power derivative."
+          ],
+          "solution": "The outer derivative contributes $3(2x^2-1)^2$ and the inner derivative is $4x$. At $1$ their product is $3\\cdot1^2\\cdot4=12$.",
+          "concept": "Nested power and inner derivative",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-04",
+          "kind": "number",
+          "prompt": "Suppose $f(2)=3$, $f'(2)=-1$, $g(2)=4$ and $g'(2)=5$. Find $(f/g)'(2)$.",
+          "answer": -1.1875,
+          "hints": [
+            "Use the four supplied values in the quotient rule.",
+            "The second numerator term is subtracted."
+          ],
+          "solution": "The quotient derivative is $[(-1)4-3(5)]/4^2=-19/16$. The supplied values are sufficient; explicit formulas for the functions are unnecessary.",
+          "concept": "Differentiation from local data",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-05",
+          "kind": "choice",
+          "prompt": "Assume $g$ is differentiable at $a$ and $f$ is differentiable at $g(a)$. Which is the derivative of $f(g(x))$ at $a$?",
+          "answer": "$f'(g(a))g'(a)$",
+          "hints": [
+            "Identify which value is input to the outer function.",
+            "Local rates multiply along a composition."
+          ],
+          "solution": "The outer function receives the intermediate input $g(a)$, so its local slope is $f'(g(a))$. Multiplication by the inner slope gives the chain rule, including when that inner slope is zero.",
+          "concept": "The outer derivative's evaluation point",
+          "difficulty": "foundation",
+          "exam": false,
+          "choices": [
+            "$f'(a)g'(a)$",
+            "$f'(g(a))g'(a)$",
+            "$f(g'(a))$",
+            "$f'(g(a))/g'(a)$ without any additional assumptions"
+          ]
+        },
+        {
+          "id": "product-quotient-and-chain-rules-06",
+          "kind": "number",
+          "prompt": "Suppose $g(1)=3$, $g'(1)=-2$, $f(3)=2$ and $f'(3)=7$. Find the derivative of $f(g(x))$ at $x=1$.",
+          "answer": -14,
+          "hints": [
+            "Use $g(1)$ to locate the outer derivative.",
+            "Do not confuse the supplied outer value with its slope."
+          ],
+          "solution": "The chain rule uses $f'$ at $g(1)=3$, so the slope is $f'(3)g'(1)=7(-2)=-14$. The value $f(3)=2$ is not the outer derivative.",
+          "concept": "Local data along a composition",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-07",
+          "kind": "proof",
+          "prompt": "Order a chain-rule proof for differentiable $g$ at $a$ and differentiable $f$ at $b=g(a)$, allowing $g(a+h)-g(a)$ to be zero. Use every step; independent prerequisites may be arranged in either valid order.",
+          "answer": [
+            4,
+            2,
+            1,
+            3
+          ],
+          "hints": [
+            "Prepare both first-order expansions before substituting.",
+            "Never divide by the inner increment, which may vanish."
+          ],
+          "solution": "The two first-order representations can be prepared independently. Their substitution produces a quotient that is valid even for zero inner increments, after which ordinary product and composition limits give the chain rule.",
+          "concept": "A chain proof without invalid cancellation",
+          "difficulty": "stretch",
+          "exam": false,
+          "choices": [
+            "Substitute $k=\\Delta g$ and divide by $h\\ne0$ to obtain the quotient $[f'(b)+\\rho(\\Delta g)]\\Delta g/h$.",
+            "Write $f(b+k)-f(b)=f'(b)k+k\\rho(k)$ with $\\rho(k)\\to0$ as $k\\to0$ and $\\rho(0)=0$.",
+            "Because $\\Delta g\\to0$ and $\\Delta g/h\\to g'(a)$, the product limit is $f'(g(a))g'(a)$.",
+            "Set $\\Delta g=g(a+h)-g(a)$. Differentiability of $g$ gives $\\Delta g=g'(a)h+h\\eta(h)$ with $\\eta(h)\\to0$."
+          ],
+          "proof_dependencies": [
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The substitution uses both first-order representations and divides only by the original nonzero increment.",
+            "2": "The remainder representation covers a zero inner increment instead of dividing by it.",
+            "3": "The two established limits justify the final product, including a zero inner derivative.",
+            "4": "The inner differentiability hypothesis supplies both its vanishing increment and its limiting quotient."
+          }
+        },
+        {
+          "id": "product-quotient-and-chain-rules-08",
+          "kind": "vector",
+          "prompt": "Let $r(x)=(x+1)/(x-1)$. Return $[r'(3),\\ \\frac{d}{dx}r(2x)\\big|_{x=3/2}]$.",
+          "answer": [
+            -0.5,
+            -1
+          ],
+          "hints": [
+            "Compute the derivative of $r$ first.",
+            "The second expression evaluates $r'$ at $3$ but also differentiates $2x$."
+          ],
+          "solution": "The quotient rule gives $r'(x)=-2/(x-1)^2$, hence $r'(3)=-1/2$. Composing with $2x$ adds a factor $2$, so the second requested slope is $-1$.",
+          "concept": "Combining quotient and chain rules",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "product-quotient-and-chain-rules-09",
+          "kind": "number",
+          "prompt": "Find the derivative at $x=1$ of $F(x)=(1+x^3)^5$.",
+          "answer": 240,
+          "hints": [
+            "Differentiate the outer fifth power at the inner value.",
+            "Include the derivative of $x^3$."
+          ],
+          "solution": "The derivative is $5(1+x^3)^4(3x^2)$. At $1$ this equals $5\\cdot16\\cdot3=240$.",
+          "concept": "A nested nonlinear rate",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "product-quotient-and-chain-rules-10",
+          "kind": "choice",
+          "prompt": "Suppose $g'(a)=0$ and $f$ is differentiable at $g(a)$ with a finite derivative. What follows about $(f\\circ g)'(a)$?",
+          "answer": "It is zero, whether or not $g$ is locally one-to-one.",
+          "hints": [
+            "Review the chain rule's hypotheses rather than an inverse-function rule.",
+            "The rule uses a product, not a reciprocal."
+          ],
+          "solution": "The chain rule multiplies the finite outer derivative by $g'(a)=0$. Local injectivity is not a hypothesis for differentiating a composition.",
+          "concept": "A zero inner derivative is allowed",
+          "difficulty": "core",
+          "exam": true,
+          "choices": [
+            "It is undefined because the chain rule divides by $g'(a)$.",
+            "It must equal $f'(a)$.",
+            "No conclusion is possible unless $g'(a)$ is nonzero.",
+            "It is zero, whether or not $g$ is locally one-to-one."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "implicit-and-logarithmic-differentiation",
+      "title": "Implicit and logarithmic differentiation",
+      "summary": "Differentiate an equation along a local branch, check the relevant nonzero derivative condition, and use logarithms without discarding domains or signs.",
+      "objectives": [
+        "Differentiate every occurrence of an implicitly defined dependent variable by the chain rule.",
+        "Check that the supplied point lies on the curve and that a local graph condition is available.",
+        "Apply logarithmic differentiation using absolute values for nonzero signed factors.",
+        "Differentiate a variable base and exponent together on an explicitly positive-base domain."
+      ],
+      "sections": [
+        {
+          "heading": "An equation is differentiated along a branch",
+          "body": "If a differentiable local function $y=y(x)$ satisfies $F(x,y(x))=0$, the chain rule gives $F_x+F_y y'=0$ at a point on that branch. A term $y^3$ contributes $3y^2y'$, not just $3y^2$. Before inserting coordinates, verify that they satisfy the original equation. Differentiating an equation does not make a point outside the curve into a valid evaluation point, and a curve may have more than one branch."
+        },
+        {
+          "heading": "When the graph-slope formula is justified",
+          "body": "For a continuously differentiable $F$ near a curve point $(a,b)$ with $F_y(a,b)\\ne0$, the implicit-function theorem supplies a differentiable graph $y(x)$ near that point, with slope $-F_x/F_y$. This is a local conclusion, not a claim that the whole curve is one graph. If $F_y=0$, the theorem and that quotient do not apply. The curve might have a vertical tangent, a singularity, or a graph still requiring another argument; division by zero alone does not classify all possibilities."
+        },
+        {
+          "heading": "Logarithms simplify products while preserving signs",
+          "body": "For a differentiable nonzero real function $u$, continuity fixes its sign on a sufficiently small neighborhood and $(\\ln|u|)'=u'/u$. Thus logarithmic differentiation can turn a product or quotient into a sum without falsely requiring every factor to be positive. It is used only on components where the relevant factors are nonzero. A zero of the original function requires separate treatment; a formula obtained by dividing by that function cannot simply be substituted at its zero."
+        },
+        {
+          "heading": "Variable exponents need both contributions",
+          "body": "For real $u(x)^{v(x)}$ on a neighborhood where $u>0$, write $y=\\exp(v\\ln u)$. The chain rule gives $y'=y[v'\\ln u+v u'/u]$. The exponent changes and the base changes, so neither a constant-exponent power rule nor a constant-base exponential rule is enough. Implicit logarithmic equations can be treated similarly, provided the logarithm is defined and any final denominator used to isolate a derivative is nonzero."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the slope of the local curve $x^2+xy+y^2=7$ at $(1,2)$.",
+          "steps": [
+            "The point lies on the curve because $1+2+4=7$. Here $F_y=x+2y=5$ is nonzero.",
+            "Differentiation along the branch gives $2x+y+xy'+2yy'=0$.",
+            "Collect the $y'$ terms to obtain $(x+2y)y'=-(2x+y)$, then evaluate at the stated point."
+          ],
+          "result": "The slope is $-4/5$. The nonzero $F_y$ condition justifies a local differentiable $y(x)$ branch there."
+        },
+        {
+          "prompt": "For $x>2$, let $y=(x^2+1)^3/(x-2)^2$. Find $y'(3)$ by logarithmic differentiation.",
+          "steps": [
+            "The function is positive on this domain, so $\\ln y=3\\ln(x^2+1)-2\\ln(x-2)$.",
+            "Differentiate to get $y'/y=6x/(x^2+1)-2/(x-2)$.",
+            "At $x=3$, $y=1000$ and the logarithmic derivative is $18/10-2=-1/5$."
+          ],
+          "result": "$y'(3)=-200$. Multiplication by the actual function value is needed after finding $y'/y$."
+        }
+      ],
+      "questions": [
+        {
+          "id": "implicit-and-logarithmic-differentiation-01",
+          "kind": "number",
+          "prompt": "On the circle $x^2+y^2=25$, find the derivative $y'$ at the curve point $(3,4)$.",
+          "answer": -0.75,
+          "hints": [
+            "Every differentiation of $y$ contributes a factor $y'$.",
+            "The supplied nonzero $y$ permits solving for the slope."
+          ],
+          "solution": "Differentiating gives $2x+2yy'=0$. Since $y=4\\ne0$, solve for $y'=-x/y=-3/4$ on the local upper branch.",
+          "concept": "A regular implicit curve point",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-02",
+          "kind": "number",
+          "prompt": "At the point $(1,2)$ on $xy+y^3=10$, find the slope $y'$ of the local $y(x)$ branch.",
+          "answer": -0.15384615384615385,
+          "hints": [
+            "Differentiate $xy$ as a product.",
+            "Collect the two terms containing $y'$ before dividing."
+          ],
+          "solution": "The differentiated equation is $y+xy'+3y^2y'=0$. The coefficient of $y'$ at the point is $1+12=13$, giving $y'=-2/13$.",
+          "concept": "Product and implicit chain contributions",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-03",
+          "kind": "number",
+          "prompt": "For the curve $x^2+xy+y^2=3$, find $y'$ at $(1,1)$.",
+          "answer": -1,
+          "hints": [
+            "Verify the point and the nonzero coefficient of $y'$.",
+            "The numerator contains the ordinary derivative of $x^2$ and the unchanged $y$ from the product."
+          ],
+          "solution": "The point satisfies the equation and $F_y=x+2y=3\\ne0$. The implicit slope is $-(2x+y)/(x+2y)=-3/3=-1$.",
+          "concept": "Collecting a mixed implicit equation",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-04",
+          "kind": "number",
+          "prompt": "For $y=x^x$ on $x>0$, find $y'(1)$.",
+          "answer": 1,
+          "hints": [
+            "Write $\\ln y=x\\ln x$.",
+            "Recover $y'$ after differentiating the logarithmic equation."
+          ],
+          "solution": "Taking natural logarithms gives $\\ln y=x\\ln x$, so $y'/y=\\ln x+1$. At $1$, $y=1$ and the bracket is $1$, hence $y'(1)=1$.",
+          "concept": "A changing base and exponent",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-05",
+          "kind": "number",
+          "prompt": "Let $y=(x-1)^2(x+2)^3$. Use logarithmic differentiation on a neighborhood of $0$ to find $y'(0)$.",
+          "answer": -4,
+          "hints": [
+            "Use $\\ln|x-1|$, since $x-1$ is negative near zero.",
+            "Multiply the logarithmic derivative by the original function value."
+          ],
+          "solution": "Near zero the factors are nonzero and $y>0$. Using $\\ln|x-1|$ gives $y'/y=2/(x-1)+3/(x+2)$. At zero this is $-1/2$, and $y(0)=8$, so $y'(0)=-4$.",
+          "concept": "Logarithmic differentiation with a negative factor",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-06",
+          "kind": "choice",
+          "prompt": "For $F(x,y)=x^2+y^2-1$ at $(1,0)$, what can the usual implicit graph-slope formula establish?",
+          "answer": "It cannot supply a finite $y'$ there because $F_y=0$; a separate local analysis is required.",
+          "hints": [
+            "Compute the partial derivative with respect to $y$.",
+            "A theorem whose nonzero hypothesis fails cannot be applied by substitution."
+          ],
+          "solution": "The expression $-F_x/F_y$ would divide by zero at this point. The circle has a vertical tangent there, so the regular local $y(x)$ theorem does not supply a finite graph derivative.",
+          "concept": "Limits of an implicit-function hypothesis",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It gives $y'=0$ because $y=0$.",
+            "It cannot supply a finite $y'$ there because $F_y=0$; a separate local analysis is required.",
+            "It gives $y'=-1$ by canceling a zero denominator.",
+            "It proves that every nearby curve point belongs to a differentiable graph over an open interval containing $x=1$."
+          ]
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-07",
+          "kind": "proof",
+          "prompt": "Order a proof of $(\\ln|u(x)|)'=u'(x)/u(x)$ near $a$, assuming $u$ is differentiable on a neighborhood of $a$ and $u(a)\\ne0$. Use every step.",
+          "answer": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "hints": [
+            "First justify that the sign stays fixed near the point.",
+            "Differentiate the positive function $|u|$ before canceling the constant sign."
+          ],
+          "solution": "A nonzero continuous value fixes the sign locally. This reduces the absolute value to a constant multiple, after which the ordinary logarithmic chain rule and a legitimate cancellation prove the formula.",
+          "concept": "The absolute-value logarithm rule",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Because $|u|=su>0$ on this neighborhood, the chain rule gives $(\\ln|u|)'=(su')/(su)$.",
+            "Cancel the nonzero sign $s$ to conclude $(\\ln|u|)'=u'/u$ on this neighborhood.",
+            "Continuity of $u$ at $a$ gives a neighborhood where $u$ keeps its nonzero sign $s\\in\\{-1,1\\}$.",
+            "On this neighborhood $|u|=su$, with constant $s$, so the derivative of $|u|$ is $su'$."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "proof_rationales": {
+            "1": "The logarithm is applied only to a positive differentiable function.",
+            "2": "The fixed sign and original function value are both nonzero here.",
+            "3": "Differentiability implies continuity, which prevents a sign change sufficiently close to a nonzero value.",
+            "4": "Fixing the sign makes the absolute value a constant multiple locally."
+          }
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-08",
+          "kind": "number",
+          "prompt": "The equation $e^y+x^2=2$ passes through $(1,0)$. Find the slope $y'$ of its local branch there.",
+          "answer": -2,
+          "hints": [
+            "Differentiate the exponential along $y(x)$.",
+            "The coefficient of $y'$ is nonzero at the stated point."
+          ],
+          "solution": "Differentiating gives $e^y y'+2x=0$. Since $e^0=1$, division is valid and $y'(1)=-2$.",
+          "concept": "An exponential dependent variable",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-09",
+          "kind": "number",
+          "prompt": "For the local upper branch of $x^2+y^2=25$ through $(0,5)$, find $y''$ at that point.",
+          "answer": -0.2,
+          "hints": [
+            "Differentiate the first implicit equation a second time.",
+            "The derivative of $yy'$ is $(y')^2+yy''$."
+          ],
+          "solution": "The first derivative is $y'=-x/y$, hence zero at the point. Differentiating $2x+2yy'=0$ again gives $2+2(y')^2+2yy''=0$. Substitution yields $y''=-1/5$.",
+          "concept": "A second implicit derivative",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "implicit-and-logarithmic-differentiation-10",
+          "kind": "number",
+          "prompt": "A positive function $y(x)$ satisfies $y(x)^x=e^{x+1}$ on a neighborhood of $x=1$. Find the logarithmic derivative $y'(1)/y(1)$.",
+          "answer": -1,
+          "hints": [
+            "Take logarithms before differentiating the changing exponent.",
+            "The original logarithmic equation supplies $\\ln y(1)$ without needing to approximate $y(1)$."
+          ],
+          "solution": "Natural logarithms give $x\\ln y=x+1$. At $1$, $\\ln y(1)=2$. Differentiating gives $\\ln y+x y'/y=1$, so the requested logarithmic derivative is $1-2=-1$.",
+          "concept": "An implicit variable-exponent equation",
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "derivatives-of-inverse-and-transcendental-functions",
+      "title": "Derivatives of inverse and transcendental functions",
+      "summary": "Differentiate locally invertible functions and elementary transcendental expressions with the correct branch, angle convention and evaluation point.",
+      "objectives": [
+        "Evaluate an inverse derivative at the output of the original function.",
+        "Use the nonzero-slope and local-inverse hypotheses explicitly.",
+        "Differentiate exponential and logarithmic expressions, including a change of logarithm base.",
+        "Apply radian trigonometric and principal inverse-trigonometric formulas on their valid domains."
+      ],
+      "sections": [
+        {
+          "heading": "An inverse exchanges input and output",
+          "body": "Suppose $f$ has a differentiable local inverse $g$ around $b=f(a)$ and $f'(a)\\ne0$. Differentiating $g(f(x))=x$ gives $g'(b)f'(a)=1$, so $g'(b)=1/f'(a)$. A useful sufficient setting is a continuously differentiable $f$ near $a$ with nonzero derivative there. The derivative of $g$ at $b$ is not generally $1/f'(b)$: the preimage $a$ must be used. If $f'(a)=0$, this formula cannot be invoked; the inverse may fail to have a finite derivative."
+        },
+        {
+          "heading": "Exponential rates and logarithmic bases",
+          "body": "The natural exponential satisfies $(e^x)'=e^x$, and $(\\ln x)'=1/x$ for $x>0$. Combining these with the chain rule gives $(e^{u})'=e^u u'$ and $(\\ln u)'=u'/u$ where $u>0$. For a fixed base $c>0$ with $c\\ne1$, write $c^x=e^{x\\ln c}$ and $\\log_c x=\\ln x/\\ln c$. Their derivatives are $c^x\\ln c$ and $1/(x\\ln c)$. Bases between zero and one have negative logarithms and therefore decreasing exponential functions."
+        },
+        {
+          "heading": "Trigonometric derivatives assume radians",
+          "body": "The formulas $(\\sin x)'=\\cos x$ and $(\\cos x)'=-\\sin x$ use radian input. A degree-based angle variable introduces the conversion factor $\\pi/180$. For a composite trigonometric function, the angle's derivative is still required. For example the derivative of $\\cos u(x)$ is $-\\sin(u(x))u'(x)$. Angles, arguments and the derivative's evaluation point should be written before inserting special values."
+        },
+        {
+          "heading": "Principal inverse trigonometric branches",
+          "body": "The principal arcsine is defined on $[-1,1]$. Its interior inputs map into $(-\\pi/2,\\pi/2)$, where cosine is positive; its derivative is $1/\\sqrt{1-x^2}$ for $-1<x<1$. The principal arctangent maps the real line into $(-\\pi/2,\\pi/2)$ and has derivative $1/(1+x^2)$. These are inverse functions, not reciprocals of sine or tangent. The arcsine formula does not give a finite derivative at its endpoints $\\pm1$. A chain rule for either inverse still requires the inner argument to lie in the relevant domain."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Let $g$ be the inverse of $f(x)=x^3+x$. Find $g'(10)$ without solving a general cubic.",
+          "steps": [
+            "The preimage is $2$, since $f(2)=8+2=10$.",
+            "The derivative is $f'(x)=3x^2+1$, so $f'(2)=13$ is nonzero. In fact this derivative is positive everywhere.",
+            "The inverse rule evaluates the original slope at the preimage and takes its reciprocal."
+          ],
+          "result": "$g'(10)=1/13$. Evaluating $f'$ at $10$ instead would use the wrong input."
+        },
+        {
+          "prompt": "Find $h'(0)$ for $h(x)=\\arctan(3x)+\\ln(2x+1)$.",
+          "steps": [
+            "Near zero the logarithm's argument is positive, so both terms are differentiable.",
+            "The derivatives are $3/[1+(3x)^2]$ and $2/(2x+1)$ by their chain rules.",
+            "At zero these contribute $3$ and $2$, respectively."
+          ],
+          "result": "$h'(0)=5$. Each inner linear function contributes its own slope."
+        }
+      ],
+      "questions": [
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-01",
+          "kind": "number",
+          "prompt": "A continuously differentiable function has a differentiable local inverse $g$ near $f(2)=5$, and $f'(2)=-4$. Find $g'(5)$.",
+          "answer": -0.25,
+          "hints": [
+            "Locate the original input whose output is $5$.",
+            "Take the reciprocal of the derivative at that original input."
+          ],
+          "solution": "The inverse input $5$ corresponds to original input $2$. Therefore $g'(5)=1/f'(2)=-1/4$, and the negative sign reflects that the local function is decreasing.",
+          "concept": "Inverse slope at the correct preimage",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-02",
+          "kind": "number",
+          "prompt": "Find the derivative at $x=1$ of $f(x)=\\ln(3x+2)$.",
+          "answer": 0.6,
+          "hints": [
+            "Check that the logarithm is defined near the point.",
+            "Divide the inner derivative by the inner value."
+          ],
+          "solution": "The argument equals $5>0$ at the point. The logarithmic chain rule gives $3/(3x+2)$, hence $3/5$.",
+          "concept": "A logarithmic inner rate",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-03",
+          "kind": "number",
+          "prompt": "Find the derivative at $x=0$ of $f(x)=2^x$. Give a decimal approximation.",
+          "answer": 0.6931471805599453,
+          "hints": [
+            "Rewrite the base-$2$ exponential using the natural exponential.",
+            "The inner linear function has slope $\\ln2$."
+          ],
+          "solution": "Write $2^x=e^{x\\ln2}$. Its derivative is $2^x\\ln2$, which equals $\\ln2$ at zero, approximately $0.69314718056$.",
+          "concept": "A fixed exponential base",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-04",
+          "kind": "number",
+          "prompt": "Angles are in radians. Find the derivative of $s(x)=\\sin(2x)$ at $x=\\pi/3$.",
+          "answer": -1,
+          "hints": [
+            "The inner angle has slope $2$.",
+            "Use the cosine of twice the specified input."
+          ],
+          "solution": "The derivative is $2\\cos(2x)$. At $x=\\pi/3$, the cosine is $\\cos(2\\pi/3)=-1/2$, giving $-1$.",
+          "concept": "A radian trigonometric chain",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-05",
+          "kind": "number",
+          "prompt": "Find the derivative of the principal $\\arctan x$ at $x=1$.",
+          "answer": 0.5,
+          "hints": [
+            "Arctangent is an inverse function, not $1/\\tan x$.",
+            "Substitute into its derivative after identifying the principal branch."
+          ],
+          "solution": "The principal arctangent is differentiable on the real line with slope $1/(1+x^2)$. At $1$ this is $1/2$.",
+          "concept": "Principal inverse tangent",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-06",
+          "kind": "choice",
+          "prompt": "The function $f(x)=x^3$ has inverse $g(y)=\\sqrt[3]{y}$. What does the inverse-derivative rule say at $y=0$?",
+          "answer": "Its nonzero-slope hypothesis fails, and $g$ has no finite derivative at zero.",
+          "hints": [
+            "The reciprocal rule assumes a nonzero original derivative.",
+            "An inverse can be continuous without having a finite slope."
+          ],
+          "solution": "The original derivative is zero, so its reciprocal is not defined. Directly, $[g(h)-g(0)]/h=|h|^{-2/3}$ tends upward without bound, although $g$ is continuous.",
+          "concept": "A nonzero inverse-rule hypothesis",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It gives $g'(0)=0$ because $f'(0)=0$.",
+            "It gives $g'(0)=1/3$ by taking the reciprocal exponent.",
+            "Its nonzero-slope hypothesis fails, and $g$ has no finite derivative at zero.",
+            "It proves that $g$ is discontinuous at zero."
+          ]
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-07",
+          "kind": "number",
+          "prompt": "Find the derivative of the principal $\\arcsin x$ at $x=3/5$.",
+          "answer": 1.25,
+          "hints": [
+            "Use the positive square root for the principal arcsine branch.",
+            "Simplify $1-(3/5)^2$ before taking the reciprocal."
+          ],
+          "solution": "The argument lies inside $(-1,1)$, and the principal branch has positive cosine. The derivative is $1/\\sqrt{1-9/25}=1/(4/5)=5/4$.",
+          "concept": "Principal arcsine and its domain",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-08",
+          "kind": "vector",
+          "prompt": "Return $[\\frac{d}{dx}\\log_3 x\\big|_{x=1},\\ \\frac{d}{dx}\\cos(4x)\\big|_{x=0}]$, with radian angles. A decimal approximation may be used for the first entry.",
+          "answer": [
+            0.9102392266268373,
+            0
+          ],
+          "hints": [
+            "Rewrite $\\log_3 x$ as $\\ln x/\\ln3$.",
+            "Keep the negative sign and the inner factor for the cosine term."
+          ],
+          "solution": "Change of base gives derivative $1/(x\\ln3)$, so the first value is $1/\\ln3$. The cosine chain contributes $-4\\sin(4x)$, whose value at zero is $0$.",
+          "concept": "Logarithm bases and trigonometric chains",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-09",
+          "kind": "number",
+          "prompt": "Let $g$ be the inverse of $f(x)=e^{2x}-1$. Find $g'(3)$.",
+          "answer": 0.125,
+          "hints": [
+            "The original output determines the exponential value directly.",
+            "Take the reciprocal of the original slope at that preimage."
+          ],
+          "solution": "At the preimage of $3$, the original equation gives $e^{2x}=4$. Hence the original slope is $2e^{2x}=8$, so the inverse slope is $1/8$.",
+          "concept": "An inverse exponential from its output",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "derivatives-of-inverse-and-transcendental-functions-10",
+          "kind": "choice",
+          "prompt": "Which comparison of the principal inverse trigonometric derivatives is correct?",
+          "answer": "$\\arctan x$ has derivative $1/2$ at $x=1$, while $\\arcsin x$ has no finite endpoint derivative at $x=1$.",
+          "hints": [
+            "Distinguish the domain of a function from the domain of a finite derivative formula.",
+            "Check the denominator for each inverse-trigonometric derivative at $1$."
+          ],
+          "solution": "The arctangent formula is valid for every real input and gives $1/2$ at $1$. Arcsine is defined at $1$ but its interior slope $1/\\sqrt{1-x^2}$ becomes unbounded as $x$ approaches that endpoint, so there is no finite endpoint derivative.",
+          "concept": "Inverse-trigonometric endpoint behavior",
+          "difficulty": "stretch",
+          "exam": true,
+          "choices": [
+            "$\\arctan x$ has derivative $1/2$ at $x=1$, while $\\arcsin x$ has no finite endpoint derivative at $x=1$.",
+            "Both derivatives equal $1/2$ at $x=1$.",
+            "Both functions are undefined at $x=1$.",
+            "$\\arcsin'(1)=0$ because the principal arcsine has a maximum there."
+          ]
+        }
+      ]
+    },
+    {
+      "topic_slug": "higher-derivatives-and-taylor-polynomials",
+      "title": "Higher derivatives and Taylor polynomials",
+      "summary": "Build local polynomial models from successive derivatives, retain factorial and center conventions, and separate a remainder certificate from an exact identity.",
+      "objectives": [
+        "Compute successive derivatives and interpret their changing physical units.",
+        "Convert derivative data into coefficients of powers of the stated displacement.",
+        "Distinguish a finite Taylor polynomial from a globally identical function or a justified infinite series.",
+        "Use a stated derivative bound to certify a Taylor remainder on an interval."
+      ],
+      "sections": [
+        {
+          "heading": "Higher derivatives measure changes of rates",
+          "body": "The second derivative is the derivative of the first derivative, and higher orders repeat that operation where the required derivatives exist. If position has units meters and the input is seconds, the first and second derivatives have units meters per second and meters per second squared. A second derivative is not the square of a first derivative. Repeated polynomial differentiation lowers each exponent and multiplies by its current value; trigonometric derivatives instead cycle through signs and functions."
+        },
+        {
+          "heading": "The center and factorial specify the coefficients",
+          "body": "The degree-at-most-$n$ Taylor polynomial at $a$ is $T_n(x)=\\sum_{k=0}^n f^{(k)}(a)(x-a)^k/k!$. Its coefficient of $(x-a)^k$ is the derivative value divided by $k!$, not merely that derivative. Conversely, the $k$th derivative of $c_k(x-a)^k$ at $a$ is $k!c_k$. These observations show that $T_n$ is the unique polynomial of degree at most $n$ matching the derivative data through order $n$ at the center."
+        },
+        {
+          "heading": "A local polynomial is not an automatic identity",
+          "body": "At a fixed finite order, a Taylor polynomial summarizes derivative data at one point. A polynomial function of degree at most $n$ equals its own $T_n$ everywhere, but a general smooth function need not equal any finite Taylor polynomial. If $f$ is $n$ times continuously differentiable near $a$, its Taylor error is $o(|x-a|^n)$ as $x\\to a$. Passing to an infinite Taylor series requires an additional convergence argument; infinitely many derivatives alone do not establish equality to that series."
+        },
+        {
+          "heading": "A remainder estimate needs interval control",
+          "body": "A convenient sufficient hypothesis is that $f$ is $(n+1)$ times continuously differentiable on an interval containing $a$ and $x$. Taylor's theorem gives $f(x)-T_n(x)=f^{(n+1)}(\\xi)(x-a)^{n+1}/(n+1)!$ for some intermediate $\\xi$. If $|f^{(n+1)}|\\le M$ throughout that interval, then the absolute error is at most $M|x-a|^{n+1}/(n+1)!$. A bound on the derivative only at the center is insufficient. A failed upper-bound test does not prove that the actual approximation error is large."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Find the degree-three Taylor polynomial of $e^{2x}$ at $0$, and give a remainder bound valid for $|x|\\le1/10$.",
+          "steps": [
+            "The derivatives through order four are $2^k e^{2x}$, so the derivative values at zero are $1,2,4,8$ for orders zero through three.",
+            "Divide each value by its factorial to get $T_3(x)=1+2x+2x^2+(4/3)x^3$.",
+            "On the stated interval the fourth derivative has absolute value at most $16e^{1/5}$; apply the degree-three remainder theorem."
+          ],
+          "result": "$|e^{2x}-T_3(x)|\\le16e^{1/5}|x|^4/24$, hence at most $16e^{1/5}/240000$. This is an interval certificate, not an exact error formula."
+        },
+        {
+          "prompt": "Find the degree-two Taylor polynomial of $f(x)=x^3-2x$ centered at $a=1$ and identify its exact residual.",
+          "steps": [
+            "At the center, $f(1)=-1$, $f'(1)=1$ and $f''(1)=6$.",
+            "Writing $h=x-1$ gives $T_2(1+h)=-1+h+3h^2$.",
+            "Expand the original cubic at $1+h$ to obtain $f(1+h)=-1+h+3h^2+h^3$."
+          ],
+          "result": "$T_2(x)=-1+(x-1)+3(x-1)^2$ and $f(x)-T_2(x)=(x-1)^3$. Centered powers keep the meaning of each coefficient visible."
+        }
+      ],
+      "questions": [
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-01",
+          "kind": "number",
+          "prompt": "For $f(x)=x^4-3x^2$, find $f''(1)$.",
+          "answer": 6,
+          "hints": [
+            "Differentiate the entire first derivative again.",
+            "A second derivative is not a squared first derivative."
+          ],
+          "solution": "Differentiate twice: $f'=4x^3-6x$ and $f''=12x^2-6$. At $1$ the second derivative is $6$.",
+          "concept": "Successive polynomial derivatives",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-02",
+          "kind": "number",
+          "prompt": "What is the coefficient of $x^3$ in the degree-three Taylor polynomial of $e^{2x}$ centered at $0$?",
+          "answer": 1.3333333333333333,
+          "hints": [
+            "Find the third derivative value at the center.",
+            "Divide by $3!$."
+          ],
+          "solution": "The third derivative at zero is $2^3=8$. The coefficient is $8/3!=8/6=4/3$, which includes the factorial denominator.",
+          "concept": "Taylor coefficients versus derivatives",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-03",
+          "kind": "vector",
+          "prompt": "Write the degree-two Taylor polynomial of $f(x)=x^3$ at $a=1$ as $c_0+c_1(x-1)+c_2(x-1)^2$. Return $[c_0,c_1,c_2]$.",
+          "answer": [
+            1,
+            3,
+            3
+          ],
+          "hints": [
+            "Keep the powers as $(x-1)^k$ rather than expanding them into powers of $x$.",
+            "The quadratic coefficient is half the second derivative."
+          ],
+          "solution": "The derivative values at $1$ are $1,3,6$. Dividing by $0!,1!,2!$ gives the centered coefficients $[1,3,3]$.",
+          "concept": "A nonzero Taylor center",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-04",
+          "kind": "number",
+          "prompt": "A function has $f'''(a)=18$. What is the coefficient of $(x-a)^3$ in its third-degree Taylor polynomial at $a$?",
+          "answer": 3,
+          "hints": [
+            "Use the Taylor coefficient formula at the stated center.",
+            "The relevant factorial is $3!$, not $3$."
+          ],
+          "solution": "The coefficient is $f'''(a)/3!=18/6=3$. It does not depend on the lower derivative values.",
+          "concept": "Recovering a coefficient from a jet",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-05",
+          "kind": "choice",
+          "prompt": "Which statement about a degree-$n$ Taylor polynomial of a sufficiently smooth function at $a$ is justified?",
+          "answer": "It matches the function's derivatives through order $n$ at $a$, but need not equal the function away from $a$.",
+          "hints": [
+            "Separate matching derivative data from representing the whole function.",
+            "Ask which hypotheses justify any claim away from the center."
+          ],
+          "solution": "The Taylor coefficients enforce the finite list of derivative equalities at the center. Equality on another interval or convergence of an infinite expansion requires additional reasoning, and a remainder estimate needs control throughout the intervening interval.",
+          "concept": "Local jet data versus global equality",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It equals the function for every real input whenever all derivatives exist.",
+            "Its coefficient of $(x-a)^k$ is always $f^{(k)}(a)$ without a factorial.",
+            "A remainder bound needs a derivative bound only at the single center point.",
+            "It matches the function's derivatives through order $n$ at $a$, but need not equal the function away from $a$."
+          ]
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-06",
+          "kind": "number",
+          "prompt": "Let $P(t)=e^{-3t}$. Find $P''(0)$.",
+          "answer": 9,
+          "hints": [
+            "Each differentiation multiplies by the inner rate $-3$.",
+            "Two such factors give a positive coefficient."
+          ],
+          "solution": "The first derivative is $-3e^{-3t}$ and the second derivative is $9e^{-3t}$. At zero the result is $9$, so the second derivative has positive sign.",
+          "concept": "A second exponential derivative",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-07",
+          "kind": "proof",
+          "prompt": "Order a proof that two polynomials $P,Q$ of degree at most $n$ with equal derivatives of orders $0$ through $n$ at $a$ must be identical. Use every step.",
+          "answer": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "hints": [
+            "Work with the difference of the two polynomials.",
+            "Derivative values at the center isolate coefficients one order at a time."
+          ],
+          "solution": "Subtract the polynomials and expand the difference in centered powers. The zero derivative data force every centered coefficient to vanish, proving uniqueness without assuming a Taylor series for a nonpolynomial function.",
+          "concept": "Uniqueness of a finite Taylor polynomial",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "For each $k=0,\\ldots,n$, differentiating the centered expansion at $a$ gives $R^{(k)}(a)=k!c_k=0$.",
+            "Set $R=P-Q$; all its derivatives of orders $0$ through $n$ vanish at $a$.",
+            "Each factorial is nonzero, so all $c_k=0$; hence $R=0$ and $P=Q$ identically.",
+            "Expand this polynomial uniquely in the centered monomial basis as $R(x)=\\sum_{k=0}^n c_k(x-a)^k$."
+          ],
+          "proof_dependencies": [
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "proof_rationales": {
+            "1": "At the center, the kth derivative singles out exactly the kth coefficient multiplied by k factorial.",
+            "2": "Taking the difference converts equality of data into zero derivative data.",
+            "3": "A polynomial with every centered coefficient zero is the zero polynomial.",
+            "4": "Every polynomial of bounded degree has an expansion in powers of the displacement from a."
+          }
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-08",
+          "kind": "number",
+          "prompt": "On the interval from $a$ to $x$, suppose $|f'''(t)|\\le12$ and $|x-a|\\le1/4$. What upper bound does the degree-two Lagrange remainder formula give for $|f(x)-T_2(x)|$ using these data?",
+          "answer": 0.03125,
+          "hints": [
+            "A degree-two remainder uses a third derivative and $3!$.",
+            "Use the largest allowed displacement to produce a uniform bound."
+          ],
+          "solution": "The theorem gives $12|x-a|^3/3!$. The displacement bound makes this at most $12/(64\\cdot6)=1/32$. This is a guaranteed upper bound, not necessarily the attained error.",
+          "concept": "A quantitative Taylor certificate",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-09",
+          "kind": "vector",
+          "prompt": "Write the degree-three Taylor polynomial of $\\ln x$ at $a=1$ as $c_0+c_1(x-1)+c_2(x-1)^2+c_3(x-1)^3$. Return $[c_0,c_1,c_2,c_3]$.",
+          "answer": [
+            0,
+            1,
+            -0.5,
+            0.3333333333333333
+          ],
+          "hints": [
+            "The natural logarithm is smooth on a neighborhood of $1$.",
+            "Differentiate $1/x$ successively and include the factorial denominators."
+          ],
+          "solution": "At $1$, the function value is $0$ and its first three derivatives are $1,-1,2$. Dividing by the factorials yields $[0,1,-1/2,1/3]$.",
+          "concept": "A logarithmic Taylor polynomial",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "higher-derivatives-and-taylor-polynomials-10",
+          "kind": "number",
+          "prompt": "For $\\sin x$ centered at $0$, use the general bound $|f^{(n+1)}(t)|\\le1$. What is the least nonnegative degree $n$ whose Lagrange certificate $|x|^{n+1}/(n+1)!$ is strictly less than $1/1000$ at $|x|=1/2$?",
+          "answer": 4,
+          "hints": [
+            "Compare the stated certificate, not the true sine error.",
+            "Check the two adjacent degree bounds at the first crossing."
+          ],
+          "solution": "The certificates decrease with $n$ here. At $n=3$ the bound is $1/384>1/1000$, while at $n=4$ it is $1/3840<1/1000$. Thus $4$ is the least degree satisfying this specified sufficient test; it is not a claim about the smallest actual approximation error.",
+          "concept": "A least sufficient Taylor degree",
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    },
+    {
+      "topic_slug": "automatic-differentiation-intuition",
+      "title": "Automatic differentiation intuition",
+      "summary": "Propagate derivatives through a specified computation graph, distinguish a seed from a derivative, and recognize where executed-branch arithmetic does not establish differentiability.",
+      "objectives": [
+        "Propagate a primal value and tangent together through addition, products and quotients.",
+        "Explain why a nonunit input seed gives a directional rate rather than the ordinary derivative.",
+        "Accumulate contributions along every reused path in a reverse-mode graph.",
+        "Separate automatic differentiation from finite differences, symbolic formulas and nonsmoothness guarantees."
+      ],
+      "sections": [
+        {
+          "heading": "Dual arithmetic records a local linear response",
+          "body": "A forward-mode pair $(v,\\dot v)$ records a value and its first-order response to a chosen input perturbation. It can be represented as $v+\\dot v\\,\\varepsilon$ with formal rule $\\varepsilon^2=0$; $\\varepsilon$ is not a small real step. Addition adds the two components, while multiplication gives $(u,\\dot u)(v,\\dot v)=(uv,\\dot u v+u\\dot v)$. For $v\\ne0$, quotient propagation gives tangent $(\\dot u v-u\\dot v)/v^2$. These are algebraic chain rules, not sampled secant slopes."
+        },
+        {
+          "heading": "The seed determines which rate is propagated",
+          "body": "For one scalar input, seed it as $(a,1)$ and constants as $(c,0)$. At each differentiable elementary operation propagate its value and local tangent; the output tangent is then the ordinary derivative at $a$. Seeding the input with $(a,s)$ instead gives $s f'(a)$ for a scalar output. With several inputs, a seed vector gives a directional derivative. The method evaluates a program with enriched numbers instead of first creating a symbolic expression or choosing a finite-difference step size."
+        },
+        {
+          "heading": "Reverse mode adds contributions from every path",
+          "body": "In a scalar-output computation graph, reverse mode first records intermediate values. Start the output sensitivity at one; for each operation, multiply its accumulated sensitivity by the operation's local partial derivative and add the result to every parent. Reused nodes receive a sum of contributions, not only the last contribution visited. For a node $z=uv$, the parent contributions are $\\bar z v$ to $u$ and $\\bar z u$ to $v$. Forward mode follows input directions; reverse mode collects derivatives of one scalar output with respect to its inputs."
+        },
+        {
+          "heading": "A differentiated execution still has mathematical limits",
+          "body": "For differentiable elementary operations and valid domains, AD applies exact derivative identities to the executed computation; ordinary floating-point rounding and implementation errors can still occur. At a nonsmooth branch, propagating the selected branch's formula does not prove that a two-sided derivative of the represented function exists. For example, a branch implementing absolute value can return a branch slope at zero even though the function has a corner. Division by zero and invalid logarithms also remain invalid; AD does not repair a program's domain."
+        }
+      ],
+      "worked_examples": [
+        {
+          "prompt": "Use forward pairs to differentiate $f(x)=(x^2+1)^3$ at $x=1$ with input seed $1$.",
+          "steps": [
+            "Seed $x=(1,1)$. Multiplying the input by itself gives $x^2=(1,2)$.",
+            "Adding the constant pair $(1,0)$ gives the inner value and tangent $(2,2)$.",
+            "Cubing this pair gives primal $2^3=8$ and tangent $3\\cdot2^2\\cdot2=24$."
+          ],
+          "result": "The propagated output is $(8,24)$, so $f(1)=8$ and $f'(1)=24$. No finite perturbation size was selected."
+        },
+        {
+          "prompt": "For $F(a,b)=ab+a$, use a reverse pass to find the gradient at $(a,b)=(2,3)$.",
+          "steps": [
+            "The forward values are $w=ab=6$ and $F=w+a=8$.",
+            "Seed $\\bar F=1$. The final addition sends sensitivity $1$ to $w$ and a direct contribution $1$ to $a$.",
+            "The product sends additional contribution $b=3$ to $a$ and contribution $a=2$ to $b$. Add the two contributions to $a$."
+          ],
+          "result": "The gradient is $[4,2]$ in $[a,b]$ order. Forgetting the direct path to $a$ would lose one unit of sensitivity."
+        }
+      ],
+      "questions": [
+        {
+          "id": "automatic-differentiation-intuition-01",
+          "kind": "vector",
+          "prompt": "Multiply forward pairs $(3,2)$ and $(4,-1)$ using dual-number arithmetic. Return $[\\text{primal},\\text{tangent}]$.",
+          "answer": [
+            12,
+            5
+          ],
+          "hints": [
+            "Use both first-order product contributions.",
+            "Do not multiply the two tangent components together."
+          ],
+          "solution": "The primal product is $3\\cdot4=12$. The tangent is $2\\cdot4+3(-1)=5$, because the term containing the square of the formal perturbation is zero.",
+          "concept": "A dual product",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "automatic-differentiation-intuition-02",
+          "kind": "vector",
+          "prompt": "Seed $x=(2,1)$, compute $u=x\\cdot x$ and then $y=u+3x$. Return the output pair $[\\text{primal},\\text{tangent}]$.",
+          "answer": [
+            10,
+            7
+          ],
+          "hints": [
+            "Propagate the square before adding the scaled input.",
+            "Constants carry zero tangent."
+          ],
+          "solution": "The squared input pair is $(4,4)$ and the linear term is $(6,3)$. Adding them gives $(10,7)$, so the unit-seed tangent is the ordinary derivative at $2$.",
+          "concept": "A multi-operation forward graph",
+          "difficulty": "foundation",
+          "exam": false
+        },
+        {
+          "id": "automatic-differentiation-intuition-03",
+          "kind": "vector",
+          "prompt": "Propagate $f(x)=x^3$ from input pair $(2,3)$. Return $[f(2),\\text{output tangent}]$; the seed is deliberately not one.",
+          "answer": [
+            8,
+            36
+          ],
+          "hints": [
+            "Compute the ordinary local derivative of the cube.",
+            "Multiply it by the supplied input direction."
+          ],
+          "solution": "The primal is $8$. The ordinary derivative at $2$ is $12$, but the input seed is $3$, so the propagated tangent is $12\\cdot3=36$.",
+          "concept": "A nonunit tangent seed",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "automatic-differentiation-intuition-04",
+          "kind": "choice",
+          "prompt": "Which description of automatic differentiation is accurate for a valid differentiable computation?",
+          "answer": "It propagates chain-rule derivatives through the executed operations; floating-point rounding can still affect the numerical result.",
+          "hints": [
+            "Separate exact derivative identities from numerical representation.",
+            "Ask whether the method samples nearby points or follows operations."
+          ],
+          "solution": "AD applies local derivative identities to a program execution rather than selecting a finite-difference increment or requiring a symbolic closed form. Its derivative rules do not eliminate the numerical errors of the arithmetic used to evaluate those rules.",
+          "concept": "AD versus other differentiation methods",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It always estimates a slope from two nearby function evaluations.",
+            "It guarantees exact real-number answers even when computations use floating-point arithmetic.",
+            "It propagates chain-rule derivatives through the executed operations; floating-point rounding can still affect the numerical result.",
+            "It must first construct a closed symbolic formula for the whole function."
+          ]
+        },
+        {
+          "id": "automatic-differentiation-intuition-05",
+          "kind": "number",
+          "prompt": "With unit input seed at $x=1$, compute $u=x^2$ and $v=u^2+u$. What is the output tangent of $v$?",
+          "answer": 6,
+          "hints": [
+            "Retain the value and tangent of the intermediate $u$.",
+            "Both occurrences of $u$ contribute to the final tangent."
+          ],
+          "solution": "The pair for $u$ is $(1,2)$. Its square has tangent $2\\cdot1\\cdot2=4$, and the added reused $u$ contributes another $2$, giving $6$.",
+          "concept": "A reused forward intermediate",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "automatic-differentiation-intuition-06",
+          "kind": "vector",
+          "prompt": "For the scalar graph $y=uv+u$, reverse-propagate output seed $1$ at $(u,v)=(2,5)$. Return $[\\partial y/\\partial u,\\partial y/\\partial v]$.",
+          "answer": [
+            6,
+            2
+          ],
+          "hints": [
+            "The input $u$ occurs in two paths to the output.",
+            "Add its contributions rather than overwriting one with the other."
+          ],
+          "solution": "The product path contributes $v=5$ to the $u$ sensitivity, and the direct path contributes $1$. The $v$ sensitivity is $u=2$, so the gradient is $[6,2]$.",
+          "concept": "Accumulating reverse paths",
+          "difficulty": "core",
+          "exam": false
+        },
+        {
+          "id": "automatic-differentiation-intuition-07",
+          "kind": "proof",
+          "prompt": "Order a proof that forward pairs seeded by $(a,1)$ for $x$ and $(c,0)$ for constants return the value and derivative of every polynomial computation made from addition and multiplication. Use every step; independent rule cases may be arranged in either valid order.",
+          "answer": [
+            3,
+            2,
+            4,
+            1
+          ],
+          "hints": [
+            "Begin with the seeds, then justify each permitted operation.",
+            "The final induction needs both operation cases, not an arbitrary order between them."
+          ],
+          "solution": "The seeds establish the invariant at leaves. The addition and multiplication cases independently preserve it. Structural induction then proves the output invariant for every finite graph built from these operations.",
+          "concept": "The invariant behind forward propagation",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "Structural induction over the finite computation shows that the final pair is $(p(a),p'(a))$.",
+            "If two parent pairs contain correct values and derivatives, their product pair has tangent $u'v+uv'$, which is the product rule.",
+            "The input seed and constant seeds have the correct values and derivatives, giving the base cases.",
+            "If two parent pairs contain correct values and derivatives, their sum pair has tangent $u'+v'$, which is the sum rule."
+          ],
+          "proof_dependencies": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "proof_rationales": {
+            "1": "Once the base values and both allowed operation cases are justified, induction covers the finite polynomial graph.",
+            "2": "The product propagation formula matches the mathematical product derivative.",
+            "3": "The derivative of the identity input is one, while each fixed constant has derivative zero.",
+            "4": "Addition preserves the invariant by the sum rule."
+          }
+        },
+        {
+          "id": "automatic-differentiation-intuition-08",
+          "kind": "choice",
+          "prompt": "A program computes $|x|$ by returning $x$ when $x\\ge0$ and $-x$ otherwise. At $x=0$ an AD pass follows the first branch and reports tangent $1$. What is the correct conclusion?",
+          "answer": "This is the executed branch's slope; it does not establish a two-sided derivative of $|x|$ at zero.",
+          "hints": [
+            "Compare the function on both sides of the branch boundary.",
+            "A branch's local arithmetic cannot erase a corner in the represented function."
+          ],
+          "solution": "The nonnegative branch has slope $1$, but the other side has slope $-1$. A derivative of the selected smooth formula at one execution is not a proof of differentiability of the piecewise function at its branch point.",
+          "concept": "Nonsmooth executed branches",
+          "difficulty": "core",
+          "exam": false,
+          "choices": [
+            "It proves that the derivative of $|x|$ at zero is $1$.",
+            "This is the executed branch's slope; it does not establish a two-sided derivative of $|x|$ at zero.",
+            "It proves that the two-sided derivative is $0$ because a minimum is present.",
+            "It proves the function is discontinuous at zero."
+          ]
+        },
+        {
+          "id": "automatic-differentiation-intuition-09",
+          "kind": "vector",
+          "prompt": "Seed $x=(1,1)$ and evaluate $y=(x^2+1)/(x+2)$ by forward pairs. Return $[\\text{primal},\\text{tangent}]$.",
+          "answer": [
+            0.6666666666666666,
+            0.4444444444444444
+          ],
+          "hints": [
+            "Compute both parent pairs before the division.",
+            "The denominator primal must be nonzero and its square appears in the tangent rule."
+          ],
+          "solution": "The numerator pair is $(2,2)$ and the denominator pair is $(3,1)$. Quotient propagation gives primal $2/3$ and tangent $(2\\cdot3-2\\cdot1)/3^2=4/9$.",
+          "concept": "A quotient in a forward graph",
+          "difficulty": "stretch",
+          "exam": true
+        },
+        {
+          "id": "automatic-differentiation-intuition-10",
+          "kind": "vector",
+          "prompt": "For $t=ab$ and $F=t^2+t$, reverse-propagate output seed $1$ at $(a,b)=(2,3)$. Return $[\\partial F/\\partial a,\\partial F/\\partial b]$, adding every path contribution.",
+          "answer": [
+            39,
+            26
+          ],
+          "hints": [
+            "The square has two incoming uses of the same shared node.",
+            "Accumulate the shared node's full sensitivity before propagating to $a$ and $b$."
+          ],
+          "solution": "The shared value is $t=6$. Its two paths from $t^2$ contribute $6+6$ and the direct added $t$ contributes $1$, so the total sensitivity is $13$. Multiplying by $b=3$ and $a=2$ gives $[39,26]$.",
+          "concept": "A shared reverse node with three contributions",
+          "difficulty": "stretch",
+          "exam": true
+        }
+      ]
+    }
+  ]
+}

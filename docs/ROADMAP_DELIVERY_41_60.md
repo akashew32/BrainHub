@@ -7,8 +7,8 @@ Every cycle requires a substantive implementation, review and improvement, relev
 | Cycle | Intended focus | State | Source and verification |
 | --- | --- | --- | --- |
 | 41 | Discrete random variables: third probability stage | Complete | `0961620`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52916396750) |
-| 42 | Vector spaces: third linear-algebra stage | In progress | Local verification complete; source push pending |
-| 43 | Differentiation: third calculus stage | Pending | |
+| 42 | Vector spaces: third linear-algebra stage | Complete | `24bf00d`; [five successful CI jobs](https://github.com/akashew32/BrainHub/actions/runs/52917383203) |
+| 43 | Differentiation: third calculus stage | In progress | Local verification complete; source push pending |
 | 44 | Sequences and series: third real-analysis stage | Pending | |
 | 45 | Enumerative combinatorics: third discrete-math stage | Pending | |
 | 46 | Discrete distributions and moments exploration | Pending | |
@@ -47,4 +47,12 @@ Root reworked all sixty answers and read every teaching section/example. Normali
 
 The integrated full run passed 977 cases and exposed one old outline fixture pointing to newly authored vector-space axioms. That legacy contract now uses the still-unreleased kernel/image topic; authored topics continue to reject client-claimed mastery. The clean rerun passes all 978 backend tests, mypy across 58 app files and Ruff check/format across 115 files. All 38 Node audits and 7,635 strict math fragments pass, including 64 proof graphs. Publication totals are 72 lessons, 144 worked examples, 720 originals and 144 reserved questions; earlier banks and 144 alternate forms are unchanged. Frontend runtime source and its verified 557-page production build are unchanged.
 
-Browser verification confirms the new core quotient-space lesson, canonical stage-three assessment links, the explicit representative 2+7t, thirty correctly rendered formulas and no horizontal page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source push and remote evidence are pending.
+Browser verification confirms the new core quotient-space lesson, canonical stage-three assessment links, the explicit representative 2+7t, thirty correctly rendered formulas and no horizontal page overflow at 390px. All fifteen actual database tables still match the pre41 backup exactly. Source `24bf00d9d445c262a91cf1b047013aa3d5d968ce` was pushed and all five jobs passed in [run 52917383203](https://github.com/akashew32/BrainHub/actions/runs/52917383203). Cycle 42 is complete.
+
+## Cycle 43 — derivatives, local models and automatic differentiation
+
+Added six original lessons, 24 sections, twelve examples and sixty questions covering first-principles derivatives, product/quotient/chain rules, implicit/logarithmic differentiation, inverse/transcendental derivatives, higher derivatives/Taylor polynomials and automatic differentiation. The bank contains thirty-three scalar tasks, twelve vectors, ten choices and five scrambled proofs, including twelve reserved items. Forty-five independent models use polynomial coefficients, dual propagation, bivariate implicit differentiation, finite Taylor jets and reverse path accumulation. Complete editorial bindings protect nonnumerical keys and proof rationales. [CALCULUS_STAGE3_REVIEW.md](CALCULUS_STAGE3_REVIEW.md) records the conditions and checks.
+
+Root reworked all sixty keys and every teaching section/example. Author review clarified logarithmic absolute-value neighborhoods, principal-arcsine domains, supported decimal entry for logarithmic constants and zero inner increments in the chain-rule proof. Root integration found a redundant prerequisite edge in the first-principles continuity proof and removed it from both source and editorial binding; exhaustive enumeration proves no accepted proof ordering changed. The older unreleased-stage test now targets still-unreleased stage index nine. All 130 focused proof/content/readiness cases pass, followed by a clean full run of 1,004 backend tests, mypy across 58 app files and Ruff check/format across 116 files. All 46 cumulative Node audits pass, with 8,478 strict math fragments and 69 proof graphs. Publication totals are 78 lessons, 156 worked examples, 780 original questions and 156 reserved items, with the previous 144 alternate forms unchanged.
+
+The production frontend source and 557-page build remain unchanged. Read-only browser checks confirm the third-stage AD lesson, correct (8,24) primal/tangent propagation, scoped exam/diagnostic links, thirty-one rendered formulas, zero KaTeX errors and no horizontal overflow at 390px. All fifteen real database tables still match the pre41 backup exactly. Source push and remote evidence are pending.

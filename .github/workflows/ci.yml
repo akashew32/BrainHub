@@ -68,6 +68,7 @@ jobs:
       - run: node --test ../tools/tests/original-math-answers.test.mjs
       - run: node --test ../tools/tests/released-stages.test.mjs
       - run: node --test ../tools/tests/linear-algebra-stage-3.test.mjs
+      - run: node --test ../tools/tests/calculus-stage-3.test.mjs
       - run: node --test ../tools/tests/probability-stage-2-forms.test.mjs
       - run: pnpm build
   docker-config:

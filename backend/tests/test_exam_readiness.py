@@ -384,5 +384,5 @@ def test_already_created_exam_can_be_recovered_and_submitted_without_new_prerequ
 def test_unknown_roadmaps_and_unreleased_stages_return_clear_errors(client, monkeypatch):
     initialize(client, monkeypatch)
     assert client.get("/api/roadmaps/unknown/exam-readiness").status_code == 404
-    assert client.get("/api/roadmaps/calculus/exam-readiness?stage_index=2").status_code == 404
+    assert client.get("/api/roadmaps/calculus/exam-readiness?stage_index=9").status_code == 404
     assert client.get("/api/roadmaps/calculus/exam-readiness?stage_index=10").status_code == 422

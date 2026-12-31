@@ -28,6 +28,10 @@
     {
       "roadmap_slug": "linear-algebra",
       "stage_index": 2
+    },
+    {
+      "roadmap_slug": "calculus",
+      "stage_index": 2
     }
   ]
 }
