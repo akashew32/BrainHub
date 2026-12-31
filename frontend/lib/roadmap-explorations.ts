@@ -4,6 +4,7 @@ import {
   LIMIT_TOPIC_MODES,
   ROW_REDUCTION_TOPICS,
   DERIVATIVE_TOPIC_MODES,
+  SEQUENCE_LAB_TOPICS,
   SUBSPACE_LAB_TOPICS,
 } from "@/lib/roadmap-exploration-connections";
 import { LAB_LESSONS, LAB_MODES, type LabMode } from "@/lib/linear-algebra-lab-types";
@@ -21,6 +22,7 @@ export const FUNCTION_LAB_URL = "/roadmaps/explore/calculus";
 export const LIMITS_LAB_URL = "/roadmaps/explore/calculus/limits";
 export const DERIVATIVE_LAB_URL = "/roadmaps/explore/calculus/derivatives";
 export const ANALYSIS_LAB_URL = "/roadmaps/explore/real-analysis";
+export const SEQUENCE_LAB_URL = "/roadmaps/explore/real-analysis/sequences";
 export const RELATIONS_LAB_URL = "/roadmaps/explore/discrete-math";
 export const LOGIC_LAB_URL = "/roadmaps/explore/logic";
 
@@ -107,6 +109,12 @@ const EXPLORATIONS: Array<{ slug: string; href: string; label: string; topics: s
         "density-of-rationals-and-irrationals",
         "nested-intervals",
       ],
+    },
+    {
+      slug: "real-analysis",
+      href: SEQUENCE_LAB_URL,
+      label: "Explore sequence tails, branches and series",
+      topics: [...SEQUENCE_LAB_TOPICS],
     },
   ];
 

@@ -42,9 +42,9 @@ describe("public exploration directory", () => {
         (route) => route !== "/roadmaps/explore",
       );
     expect(new Set(entries.map((entry) => entry.baseHref))).toEqual(new Set(pages));
-    expect(pages).toHaveLength(12);
-    expect(entries).toHaveLength(13);
-    expect(new Set(entries.map((entry) => entry.key)).size).toBe(13);
+    expect(pages).toHaveLength(13);
+    expect(entries).toHaveLength(14);
+    expect(new Set(entries.map((entry) => entry.key)).size).toBe(14);
     expect(
       entries.filter((entry) => entry.baseHref === "/roadmaps/explore/logic").map((entry) => entry.href),
     ).toEqual([
@@ -109,7 +109,7 @@ describe("public exploration directory", () => {
     expect(explorationSubjects).toEqual(learningRoadmaps.map(({ slug, title }) => ({ slug, title })));
     for (const { slug } of explorationSubjects)
       expect(filterExplorations(explorationDirectory(), { subject: slug, q: "" })).toHaveLength(
-        ["probability", "linear-algebra", "calculus"].includes(slug) ? 3 : 2,
+        ["probability", "linear-algebra", "calculus", "real-analysis"].includes(slug) ? 3 : 2,
       );
   });
   it.each([

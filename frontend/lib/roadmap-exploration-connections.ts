@@ -49,3 +49,12 @@ export const DERIVATIVE_TOPIC_MODES = [
   { topic: "higher-derivatives-and-taylor-polynomials", mode: "taylor" },
   { topic: "automatic-differentiation-intuition", mode: "forward" },
 ] as const;
+
+export const SEQUENCE_LAB_TOPICS = [
+  "epsilon-definition-of-sequence-limits",
+  "monotone-and-cauchy-sequences",
+  "subsequences-and-bolzano-weierstrass",
+  "limsup-and-liminf",
+  "series-and-absolute-convergence",
+  "rearrangements-and-summability",
+] as const;

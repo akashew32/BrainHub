@@ -12,6 +12,7 @@ import {
 import AnalysisLabPage, { metadata } from "@/app/roadmaps/explore/real-analysis/page";
 import {
   ANALYSIS_LAB_URL,
+  SEQUENCE_LAB_URL,
   LOGIC_LAB_URL,
   explorationForLesson,
   explorationsForRoadmap,
@@ -328,6 +329,7 @@ describe("completeness lab route draft", () => {
     expect(explorationsForRoadmap("real-analysis").map((x) => x.href)).toEqual([
       `${LOGIC_LAB_URL}?subject=real-analysis`,
       ANALYSIS_LAB_URL,
+      SEQUENCE_LAB_URL,
     ]);
     render(
       await AnalysisLabPage({
